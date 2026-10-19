@@ -89,6 +89,30 @@
             body, html { background-image: linear-gradient(rgba(0,245,255,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(0,245,255,.025) 1px, transparent 1px), radial-gradient(ellipse at 50% 0%, #17113b 0%, #05050f 62%); background-size: 28px 28px, 28px 28px, auto; }
         }
 
+
+        /* High-impact crash feedback and polished results screen */
+        #game-container.crash-impact { animation: crash-shake .42s cubic-bezier(.36,.07,.19,.97) both; }
+        #game-container.crash-impact::after { content: ""; position: absolute; inset: 0; z-index: 8; pointer-events: none; background: radial-gradient(circle at 50% 78%, rgba(255,45,117,.42), rgba(255,45,117,0) 62%); animation: crash-flash .48s ease-out both; }
+        @keyframes crash-shake { 0%,100% { transform: translate3d(0,0,0); } 15% { transform: translate3d(-5px,2px,0); } 30% { transform: translate3d(5px,-2px,0); } 45% { transform: translate3d(-4px,1px,0); } 60% { transform: translate3d(3px,-1px,0); } 75% { transform: translate3d(-1px,0,0); } }
+        @keyframes crash-flash { 0% { opacity: 1; } 100% { opacity: 0; } }
+        .gameover-screen { align-items: center; justify-content: center; text-align: center; gap: 8px; }
+        .crash-kicker { color: #ff5b91; font-size: .62rem; font-weight: 900; letter-spacing: .2em; }
+        .crash-icon { width: 66px; height: 66px; margin: 4px 0; display: grid; place-items: center; border: 2px solid #ff2d75; border-radius: 20px; transform: rotate(45deg); box-shadow: 0 0 24px rgba(255,45,117,.28), inset 0 0 20px rgba(255,45,117,.08); background: rgba(255,45,117,.07); }
+        .crash-icon span { transform: rotate(-45deg); font-size: 2.1rem; line-height: 1; color: #ff5b91; font-weight: 900; text-shadow: 0 0 15px rgba(255,45,117,.6); }
+        .crash-title { color: #ff4c88 !important; margin: 4px 0 0; }
+        .crash-subtitle { max-width: 290px; margin: 0 0 5px; color: #9eabc9; font-size: .8rem; }
+        .result-grid { width: min(100%, 360px); display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin: 8px 0; }
+        .result-card { min-width: 0; padding: 14px 10px; border: 1px solid rgba(126,145,200,.23); border-radius: 13px; background: linear-gradient(145deg, rgba(18,24,52,.95), rgba(10,11,28,.95)); }
+        .result-primary { border-color: rgba(0,245,255,.42); box-shadow: inset 0 0 20px rgba(0,245,255,.04); }
+        .result-label { display: block; color: #8d9abd; font-size: .58rem; letter-spacing: .12em; margin-bottom: 7px; }
+        .result-card strong { display: block; overflow-wrap: anywhere; color: #00f5ff; font-size: clamp(1rem, 5vw, 1.45rem); }
+        .result-card:not(.result-primary) strong { color: #ffd166; }
+        .record-message { min-height: 1.1em; color: #00f5ff; font-size: .8rem; font-weight: 900; margin: 0; text-shadow: 0 0 12px rgba(0,245,255,.28); }
+        .crash-retry { width: min(100%, 360px); background: linear-gradient(110deg, #00cfe8, #4361ee); box-shadow: 0 0 20px rgba(0,207,232,.18); }
+        .crash-menu { width: min(100%, 360px); }
+        .crash-footer { margin-top: 7px; color: #536080; font-size: .56rem; font-weight: 900; letter-spacing: .24em; }
+        @media (prefers-reduced-motion: reduce) { #game-container.crash-impact, #game-container.crash-impact::after { animation: none; } }
+
     </style>
 </head>
 <body>
@@ -200,14 +224,25 @@
     </div>
 
     <!-- Ekran Game Over -->
-    <div id="gameover-screen" class="screen hidden">
-        <h1 style="color: #ff0055;">AKSIDAN!</h1>
-        <p id="final-score">Distans: 0m</p>
-
-        <p id="high-score-msg" style="color: #00ffff; font-weight: bold;"></p>
-        <p id="final-coins" style="color: #ffcc00;">Pyès Ranmase: 0</p>
-        <button class="btn" onclick="restartGame()">REKÒMANSE</button>
-        <button class="btn btn-secondary" onclick="returnToMenu()">MENI</button>
+    <div id="gameover-screen" class="screen hidden gameover-screen">
+        <div class="crash-kicker">RUN TERMINATED • CYBER RUN PRO</div>
+        <div class="crash-icon" aria-hidden="true"><span>!</span></div>
+        <h1 class="crash-title">AKSIDAN!</h1>
+        <p class="crash-subtitle">Kous la fini. Ou pare pou eseye ankò?</p>
+        <div class="result-grid">
+            <div class="result-card result-primary">
+                <span class="result-label">DISTANS</span>
+                <strong id="final-score">0 m</strong>
+            </div>
+            <div class="result-card">
+                <span class="result-label">PYÈS OU RANMASE</span>
+                <strong id="final-coins">0</strong>
+            </div>
+        </div>
+        <p id="high-score-msg" class="record-message"></p>
+        <button class="btn crash-retry" onclick="restartGame()">REKÒMANSE KOU A</button>
+        <button class="btn btn-secondary crash-menu" onclick="returnToMenu()">RETOUNEN NAN MENI</button>
+        <p class="crash-footer">DOBERTO MRLIT DEV</p>
     </div>
 
     <!-- HUD -->
@@ -482,6 +517,11 @@
         let px = canvas.width / 2;
         let py = canvas.height - 60;
         createExplosion(px, py);
+        const gameContainer = document.getElementById('game-container');
+        gameContainer.classList.remove('crash-impact');
+        void gameContainer.offsetWidth;
+        gameContainer.classList.add('crash-impact');
+        setTimeout(() => gameContainer.classList.remove('crash-impact'), 520);
 
         setTimeout(() => {
             totalCoins += sessionCoins;
