@@ -113,6 +113,26 @@
         .crash-footer { margin-top: 7px; color: #536080; font-size: .56rem; font-weight: 900; letter-spacing: .24em; }
         @media (prefers-reduced-motion: reduce) { #game-container.crash-impact, #game-container.crash-impact::after { animation: none; } }
 
+        /* Layout: tout kontni toujou vizib (pa koupe anwo), meni kout, kat veyikil sou yon sèl liy */
+        .screen, #menu-screen, .gameover-screen { justify-content: flex-start; }
+        .screen > :first-child { margin-top: auto; }
+        .screen > :last-child { margin-bottom: auto; }
+        .ico { vertical-align: -2px; flex: none; }
+        .ctrl-btn svg { pointer-events: none; }
+        #menu-screen .vehicle-select { flex-wrap: nowrap; gap: 6px; width: min(100%, 380px); margin: 4px 0 6px; }
+        #menu-screen .vehicle-card { flex: 1 1 0; width: auto; min-width: 0; max-width: 92px; min-height: 74px; padding: 8px 2px; gap: 3px; justify-content: flex-start; }
+        #menu-screen .vehicle-card svg { width: 26px; height: 26px; }
+        #menu-screen .vehicle-card h3 { font-size: .56rem !important; line-height: 1.15; margin: 0 !important; text-align: center; word-break: break-word; }
+        #menu-screen .vehicle-card small { font-size: .58rem; color: #ffd166; display: inline-flex; align-items: center; gap: 3px; }
+        #menu-screen > .btn, .menu-row { width: min(100%, 360px); }
+        .menu-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .menu-row .btn { width: 100%; margin: 6px 0; padding-inline: 8px; font-size: .85rem; }
+        #menu-screen > p { margin: 4px 0; }
+        @media (max-height: 600px) {
+            .brand-subtitle { margin-bottom: 0; }
+            .stat-card { padding: 6px 10px; }
+            #menu-screen .vehicle-card { min-height: 66px; }
+        }
     </style>
 </head>
 <body>
@@ -143,6 +163,23 @@
             </div>
         </div>
         
+        <button class="btn" onclick="startGame()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            KÒMANSE KOUS LA
+        </button>
+        <button class="btn btn-secondary" onclick="openGarage()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="8"/><path d="M12 8v8m-4-4h8"/></svg>
+            GARAJ & AMELYORASYON
+        </button>
+        <div class="menu-row" id="menu-row">
+            <button class="btn" id="btn-settings" onclick="openSettings()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg> PARAMÈT</button>
+        </div>
+        <p style="font-size:.62rem; color:#6f7da4; letter-spacing:.08em; margin-top:6px;">WASD / FLECHES • ESPAS = NITRO • P = PÒZ</p>
+    </div>
+
+    <!-- Ekran Paramèt -->
+    <div id="settings-screen" class="screen hidden">
+        <h1>PARAMÈT</h1>
         <div class="option-box">
             <span>Peyizaj / Peyi:</span>
             <select id="env-select" onchange="changeEnvironment(this.value)">
@@ -156,16 +193,7 @@
             <span>Volim Son:</span>
             <input type="range" id="volume-slider" min="0" max="1" step="0.1" value="0.5" onchange="setVolume(this.value)">
         </div>
-
-        <button class="btn" onclick="startGame()">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-            KÒMANSE KOUS LA
-        </button>
-        <button class="btn btn-secondary" onclick="openGarage()">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="8"/><path d="M12 8v8m-4-4h8"/></svg>
-            GARAJ & AMELYORASYON
-        </button>
-        <p style="font-size:.62rem; color:#6f7da4; letter-spacing:.08em; margin-top:6px;">WASD / FLECHES • ESPAS = NITRO • P = PÒZ</p>
+        <button class="btn btn-secondary ss-back" onclick="closeSettings()">TOUNEN NAN MENI</button>
     </div>
 
     <!-- Meni Pòz -->
@@ -209,7 +237,7 @@
                 <div style="font-size: 0.8rem; font-weight: bold;">Vitès Maksimòm</div>
                 <div style="font-size: 0.7rem; color: #aaa;" id="speed-lvl">Nivo: 1</div>
             </div>
-            <button class="btn" style="padding: 4px 8px; font-size: 0.7rem;" onclick="upgradeSpeed()">Achte (+5🪙)</button>
+            <button class="btn" style="padding: 4px 8px; font-size: 0.7rem;" onclick="upgradeSpeed()">Achte (+5 <svg class="ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ffcc00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5h-3.2a1.8 1.8 0 000 3.6h1.4a1.8 1.8 0 010 3.6H9.5M12 7v2.5M12 16.7V19"/></svg>)</button>
         </div>
 
         <div class="option-box">
@@ -217,7 +245,7 @@
                 <div style="font-size: 0.8rem; font-weight: bold;">Pouvwa Nitro</div>
                 <div style="font-size: 0.7rem; color: #aaa;" id="nitro-lvl">Nivo: 1</div>
             </div>
-            <button class="btn" style="padding: 4px 8px; font-size: 0.7rem;" onclick="upgradeNitroPower()">Achte (+5🪙)</button>
+            <button class="btn" style="padding: 4px 8px; font-size: 0.7rem;" onclick="upgradeNitroPower()">Achte (+5 <svg class="ico" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ffcc00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5h-3.2a1.8 1.8 0 000 3.6h1.4a1.8 1.8 0 010 3.6H9.5M12 7v2.5M12 16.7V19"/></svg>)</button>
         </div>
 
         <button class="btn btn-secondary" style="margin-top: 10px;" onclick="closeGarage()">Tounen nan Meni</button>
@@ -249,7 +277,7 @@
     <div id="hud">
         <div class="hud-item" id="hud-score">SKÒ: 0m</div>
         <div class="hud-item" id="hud-level" style="color: #ff0055;">NIVO: 1</div>
-        <div class="hud-item" id="hud-shield" style="color: #00ffff; display:none;">🛡️ BOUKLIYE</div>
+        <div class="hud-item" id="hud-shield" style="color: #00ffff; display:none;"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/></svg> BOUKLIYE</div>
         <div class="hud-item" id="hud-coins" style="color: #ffcc00;">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="#ffcc00"><circle cx="12" cy="12" r="10"/></svg> <span id="hud-coins-val">0</span>
         </div>
@@ -269,13 +297,13 @@
     <!-- Kontwòl Taktil -->
     <div id="controls">
         <div class="control-group">
-            <button class="ctrl-btn" id="btn-left">◀</button>
-            <button class="ctrl-btn" id="btn-right">▶</button>
+            <button class="ctrl-btn" id="btn-left" aria-label="Goch"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <button class="ctrl-btn" id="btn-right" aria-label="Dwat"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
         </div>
         <div class="control-group">
-            <button class="ctrl-btn" id="btn-brake" style="color: #ff5555;">🛑</button>
-            <button class="ctrl-btn" id="btn-gas" style="color: #55ff55;">🚀</button>
-            <button class="ctrl-btn" id="nitro-btn" style="color: #ff0055;">⚡</button>
+            <button class="ctrl-btn" id="btn-brake" style="color: #ff5555;" aria-label="Fren"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 3h7L21 8.5v7L15.5 21h-7L3 15.5v-7z"/><path d="M8 12h8"/></svg></button>
+            <button class="ctrl-btn" id="btn-gas" style="color: #55ff55;" aria-label="Gaz"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 13l6-6 6 6M6 19l6-6 6 6"/></svg></button>
+            <button class="ctrl-btn" id="nitro-btn" style="color: #fff;" aria-label="Nitro"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></button>
         </div>
     </div>
 </div>
@@ -322,6 +350,14 @@
         element.classList.add('selected');
     }
 
+    function openSettings() {
+        document.getElementById('menu-screen').classList.add('hidden');
+        document.getElementById('settings-screen').classList.remove('hidden');
+    }
+    function closeSettings() {
+        document.getElementById('settings-screen').classList.add('hidden');
+        document.getElementById('menu-screen').classList.remove('hidden');
+    }
     function openGarage() {
         updateMenuCoins();
         document.getElementById('menu-screen').classList.add('hidden');
@@ -531,13 +567,13 @@
             if (finalDist > highScore) {
                 highScore = finalDist;
                 localStorage.setItem('cyber_high_score', highScore);
-                document.getElementById('high-score-msg').innerText = "🏆 NOUVO REKÒ PI BON SKÒ!";
+                document.getElementById('high-score-msg').innerHTML = '<svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 01-8 0z"/><path d="M8 6H5v1a3 3 0 003 3M16 6h3v1a3 3 0 01-3 3M12 13v4M8.5 20h7M10 17h4"/></svg> NOUVO REKÒ PI BON SKÒ!';
             } else {
                 document.getElementById('high-score-msg').innerText = "";
             }
 
-            document.getElementById('final-score').innerText = `Distans: ${finalDist}m`;
-            document.getElementById('final-coins').innerText = `Pyès Ranmase: ${sessionCoins}`;
+            document.getElementById('final-score').innerText = `${finalDist} m`;
+            document.getElementById('final-coins').innerText = `${sessionCoins}`;
             document.getElementById('gameover-screen').classList.remove('hidden');
         }, 600);
     }
