@@ -5,7 +5,8 @@
 (async () => {
   try {
     const get = u => fetch(u, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.text(); });
-    let [h, js] = await Promise.all([get('index.old.html'), get('pro.js')]);
+    let [h, gfx, pro] = await Promise.all([get('index.old.html'), get('gfx.js').catch(() => ''), get('pro.js')]);
+    const js = gfx + '\n' + pro;
     const fixes = [
       ['let cameraX = playerX * roadWidth - x;', 'let cameraX = -playerX * roadWidth - x;'],
       ['(p2Scale * (playerX * roadWidth - (x + seg.curve))', '(p2Scale * (-playerX * roadWidth - (x + seg.curve))']
@@ -14,7 +15,7 @@
       if (h.includes(a)) h = h.replace(a, () => b);
       else if (!h.includes(b)) throw new Error('Pa jwenn: ' + a);
     }
-    if (!h.includes('Cyber Run Pro — pro.js')) h = h.replace('</body>', () => '<script>\n' + js + '\n<\/script>\n</body>');
+    if (!h.includes('Cyber Run Pro — pro.js') && !h.includes('Cyber Run Pro — gfx.js')) h = h.replace('</body>', () => '<script>\n' + js + '\n<\/script>\n</body>');
     if (/[?&]dl/.test(location.search)) {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([h], { type: 'text/html' }));
