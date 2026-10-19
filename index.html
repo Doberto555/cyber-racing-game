@@ -675,6 +675,9 @@
     function drawDetailedVehicle(ctx, x, y, w, h, type, color, isPlayer = false) {
         ctx.save();
         ctx.translate(x, y);
+        // Neon bloom gives every vehicle a cleaner arcade silhouette.
+        ctx.shadowColor = isPlayer ? (isNitroActive ? '#ff2d75' : '#00f5ff') : color;
+        ctx.shadowBlur = isPlayer ? (isNitroActive ? 24 : 12) : 7;
 
         if (type === 'moto') {
             ctx.fillStyle = '#111'; ctx.fillRect(-6, h / 2 - 12, 12, 16);
@@ -761,6 +764,20 @@
             ctx.fillStyle = seg.color.grass; ctx.fillRect(0, p2ScreenY, canvas.width, p1ScreenY - p2ScreenY + 1);
             ctx.fillStyle = seg.color.road;
             ctx.beginPath(); ctx.moveTo(p1ScreenX - p1Width, p1ScreenY); ctx.lineTo(p1ScreenX + p1Width, p1ScreenY); ctx.lineTo(p2ScreenX + p2Width, p2ScreenY); ctx.lineTo(p2ScreenX - p2Width, p2ScreenY); ctx.fill();
+
+            // Crisp neon road rails improve depth perception at speed.
+            ctx.save();
+            ctx.strokeStyle = currentEnv === 'desert' ? 'rgba(255,170,0,.75)' : currentEnv === 'snow' ? 'rgba(210,235,255,.8)' : 'rgba(0,245,255,.8)';
+            ctx.lineWidth = Math.max(1, p1Scale * 95);
+            ctx.shadowColor = ctx.strokeStyle;
+            ctx.shadowBlur = isNitroActive ? 18 : 7;
+            ctx.beginPath();
+            ctx.moveTo(p1ScreenX - p1Width, p1ScreenY);
+            ctx.lineTo(p2ScreenX - p2Width, p2ScreenY);
+            ctx.moveTo(p1ScreenX + p1Width, p1ScreenY);
+            ctx.lineTo(p2ScreenX + p2Width, p2ScreenY);
+            ctx.stroke();
+            ctx.restore();
         }
 
         let playerZ = distance % (600 * segLength);
@@ -772,7 +789,10 @@
                     let cX = (canvas.width / 2) + (scale * (coin.offset * roadWidth - playerX * roadWidth) * canvas.width / 2);
                     let cY = (canvas.height / 2) + (scale * 1250 * canvas.height / 2);
                     let cR = scale * 25 * canvas.width / 2;
-                    ctx.fillStyle = '#ffcc00'; ctx.beginPath(); ctx.arc(cX, cY - cR, cR, 0, Math.PI * 2); ctx.fill();
+                    ctx.save();
+                    ctx.fillStyle = '#ffcc00'; ctx.shadowColor = '#ffd166'; ctx.shadowBlur = 14;
+                    ctx.beginPath(); ctx.arc(cX, cY - cR, cR, 0, Math.PI * 2); ctx.fill();
+                    ctx.restore();
                 }
             }
         }
@@ -803,8 +823,32 @@
             }
         }
 
+        // Speed streaks during nitro add motion without changing game physics.
+        if (isNitroActive && gameState === 'PLAYING') {
+            ctx.save();
+            ctx.globalAlpha = 0.58;
+            ctx.lineWidth = 2;
+            for (let i = 0; i < 18; i++) {
+                const sx = ((i * 73 + distance * 17) % canvas.width);
+                const sy = (i * 47 + distance * 29) % Math.max(1, canvas.height * 0.78);
+                const streak = 18 + (i % 5) * 11;
+                ctx.strokeStyle = i % 3 === 0 ? '#ff2d75' : '#00f5ff';
+                ctx.beginPath();
+                ctx.moveTo(sx, sy);
+                ctx.lineTo(sx - (sx - canvas.width / 2) * 0.035, sy + streak);
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
         for (let p of particles) {
-            ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, Math.min(1, p.life / 30));
+            ctx.fillStyle = p.color;
+            ctx.shadowColor = p.color;
+            ctx.shadowBlur = 8;
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
         }
 
         let pw = selectedType === 'moto' ? 35 : (selectedType === 'truck' ? 85 : 75);
