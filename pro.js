@@ -75,7 +75,7 @@
 
   /* ---------- Hook update: fizik + son + vibrasyon ---------- */
   const _update = update;
-  update = function () {
+  const stepUpdate = function () {
     const playing = gameState === 'PLAYING';
     fr++; if (!playing) engineMute();
     const g = keys.gas, l = keys.left, r = keys.right;
@@ -110,6 +110,21 @@
     }
     lastDist = distance;
     prev = { playing, coins: sessionCoins, shield: hasShield, nitro, lvl: gameLevel, nit: isNitroActive, speed };
+  };
+
+  /* ---------- Pa tan fiks: menm vitès sou PC (60/120/144 Hz) ak telefòn ----------
+     update() ap kouri 60 fwa pa segonn, kèlkeswa FPS ekran an. Si telefòn nan dèyè, li rattrape (max 4 pa). */
+  const STEP = 1000 / 60;
+  let acc = 0, lastT = performance.now();
+  update = function () {
+    const now = performance.now();
+    let dt = now - lastT; lastT = now;
+    if (dt > 250) dt = STEP;                              // tab te nan background
+    else if (dt > 15.2 && dt < 18.2) dt = STEP;           // ekran 60 Hz: evite jitter
+    acc += dt;
+    let n = 0;
+    while (acc >= STEP - 0.01 && n < 4) { acc -= STEP; n++; stepUpdate(); }
+    if (n === 4) acc = 0;                                 // twò dèyè: pa fè boul nèj
   };
 
   /* ---------- Opsyon nan meni + lòt ---------- */
