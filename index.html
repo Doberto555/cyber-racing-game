@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Sipè Kous Retro 3D - Ultimate Pro Edition</title>
+    <title>Sipè Kous Retro 3D - Master Edition</title>
     <style>
         * { box-sizing: border-box; user-select: none; touch-action: none; }
         body, html { margin: 0; padding: 0; background: #05050f; color: #fff; font-family: monospace; width: 100%; height: 100%; overflow: hidden; display: flex; justify-content: center; align-items: center; }
@@ -14,17 +14,17 @@
         p { margin: 6px 0; color: #bbb; font-size: 0.85rem; }
         .btn { background: linear-gradient(135deg, #00ffff, #0088ff); color: #000; border: none; padding: 10px 20px; font-size: 0.95rem; font-weight: bold; border-radius: 25px; cursor: pointer; margin: 6px 0; box-shadow: 0 0 10px rgba(0,255,255,0.4); display: inline-flex; align-items: center; gap: 8px; justify-content: center; }
         .btn-secondary { background: linear-gradient(135deg, #ff0055, #990033); color: #fff; box-shadow: 0 0 10px rgba(255,0,85,0.4); }
-        .vehicle-select { display: flex; gap: 15px; margin: 10px 0; }
-        .vehicle-card { background: #12122c; border: 2px solid #222255; padding: 10px; border-radius: 10px; cursor: pointer; width: 110px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+        .vehicle-select { display: flex; gap: 10px; margin: 10px 0; justify-content: center; width: 100%; }
+        .vehicle-card { background: #12122c; border: 2px solid #222255; padding: 8px; border-radius: 10px; cursor: pointer; width: 95px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
         .vehicle-card.selected { border-color: #00ffff; background: #1a1a40; box-shadow: 0 0 10px rgba(0,255,255,0.3); }
         .option-box { background: #12122c; border: 1px solid #333366; padding: 6px 12px; border-radius: 8px; margin: 4px 0; width: 90%; display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; }
         select, input[type=range] { background: #070714; color: #00ffff; border: 1px solid #00ffff; padding: 4px; border-radius: 5px; font-family: monospace; }
         .color-picker-group { display: flex; gap: 8px; margin: 5px 0; }
-        .color-dot { width: 25px; height: 25px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; }
+        .color-dot { width: 22px; height: 22px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; }
         .color-dot.selected { border-color: #fff; transform: scale(1.1); }
-        #hud { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; font-weight: bold; z-index: 5; pointer-events: none; }
-        .hud-item { background: rgba(10, 10, 25, 0.85); padding: 4px 8px; border-radius: 6px; border: 1px solid rgba(0, 255, 255, 0.3); display: flex; align-items: center; gap: 4px; }
-        #pause-btn { pointer-events: auto; cursor: pointer; background: #ffcc00; color: #000; border: none; padding: 4px 8px; font-size: 0.75rem; font-weight: bold; border-radius: 5px; display: flex; align-items: center; gap: 4px; }
+        #hud { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 0.7rem; font-weight: bold; z-index: 5; pointer-events: none; flex-wrap: wrap; gap: 4px; }
+        .hud-item { background: rgba(10, 10, 25, 0.85); padding: 4px 6px; border-radius: 6px; border: 1px solid rgba(0, 255, 255, 0.3); display: flex; align-items: center; gap: 4px; }
+        #pause-btn { pointer-events: auto; cursor: pointer; background: #ffcc00; color: #000; border: none; padding: 4px 8px; font-size: 0.7rem; font-weight: bold; border-radius: 5px; display: flex; align-items: center; gap: 4px; }
         #controls { height: 100px; background: #090916; display: flex; justify-content: space-between; align-items: center; padding: 5px 15px; border-top: 2px solid #1a1a3a; flex-shrink: 0; }
         .control-group { display: flex; gap: 8px; }
         .ctrl-btn { width: 50px; height: 50px; background: #13132d; color: #00ffff; border: 2px solid #2a2a5c; border-radius: 50%; font-size: 1.1rem; display: flex; align-items: center; justify-content: center; }
@@ -39,15 +39,20 @@
     <!-- Meni Prensipal -->
     <div id="menu-screen" class="screen">
         <h1>CYBER RUN PRO</h1>
+        <p style="color:#00ffff;">PI BON SKÒ: <span id="menu-high-score">0</span>m</p>
         <p>CHWAZI VEYIKIL OU</p>
         <div class="vehicle-select">
             <div class="vehicle-card selected" onclick="selectVehicle('moto')" id="card-moto">
-                <svg width="35" height="35" viewBox="0 0 24 24" fill="none" stroke="#ff0055" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="M12 18V6l4 3m-4 5H7l3-6h5"/></svg>
-                <h3 style="margin: 2px 0; font-size: 0.75rem;">Moto Pro</h3>
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#ff0055" stroke-width="2"><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="M12 18V6l4 3m-4 5H7l3-6h5"/></svg>
+                <h3 style="margin: 2px 0; font-size: 0.7rem;">Moto Pro</h3>
             </div>
             <div class="vehicle-card" onclick="selectVehicle('machin')" id="card-machin">
-                <svg width="35" height="35" viewBox="0 0 24 24" fill="none" stroke="#00ffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9L18 10l-3-4H9L6 10l-2.5 1.1C2.7 11.3 2 12.1 2 13v3c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M5 11h14"/></svg>
-                <h3 style="margin: 2px 0; font-size: 0.75rem;">Hypercar</h3>
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#00ffff" stroke-width="2"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9L18 10l-3-4H9L6 10l-2.5 1.1C2.7 11.3 2 12.1 2 13v3c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M5 11h14"/></svg>
+                <h3 style="margin: 2px 0; font-size: 0.7rem;">Hypercar</h3>
+            </div>
+            <div class="vehicle-card" onclick="selectVehicle('truck')" id="card-truck">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#ffcc00" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                <h3 style="margin: 2px 0; font-size: 0.7rem;">Cyber Truck</h3>
             </div>
         </div>
         
@@ -78,12 +83,10 @@
     <!-- Meni Pòz -->
     <div id="pause-screen" class="screen hidden">
         <h1>JWÈT SOU PÒZ</h1>
-        
         <div class="option-box">
             <span>Volim Son:</span>
             <input type="range" min="0" max="1" step="0.1" value="0.5" onchange="setVolume(this.value)">
         </div>
-
         <div class="option-box">
             <span>Peyizaj:</span>
             <select onchange="changeEnvironment(this.value)">
@@ -92,12 +95,11 @@
                 <option value="snow">Mòn Ak Nèj</option>
             </select>
         </div>
-
         <button class="btn" onclick="resumeGame()">REPRANN JWÈT LA</button>
         <button class="btn btn-secondary" onclick="returnToMenu()">TOUNEN NAN MENI</button>
     </div>
 
-    <!-- Ekran Garaj ak Boutik Koulè -->
+    <!-- Ekran Garaj -->
     <div id="garage-screen" class="screen hidden">
         <h1>GARAJ & AMELYORASYON</h1>
         <p style="color: #ffcc00; margin-bottom: 10px;">Total Pyès: <svg width="12" height="12" viewBox="0 0 24 24" fill="#ffcc00" style="vertical-align: middle;"><circle cx="12" cy="12" r="10"/></svg> <span id="garage-coins">0</span></p>
@@ -137,6 +139,8 @@
     <div id="gameover-screen" class="screen hidden">
         <h1 style="color: #ff0055;">AKSIDAN!</h1>
         <p id="final-score">Distans: 0m</p>
+
+        <p id="high-score-msg" style="color: #00ffff; font-weight: bold;"></p>
         <p id="final-coins" style="color: #ffcc00;">Pyès Ranmase: 0</p>
         <button class="btn" onclick="restartGame()">REKÒMANSE</button>
         <button class="btn btn-secondary" onclick="returnToMenu()">MENI</button>
@@ -146,6 +150,7 @@
     <div id="hud">
         <div class="hud-item" id="hud-score">SKÒ: 0m</div>
         <div class="hud-item" id="hud-level" style="color: #ff0055;">NIVO: 1</div>
+        <div class="hud-item" id="hud-shield" style="color: #00ffff; display:none;">🛡️ BOUKLIYE</div>
         <div class="hud-item" id="hud-coins" style="color: #ffcc00;">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="#ffcc00"><circle cx="12" cy="12" r="10"/></svg> <span id="hud-coins-val">0</span>
         </div>
@@ -185,6 +190,7 @@
     let totalCoins = parseInt(localStorage.getItem('cyber_total_coins') || '0');
     let speedLevel = parseInt(localStorage.getItem('cyber_speed_lvl') || '1');
     let nitroLevel = parseInt(localStorage.getItem('cyber_nitro_lvl') || '1');
+    let highScore = parseInt(localStorage.getItem('cyber_high_score') || '0');
     let masterVolume = parseFloat(localStorage.getItem('cyber_volume') || '0.5');
     let vehicleColor = localStorage.getItem('cyber_vehicle_color') || '#ff0055';
     let currentEnv = 'cyberpunk';
@@ -194,6 +200,7 @@
         document.getElementById('garage-coins').innerText = totalCoins;
         document.getElementById('speed-lvl').innerText = `Nivo: ${speedLevel}`;
         document.getElementById('nitro-lvl').innerText = `Nivo: ${nitroLevel}`;
+        document.getElementById('menu-high-score').innerText = highScore;
     }
     updateMenuCoins();
 
@@ -202,9 +209,7 @@
         localStorage.setItem('cyber_volume', masterVolume);
     }
 
-    function changeEnvironment(val) {
-        currentEnv = val;
-    }
+    function changeEnvironment(val) { currentEnv = val; }
 
     function setVehicleColor(color, element) {
         vehicleColor = color;
@@ -288,37 +293,24 @@
                 gain.gain.setValueAtTime(0.015 * masterVolume, audioCtx.currentTime);
                 gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
 
-                osc.connect(filter);
-                filter.connect(gain);
-                gain.connect(audioCtx.destination);
-
-                osc.start();
-                osc.stop(audioCtx.currentTime + 0.3);
-                step++;
+                osc.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.3); step++;
             } catch(e) {}
         }, 180);
     }
 
     function stopBackgroundMusic() {
-        if (musicInterval) {
-            clearInterval(musicInterval);
-            musicInterval = null;
-        }
+        if (musicInterval) { clearInterval(musicInterval); musicInterval = null; }
     }
 
-    let gameState = 'MENU', selectedType = 'moto', distance = 0, sessionCoins = 0, speed = 0, gameLevel = 1;
+    let gameState = 'MENU', selectedType = 'moto', distance = 0, sessionCoins = 0, speed = 0, gameLevel = 1, hasShield = false;
     let maxSpeed = 320 + (speedLevel * 15);
     let acceleration = 0.75, braking = 2.0, nitro = 100, isNitroActive = false;
     let playerX = 0, roadWidth = 2200, segLength = 200, drawDistance = 300;
-    let segments = [], cars = [], gameCoins = [], skyline = [], particles = [], weatherDrops = [];
+    let segments = [], cars = [], gameCoins = [], powerups = [], skyline = [], particles = [];
 
     for(let i=0; i<30; i++) {
         skyline.push({ x: i * 80 - 400, w: 50 + Math.random() * 50, h: 80 + Math.random() * 120, tw: Math.random() });
-    }
-
-    // Jenere gout lapli / patikil anbyans syèl la
-    for(let i=0; i<50; i++) {
-        weatherDrops.push({ x: Math.random() * 500, y: Math.random() * 500, speed: Math.random() * 5 + 3, len: Math.random() * 15 + 5 });
     }
 
     function resetRoad() {
@@ -344,7 +336,7 @@
     }
 
     function resetCarsAndCoins() {
-        cars = []; gameCoins = []; particles = [];
+        cars = []; gameCoins = []; powerups = []; particles = [];
         let density = 18 - (gameLevel * 2);
         if (density < 10) density = 10;
 
@@ -356,6 +348,7 @@
                 color: ['#ff0055', '#00ffff', '#ffff00', '#ff5500'][Math.floor(Math.random()*4)] 
             });
             if (i % 3 === 0) gameCoins.push({ offset: (Math.random() * 1.3) - 0.65, z: (i + 8) * segLength, collected: false });
+            if (i % 15 === 0) powerups.push({ offset: (Math.random() * 1.3) - 0.65, z: (i + 12) * segLength, type: Math.random() > 0.5 ? 'shield' : 'nitro', collected: false });
         }
     }
 
@@ -363,13 +356,19 @@
         selectedType = type;
         document.getElementById('card-moto').classList.toggle('selected', type === 'moto');
         document.getElementById('card-machin').classList.toggle('selected', type === 'machin');
+        document.getElementById('card-truck').classList.toggle('selected', type === 'truck');
     }
 
     function startGame() {
         initAudio();
         startBackgroundMusic();
-        gameLevel = 1;
-        maxSpeed = (selectedType === 'moto' ? 340 : 290) + (speedLevel * 20);
+        gameLevel = 1; hasShield = false;
+        document.getElementById('hud-shield').style.display = 'none';
+
+        if (selectedType === 'moto') maxSpeed = 340 + (speedLevel * 20);
+        else if (selectedType === 'machin') maxSpeed = 290 + (speedLevel * 20);
+        else maxSpeed = 310 + (speedLevel * 25); // Cyber Truck
+
         document.getElementById('menu-screen').classList.add('hidden');
         document.getElementById('gameover-screen').classList.add('hidden');
         document.getElementById('pause-screen').classList.add('hidden');
@@ -379,15 +378,13 @@
 
     function pauseGame() {
         if (gameState === 'PLAYING') {
-            gameState = 'PAUSED';
-            stopBackgroundMusic();
+            gameState = 'PAUSED'; stopBackgroundMusic();
             document.getElementById('pause-screen').classList.remove('hidden');
         }
     }
 
     function resumeGame() {
-        gameState = 'PLAYING';
-        startBackgroundMusic();
+        gameState = 'PLAYING'; startBackgroundMusic();
         document.getElementById('pause-screen').classList.add('hidden');
     }
 
@@ -395,8 +392,7 @@
         for (let i = 0; i < 40; i++) {
             particles.push({
                 x: x, y: y,
-                vx: (Math.random() - 0.5) * 12,
-                vy: (Math.random() - 0.5) * 12,
+                vx: (Math.random() - 0.5) * 12, vy: (Math.random() - 0.5) * 12,
                 size: Math.random() * 6 + 3,
                 color: ['#ff0055', '#ffcc00', '#00ffff', '#ffffff'][Math.floor(Math.random() * 4)],
                 life: 30 + Math.random() * 20
@@ -410,11 +406,20 @@
         createExplosion(px, py);
 
         setTimeout(() => {
-            gameState = 'GAMEOVER';
-            stopBackgroundMusic();
+            gameState = 'GAMEOVER'; stopBackgroundMusic();
             totalCoins += sessionCoins;
             localStorage.setItem('cyber_total_coins', totalCoins);
-            document.getElementById('final-score').innerText = `Distans: ${Math.floor(distance)}m`;
+            
+            let finalDist = Math.floor(distance);
+            if (finalDist > highScore) {
+                highScore = finalDist;
+                localStorage.setItem('cyber_high_score', highScore);
+                document.getElementById('high-score-msg').innerText = "🏆 NOUVO REKÒ PI BON SKÒ!";
+            } else {
+                document.getElementById('high-score-msg').innerText = "";
+            }
+
+            document.getElementById('final-score').innerText = `Distans: ${finalDist}m`;
             document.getElementById('final-coins').innerText = `Pyès Ranmase: ${sessionCoins}`;
             document.getElementById('gameover-screen').classList.remove('hidden');
         }, 600);
@@ -422,8 +427,7 @@
 
     function restartGame() { startGame(); }
     function returnToMenu() {
-        updateMenuCoins();
-        stopBackgroundMusic();
+        updateMenuCoins(); stopBackgroundMusic();
         document.getElementById('gameover-screen').classList.add('hidden');
         document.getElementById('pause-screen').classList.add('hidden');
         document.getElementById('menu-screen').classList.remove('hidden');
@@ -466,12 +470,8 @@
     function update() {
         if (gameState !== 'PLAYING') return;
 
-        // Difikilte dinamik monte chak 1000m
         let newLevel = Math.floor(distance / 1000) + 1;
-        if (newLevel !== gameLevel) {
-            gameLevel = newLevel;
-            resetRoad();
-        }
+        if (newLevel !== gameLevel) { gameLevel = newLevel; resetRoad(); }
 
         isNitroActive = keys.nitro && nitro > 0;
         let nitroMultiplier = 1.5 + (nitroLevel * 0.1);
@@ -539,13 +539,31 @@
             }
 
             if (Math.abs(car.z - playerZ) < 140 && Math.abs(car.offset - playerX) < 0.4) {
-                speed *= 0.2; if (speed > 45) gameOver();
+                if (hasShield) {
+                    hasShield = false;
+                    document.getElementById('hud-shield').style.display = 'none';
+                    car.z += 500; // Poze machin nan lwen
+                } else {
+                    speed *= 0.2; if (speed > 45) gameOver();
+                }
             }
         }
 
         for (let coin of gameCoins) {
             if (!coin.collected && Math.abs(coin.z - playerZ) < 120 && Math.abs(coin.offset - playerX) < 0.35) {
                 coin.collected = true; sessionCoins += 1;
+            }
+        }
+
+        for (let p of powerups) {
+            if (!p.collected && Math.abs(p.z - playerZ) < 120 && Math.abs(p.offset - playerX) < 0.35) {
+                p.collected = true;
+                if (p.type === 'shield') {
+                    hasShield = true;
+                    document.getElementById('hud-shield').style.display = 'flex';
+                } else if (p.type === 'nitro') {
+                    nitro = 100;
+                }
             }
         }
 
@@ -566,50 +584,24 @@
         ctx.translate(x, y);
 
         if (type === 'moto') {
-            ctx.fillStyle = '#111';
-            ctx.fillRect(-6, h / 2 - 12, 12, 16);
+            ctx.fillStyle = '#111'; ctx.fillRect(-6, h / 2 - 12, 12, 16);
             ctx.fillStyle = color;
-            ctx.beginPath();
-            ctx.moveTo(-8, h / 2 - 10);
-            ctx.lineTo(8, h / 2 - 10);
-            ctx.lineTo(5, -h / 2 + 10);
-            ctx.lineTo(-5, -h / 2 + 10);
-            ctx.closePath();
-            ctx.fill();
-            ctx.fillStyle = '#00ffff';
-            ctx.beginPath();
-            ctx.arc(0, -2, 7, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = isPlayer ? '#00ffff' : '#ff0055';
-            ctx.fillRect(-4, -h / 2, 8, 4);
+            ctx.beginPath(); ctx.moveTo(-8, h / 2 - 10); ctx.lineTo(8, h / 2 - 10); ctx.lineTo(5, -h / 2 + 10); ctx.lineTo(-5, -h / 2 + 10); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#00ffff'; ctx.beginPath(); ctx.arc(0, -2, 7, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = isPlayer ? '#00ffff' : '#ff0055'; ctx.fillRect(-4, -h / 2, 8, 4);
+        } else if (type === 'truck') {
+            ctx.fillStyle = '#222'; ctx.fillRect(-w / 2 - 4, -h / 2 + 2, 6, 14); ctx.fillRect(w / 2 - 2, -h / 2 + 2, 6, 14);
+            ctx.fillRect(-w / 2 - 4, h / 2 - 18, 6, 14); ctx.fillRect(w / 2 - 2, h / 2 - 18, 6, 14);
+            ctx.fillStyle = color; ctx.beginPath(); ctx.roundRect(-w / 2 - 2, -h / 2, w + 4, h, 4); ctx.fill();
+            ctx.fillStyle = '#111827'; ctx.fillRect(-w / 2.5, -h / 3, w / 1.25, h / 2.5);
+            ctx.fillStyle = '#ffffff'; ctx.fillRect(-w / 2, -h / 2, 8, 3); ctx.fillRect(w / 2 - 8, -h / 2, 8, 3);
         } else {
-            ctx.fillStyle = '#000';
-            ctx.fillRect(-w / 2 - 3, -h / 2 + 5, 5, 12);
-            ctx.fillRect(w / 2 - 2, -h / 2 + 5, 5, 12);
-            ctx.fillRect(-w / 2 - 3, h / 2 - 17, 5, 12);
-            ctx.fillRect(w / 2 - 2, h / 2 - 17, 5, 12);
-            
-            ctx.fillStyle = color;
-            ctx.beginPath();
-            ctx.roundRect(-w / 2, -h / 2, w, h, 8);
-            ctx.fill();
-
-            ctx.fillStyle = '#111827';
-            ctx.beginPath();
-            ctx.moveTo(-w / 3, -h / 4);
-            ctx.lineTo(w / 3, -h / 4);
-            ctx.lineTo(w / 4, h / 6);
-            ctx.lineTo(-w / 4, h / 6);
-            ctx.closePath();
-            ctx.fill();
-
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(-w / 2 + 3, -h / 2, 6, 3);
-            ctx.fillRect(w / 2 - 9, -h / 2, 6, 3);
-
-            ctx.fillStyle = '#ff0000';
-            ctx.fillRect(-w / 2 + 3, h / 2 - 3, 6, 3);
-            ctx.fillRect(w / 2 - 9, h / 2 - 3, 6, 3);
+            ctx.fillStyle = '#000'; ctx.fillRect(-w / 2 - 3, -h / 2 + 5, 5, 12); ctx.fillRect(w / 2 - 2, -h / 2 + 5, 5, 12);
+            ctx.fillRect(-w / 2 - 3, h / 2 - 17, 5, 12); ctx.fillRect(w / 2 - 2, h / 2 - 17, 5, 12);
+            ctx.fillStyle = color; ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, 8); ctx.fill();
+            ctx.fillStyle = '#111827'; ctx.beginPath(); ctx.moveTo(-w / 3, -h / 4); ctx.lineTo(w / 3, -h / 4); ctx.lineTo(w / 4, h / 6); ctx.lineTo(-w / 4, h / 6); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#ffffff'; ctx.fillRect(-w / 2 + 3, -h / 2, 6, 3); ctx.fillRect(w / 2 - 9, -h / 2, 6, 3);
+            ctx.fillStyle = '#ff0000'; ctx.fillRect(-w / 2 + 3, h / 2 - 3, 6, 3); ctx.fillRect(w / 2 - 9, h / 2 - 3, 6, 3);
         }
 
         ctx.restore();
@@ -634,10 +626,8 @@
 
         ctx.fillStyle = skyGradient; ctx.fillRect(0, 0, canvas.width, canvas.height / 2);
 
-        // Solèy
         ctx.fillStyle = sunColor; ctx.beginPath(); ctx.arc(canvas.width * 0.5, canvas.height * 0.2, 40, 0, Math.PI * 2); ctx.fill();
 
-        // Zetwal k ap flache dinamik nan syèl la
         for(let b of skyline) {
             b.tw += 0.05;
             let alpha = (Math.sin(b.tw) + 1) * 0.5;
@@ -694,6 +684,20 @@
             }
         }
 
+        for (let p of powerups) {
+            if (!p.collected) {
+                let carWorldZ = p.z - playerZ;
+                if (carWorldZ > 0 && carWorldZ < drawDistance * segLength) {
+                    let scale = cameraDepth / carWorldZ;
+                    let cX = (canvas.width / 2) + (scale * (p.offset * roadWidth - playerX * roadWidth) * canvas.width / 2);
+                    let cY = (canvas.height / 2) + (scale * 1250 * canvas.height / 2);
+                    let cR = scale * 28 * canvas.width / 2;
+                    ctx.fillStyle = p.type === 'shield' ? '#00ffff' : '#ff0055';
+                    ctx.beginPath(); ctx.arc(cX, cY - cR, cR, 0, Math.PI * 2); ctx.fill();
+                }
+            }
+        }
+
         for (let car of cars) {
             let carWorldZ = car.z - playerZ;
             if (carWorldZ > 0 && carWorldZ < drawDistance * segLength) {
@@ -707,18 +711,14 @@
         }
 
         for (let p of particles) {
-            ctx.fillStyle = p.color;
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
         }
 
-        let pw = selectedType === 'moto' ? 35 : 75;
-        let ph = selectedType === 'moto' ? 65 : 55;
+        let pw = selectedType === 'moto' ? 35 : (selectedType === 'truck' ? 85 : 75);
+        let ph = selectedType === 'moto' ? 65 : (selectedType === 'truck' ? 65 : 55);
         let px = canvas.width / 2;
         let py = canvas.height - ph - 10;
 
-        // Veyikil jwè a sèvi ak koulè pèsonalize ke w te chwazi nan garaj la!
         drawDetailedVehicle(ctx, px, py, pw, ph, selectedType, vehicleColor, true);
     }
 
