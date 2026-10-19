@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Sipè Kous Retro 3D - Visual Effects Edition</title>
+    <title>Sipè Kous Retro 3D - Ultimate Pro Edition</title>
     <style>
         * { box-sizing: border-box; user-select: none; touch-action: none; }
         body, html { margin: 0; padding: 0; background: #05050f; color: #fff; font-family: monospace; width: 100%; height: 100%; overflow: hidden; display: flex; justify-content: center; align-items: center; }
@@ -14,14 +14,17 @@
         p { margin: 6px 0; color: #bbb; font-size: 0.85rem; }
         .btn { background: linear-gradient(135deg, #00ffff, #0088ff); color: #000; border: none; padding: 10px 20px; font-size: 0.95rem; font-weight: bold; border-radius: 25px; cursor: pointer; margin: 6px 0; box-shadow: 0 0 10px rgba(0,255,255,0.4); display: inline-flex; align-items: center; gap: 8px; justify-content: center; }
         .btn-secondary { background: linear-gradient(135deg, #ff0055, #990033); color: #fff; box-shadow: 0 0 10px rgba(255,0,85,0.4); }
-        .vehicle-select { display: flex; gap: 15px; margin: 12px 0; }
-        .vehicle-card { background: #12122c; border: 2px solid #222255; padding: 12px; border-radius: 10px; cursor: pointer; width: 120px; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+        .vehicle-select { display: flex; gap: 15px; margin: 10px 0; }
+        .vehicle-card { background: #12122c; border: 2px solid #222255; padding: 10px; border-radius: 10px; cursor: pointer; width: 110px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
         .vehicle-card.selected { border-color: #00ffff; background: #1a1a40; box-shadow: 0 0 10px rgba(0,255,255,0.3); }
-        .option-box { background: #12122c; border: 1px solid #333366; padding: 8px 12px; border-radius: 8px; margin: 5px 0; width: 90%; display: flex; justify-content: space-between; align-items: center; }
+        .option-box { background: #12122c; border: 1px solid #333366; padding: 6px 12px; border-radius: 8px; margin: 4px 0; width: 90%; display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; }
         select, input[type=range] { background: #070714; color: #00ffff; border: 1px solid #00ffff; padding: 4px; border-radius: 5px; font-family: monospace; }
-        #hud { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; font-weight: bold; z-index: 5; pointer-events: none; }
+        .color-picker-group { display: flex; gap: 8px; margin: 5px 0; }
+        .color-dot { width: 25px; height: 25px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; }
+        .color-dot.selected { border-color: #fff; transform: scale(1.1); }
+        #hud { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; font-weight: bold; z-index: 5; pointer-events: none; }
         .hud-item { background: rgba(10, 10, 25, 0.85); padding: 4px 8px; border-radius: 6px; border: 1px solid rgba(0, 255, 255, 0.3); display: flex; align-items: center; gap: 4px; }
-        #pause-btn { pointer-events: auto; cursor: pointer; background: #ffcc00; color: #000; border: none; padding: 5px 10px; font-size: 0.8rem; font-weight: bold; border-radius: 5px; display: flex; align-items: center; gap: 4px; }
+        #pause-btn { pointer-events: auto; cursor: pointer; background: #ffcc00; color: #000; border: none; padding: 4px 8px; font-size: 0.75rem; font-weight: bold; border-radius: 5px; display: flex; align-items: center; gap: 4px; }
         #controls { height: 100px; background: #090916; display: flex; justify-content: space-between; align-items: center; padding: 5px 15px; border-top: 2px solid #1a1a3a; flex-shrink: 0; }
         .control-group { display: flex; gap: 8px; }
         .ctrl-btn { width: 50px; height: 50px; background: #13132d; color: #00ffff; border: 2px solid #2a2a5c; border-radius: 50%; font-size: 1.1rem; display: flex; align-items: center; justify-content: center; }
@@ -39,12 +42,12 @@
         <p>CHWAZI VEYIKIL OU</p>
         <div class="vehicle-select">
             <div class="vehicle-card selected" onclick="selectVehicle('moto')" id="card-moto">
-                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#ff0055" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="M12 18V6l4 3m-4 5H7l3-6h5"/></svg>
-                <h3 style="margin: 4px 0; font-size: 0.8rem;">Moto Pro</h3>
+                <svg width="35" height="35" viewBox="0 0 24 24" fill="none" stroke="#ff0055" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="M12 18V6l4 3m-4 5H7l3-6h5"/></svg>
+                <h3 style="margin: 2px 0; font-size: 0.75rem;">Moto Pro</h3>
             </div>
             <div class="vehicle-card" onclick="selectVehicle('machin')" id="card-machin">
-                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#00ffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9L18 10l-3-4H9L6 10l-2.5 1.1C2.7 11.3 2 12.1 2 13v3c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M5 11h14"/></svg>
-                <h3 style="margin: 4px 0; font-size: 0.8rem;">Hypercar</h3>
+                <svg width="35" height="35" viewBox="0 0 24 24" fill="none" stroke="#00ffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9L18 10l-3-4H9L6 10l-2.5 1.1C2.7 11.3 2 12.1 2 13v3c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M5 11h14"/></svg>
+                <h3 style="margin: 2px 0; font-size: 0.75rem;">Hypercar</h3>
             </div>
         </div>
         
@@ -63,12 +66,12 @@
         </div>
 
         <button class="btn" onclick="startGame()">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
             KÒMANSE KOUS LA
         </button>
         <button class="btn btn-secondary" onclick="openGarage()">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="8"/><path d="M12 8v8m-4-4h8"/></svg>
-            GARAJ <span id="total-coins-menu">0</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="8"/><path d="M12 8v8m-4-4h8"/></svg>
+            GARAJ & KOULÈ <span id="total-coins-menu">0</span>
         </button>
     </div>
 
@@ -94,28 +97,40 @@
         <button class="btn btn-secondary" onclick="returnToMenu()">TOUNEN NAN MENI</button>
     </div>
 
-    <!-- Ekran Garaj -->
+    <!-- Ekran Garaj ak Boutik Koulè -->
     <div id="garage-screen" class="screen hidden">
-        <h1>GARAJ AMELYORASYON</h1>
-        <p style="color: #ffcc00; margin-bottom: 15px;">Total Pyès: <svg width="14" height="14" viewBox="0 0 24 24" fill="#ffcc00" style="vertical-align: middle;"><circle cx="12" cy="12" r="10"/></svg> <span id="garage-coins">0</span></p>
+        <h1>GARAJ & AMELYORASYON</h1>
+        <p style="color: #ffcc00; margin-bottom: 10px;">Total Pyès: <svg width="12" height="12" viewBox="0 0 24 24" fill="#ffcc00" style="vertical-align: middle;"><circle cx="12" cy="12" r="10"/></svg> <span id="garage-coins">0</span></p>
         
-        <div class="option-box">
-            <div style="text-align: left;">
-                <div style="font-size: 0.85rem; font-weight: bold;">Vitès Maksimòm</div>
-                <div style="font-size: 0.75rem; color: #aaa;" id="speed-lvl">Nivo: 1</div>
+        <div class="option-box" style="flex-direction: column; align-items: flex-start; gap: 5px;">
+            <span>Chwazi Koulè Veyikil Ou:</span>
+            <div class="color-picker-group">
+                <div class="color-dot selected" style="background: #ff0055;" onclick="setVehicleColor('#ff0055', this)"></div>
+                <div class="color-dot" style="background: #00ffff;" onclick="setVehicleColor('#00ffff', this)"></div>
+                <div class="color-dot" style="background: #ffcc00;" onclick="setVehicleColor('#ffcc00', this)"></div>
+                <div class="color-dot" style="background: #00ff66;" onclick="setVehicleColor('#00ff66', this)"></div>
+                <div class="color-dot" style="background: #9900ff;" onclick="setVehicleColor('#9900ff', this)"></div>
+                <div class="color-dot" style="background: #ffffff;" onclick="setVehicleColor('#ffffff', this)"></div>
             </div>
-            <button class="btn" style="padding: 4px 8px; font-size: 0.75rem;" onclick="upgradeSpeed()">Achte (+)</button>
         </div>
 
         <div class="option-box">
             <div style="text-align: left;">
-                <div style="font-size: 0.85rem; font-weight: bold;">Pouvwa Nitro</div>
-                <div style="font-size: 0.75rem; color: #aaa;" id="nitro-lvl">Nivo: 1</div>
+                <div style="font-size: 0.8rem; font-weight: bold;">Vitès Maksimòm</div>
+                <div style="font-size: 0.7rem; color: #aaa;" id="speed-lvl">Nivo: 1</div>
             </div>
-            <button class="btn" style="padding: 4px 8px; font-size: 0.75rem;" onclick="upgradeNitroPower()">Achte (+)</button>
+            <button class="btn" style="padding: 4px 8px; font-size: 0.7rem;" onclick="upgradeSpeed()">Achte (+5🪙)</button>
         </div>
 
-        <button class="btn btn-secondary" style="margin-top: 15px;" onclick="closeGarage()">Tounen nan Meni</button>
+        <div class="option-box">
+            <div style="text-align: left;">
+                <div style="font-size: 0.8rem; font-weight: bold;">Pouvwa Nitro</div>
+                <div style="font-size: 0.7rem; color: #aaa;" id="nitro-lvl">Nivo: 1</div>
+            </div>
+            <button class="btn" style="padding: 4px 8px; font-size: 0.7rem;" onclick="upgradeNitroPower()">Achte (+5🪙)</button>
+        </div>
+
+        <button class="btn btn-secondary" style="margin-top: 10px;" onclick="closeGarage()">Tounen nan Meni</button>
     </div>
 
     <!-- Ekran Game Over -->
@@ -130,12 +145,13 @@
     <!-- HUD -->
     <div id="hud">
         <div class="hud-item" id="hud-score">SKÒ: 0m</div>
+        <div class="hud-item" id="hud-level" style="color: #ff0055;">NIVO: 1</div>
         <div class="hud-item" id="hud-coins" style="color: #ffcc00;">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="#ffcc00"><circle cx="12" cy="12" r="10"/></svg> <span id="hud-coins-val">0</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="#ffcc00"><circle cx="12" cy="12" r="10"/></svg> <span id="hud-coins-val">0</span>
         </div>
         <div class="hud-item" id="hud-speed" style="color: #00ffff;">0 KM/H</div>
         <button id="pause-btn" onclick="pauseGame()">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg> PÒZ
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg> PÒZ
         </button>
     </div>
 
@@ -170,6 +186,7 @@
     let speedLevel = parseInt(localStorage.getItem('cyber_speed_lvl') || '1');
     let nitroLevel = parseInt(localStorage.getItem('cyber_nitro_lvl') || '1');
     let masterVolume = parseFloat(localStorage.getItem('cyber_volume') || '0.5');
+    let vehicleColor = localStorage.getItem('cyber_vehicle_color') || '#ff0055';
     let currentEnv = 'cyberpunk';
 
     function updateMenuCoins() {
@@ -187,6 +204,13 @@
 
     function changeEnvironment(val) {
         currentEnv = val;
+    }
+
+    function setVehicleColor(color, element) {
+        vehicleColor = color;
+        localStorage.setItem('cyber_vehicle_color', color);
+        document.querySelectorAll('.color-dot').forEach(el => el.classList.remove('selected'));
+        element.classList.add('selected');
     }
 
     function openGarage() {
@@ -282,23 +306,25 @@
         }
     }
 
-    let gameState = 'MENU', selectedType = 'moto', distance = 0, sessionCoins = 0, speed = 0;
+    let gameState = 'MENU', selectedType = 'moto', distance = 0, sessionCoins = 0, speed = 0, gameLevel = 1;
     let maxSpeed = 320 + (speedLevel * 15);
     let acceleration = 0.75, braking = 2.0, nitro = 100, isNitroActive = false;
     let playerX = 0, roadWidth = 2200, segLength = 200, drawDistance = 300;
-    let segments = [], cars = [], gameCoins = [], skyline = [];
-    
-    // Nouvo tablo pou kouri patikil yo (Nitro, Aksidan, ak Lafimen)
-    let particles = [];
+    let segments = [], cars = [], gameCoins = [], skyline = [], particles = [], weatherDrops = [];
 
-    for(let i=0; i<25; i++) {
-        skyline.push({ x: i * 80 - 400, w: 50 + Math.random() * 50, h: 80 + Math.random() * 120 });
+    for(let i=0; i<30; i++) {
+        skyline.push({ x: i * 80 - 400, w: 50 + Math.random() * 50, h: 80 + Math.random() * 120, tw: Math.random() });
+    }
+
+    // Jenere gout lapli / patikil anbyans syèl la
+    for(let i=0; i<50; i++) {
+        weatherDrops.push({ x: Math.random() * 500, y: Math.random() * 500, speed: Math.random() * 5 + 3, len: Math.random() * 15 + 5 });
     }
 
     function resetRoad() {
         segments = [];
         for (let i = 0; i < 600; i++) {
-            let curve = (i > 50 && i < 150) ? Math.sin(i * 0.05) * 3 : (i > 200 && i < 350) ? Math.cos(i * 0.04) * -3.5 : 0;
+            let curve = (i > 50 && i < 150) ? Math.sin(i * 0.05) * (2 + gameLevel * 0.5) : (i > 200 && i < 350) ? Math.cos(i * 0.04) * (-2.5 - gameLevel * 0.5) : 0;
             
             let roadColor = '#15152b', grassColor = '#04040f', rumbleColor = '#00ffff';
             if (currentEnv === 'desert') {
@@ -319,12 +345,15 @@
 
     function resetCarsAndCoins() {
         cars = []; gameCoins = []; particles = [];
-        for (let i = 30; i < 600; i += 18) {
+        let density = 18 - (gameLevel * 2);
+        if (density < 10) density = 10;
+
+        for (let i = 30; i < 600; i += density) {
             let startOffset = (Math.random() * 1.5) - 0.75;
             cars.push({ 
                 offset: startOffset, targetOffset: startOffset, laneTimer: 0,
-                z: i * segLength, speed: 100 + Math.random() * 80, 
-                color: ['#ff0055', '#00ffff', '#ffff00'][Math.floor(Math.random()*3)] 
+                z: i * segLength, speed: (100 + (gameLevel * 15)) + Math.random() * 80, 
+                color: ['#ff0055', '#00ffff', '#ffff00', '#ff5500'][Math.floor(Math.random()*4)] 
             });
             if (i % 3 === 0) gameCoins.push({ offset: (Math.random() * 1.3) - 0.65, z: (i + 8) * segLength, collected: false });
         }
@@ -339,6 +368,7 @@
     function startGame() {
         initAudio();
         startBackgroundMusic();
+        gameLevel = 1;
         maxSpeed = (selectedType === 'moto' ? 340 : 290) + (speedLevel * 20);
         document.getElementById('menu-screen').classList.add('hidden');
         document.getElementById('gameover-screen').classList.add('hidden');
@@ -364,8 +394,7 @@
     function createExplosion(x, y) {
         for (let i = 0; i < 40; i++) {
             particles.push({
-                x: x,
-                y: y,
+                x: x, y: y,
                 vx: (Math.random() - 0.5) * 12,
                 vy: (Math.random() - 0.5) * 12,
                 size: Math.random() * 6 + 3,
@@ -436,6 +465,14 @@
 
     function update() {
         if (gameState !== 'PLAYING') return;
+
+        // Difikilte dinamik monte chak 1000m
+        let newLevel = Math.floor(distance / 1000) + 1;
+        if (newLevel !== gameLevel) {
+            gameLevel = newLevel;
+            resetRoad();
+        }
+
         isNitroActive = keys.nitro && nitro > 0;
         let nitroMultiplier = 1.5 + (nitroLevel * 0.1);
         let currentMax = maxSpeed * (isNitroActive ? nitroMultiplier : 1);
@@ -444,15 +481,12 @@
             nitro -= (0.6 - (nitroLevel * 0.05)); 
             if (nitro < 0) nitro = 0; 
             
-            // Efè Patikil Nitro (Nitro Smoke Trail)
             let px = canvas.width / 2;
             let py = canvas.height - 20;
             for(let i = 0; i < 3; i++) {
                 particles.push({
-                    x: px + (Math.random() - 0.5) * 15,
-                    y: py,
-                    vx: (Math.random() - 0.5) * 2,
-                    vy: Math.random() * 4 + 2,
+                    x: px + (Math.random() - 0.5) * 15, y: py,
+                    vx: (Math.random() - 0.5) * 2, vy: Math.random() * 4 + 2,
                     size: Math.random() * 5 + 2,
                     color: ['#00ffff', '#ff0055', '#ffffff'][Math.floor(Math.random() * 3)],
                     life: 15
@@ -463,18 +497,13 @@
         if (keys.gas) speed += acceleration;
         else if (keys.brake) {
             speed -= braking;
-            // Efè Lafimen Brikalaj (Braking Smoke)
             if (speed > 50) {
                 let px = canvas.width / 2;
                 let py = canvas.height - 15;
                 particles.push({
-                    x: px + (Math.random() - 0.5) * 20,
-                    y: py,
-                    vx: (Math.random() - 0.5) * 3,
-                    vy: Math.random() * 2 + 1,
-                    size: Math.random() * 4 + 2,
-                    color: '#888888',
-                    life: 12
+                    x: px + (Math.random() - 0.5) * 20, y: py,
+                    vx: (Math.random() - 0.5) * 3, vy: Math.random() * 2 + 1,
+                    size: Math.random() * 4 + 2, color: '#888888', life: 12
                 });
             }
         } else speed -= 0.4;
@@ -497,15 +526,15 @@
             if (car.z < 0) car.z += 600 * segLength;
 
             car.laneTimer++;
-            if (car.laneTimer > 120 + Math.random() * 120) {
+            if (car.laneTimer > (100 - gameLevel * 5) + Math.random() * 100) {
                 car.laneTimer = 0;
                 car.targetOffset = (Math.random() * 1.5) - 0.75;
             }
             if (car.offset < car.targetOffset) {
-                car.offset += 0.012;
+                car.offset += 0.012 + (gameLevel * 0.002);
                 if (car.offset > car.targetOffset) car.offset = car.targetOffset;
             } else if (car.offset > car.targetOffset) {
-                car.offset -= 0.012;
+                car.offset -= 0.012 + (gameLevel * 0.002);
                 if (car.offset < car.targetOffset) car.offset = car.targetOffset;
             }
 
@@ -520,16 +549,14 @@
             }
         }
 
-        // Mizajou patikil vizyèl yo
         for (let i = particles.length - 1; i >= 0; i--) {
             let p = particles[i];
-            p.x += p.vx;
-            p.y += p.vy;
-            p.life--;
+            p.x += p.vx; p.y += p.vy; p.life--;
             if (p.life <= 0) particles.splice(i, 1);
         }
 
         document.getElementById('hud-score').innerText = `SKÒ: ${Math.floor(distance)}m`;
+        document.getElementById('hud-level').innerText = `NIVO: ${gameLevel}`;
         document.getElementById('hud-coins-val').innerText = sessionCoins;
         document.getElementById('hud-speed').innerText = `${Math.floor(speed)} KM/H`;
     }
@@ -607,10 +634,14 @@
 
         ctx.fillStyle = skyGradient; ctx.fillRect(0, 0, canvas.width, canvas.height / 2);
 
+        // Solèy
         ctx.fillStyle = sunColor; ctx.beginPath(); ctx.arc(canvas.width * 0.5, canvas.height * 0.2, 40, 0, Math.PI * 2); ctx.fill();
 
+        // Zetwal k ap flache dinamik nan syèl la
         for(let b of skyline) {
-            ctx.fillStyle = currentEnv === 'snow' ? '#1c2d42' : '#160836';
+            b.tw += 0.05;
+            let alpha = (Math.sin(b.tw) + 1) * 0.5;
+            ctx.fillStyle = currentEnv === 'snow' ? `rgba(200, 220, 255, ${0.4 + alpha * 0.4})` : `rgba(22, 8, 54, 0.9)`;
             ctx.fillRect((canvas.width/2) + b.x - (playerX * 60), (canvas.height/2) - b.h, b.w, b.h);
         }
 
@@ -675,7 +706,6 @@
             }
         }
 
-        // Desine patikil efè vizyèl yo (Nitro & Eksplozyon)
         for (let p of particles) {
             ctx.fillStyle = p.color;
             ctx.beginPath();
@@ -688,7 +718,8 @@
         let px = canvas.width / 2;
         let py = canvas.height - ph - 10;
 
-        drawDetailedVehicle(ctx, px, py, pw, ph, selectedType, selectedType === 'moto' ? '#ff0055' : '#00ffff', true);
+        // Veyikil jwè a sèvi ak koulè pèsonalize ke w te chwazi nan garaj la!
+        drawDetailedVehicle(ctx, px, py, pw, ph, selectedType, vehicleColor, true);
     }
 
     function loop() { update(); render(); requestAnimationFrame(loop); }
