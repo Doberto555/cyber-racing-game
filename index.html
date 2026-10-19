@@ -2,8 +2,11 @@
 <html lang="ht">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Sipè Kous Retro 3D - Master Edition</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="Cyber Run Pro is a retro pseudo-3D cyberpunk racing game with motorcycles, hypercars, upgrades, AI traffic, synthwave audio, and three environments.">
+    <meta name="theme-color" content="#05050f">
+    <meta name="color-scheme" content="dark">
+    <title>Cyber Run Pro — Retro 3D Racing</title>
     <style>
         * { box-sizing: border-box; user-select: none; touch-action: none; }
         body, html { margin: 0; padding: 0; background: #05050f; color: #fff; font-family: monospace; width: 100%; height: 100%; overflow: hidden; display: flex; justify-content: center; align-items: center; }
@@ -250,10 +253,10 @@
 
     let audioCtx = null, engineOsc = null, engineGain = null, musicInterval = null;
     
-    function initAudio() {
-        if (audioCtx) return;
+    async function initAudio() {
         try {
-            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
             engineOsc = audioCtx.createOscillator();
             engineGain = audioCtx.createGain();
             engineOsc.type = 'triangle';
@@ -261,7 +264,9 @@
             engineGain.gain.setValueAtTime(0.04 * masterVolume, audioCtx.currentTime);
             engineOsc.connect(engineGain);
             engineGain.connect(audioCtx.destination);
-            engineOsc.start();
+                engineOsc.start();
+            }
+            if (audioCtx.state === 'suspended') await audioCtx.resume();
         } catch(e) {}
     }
 
@@ -401,12 +406,15 @@
     }
 
     function gameOver() {
+        // Lock the state immediately so a collision cannot schedule multiple game-over timers.
+        if (gameState !== 'PLAYING') return;
+        gameState = 'GAMEOVER';
+        stopBackgroundMusic();
         let px = canvas.width / 2;
         let py = canvas.height - 60;
         createExplosion(px, py);
 
         setTimeout(() => {
-            gameState = 'GAMEOVER'; stopBackgroundMusic();
             totalCoins += sessionCoins;
             localStorage.setItem('cyber_total_coins', totalCoins);
             
@@ -439,15 +447,22 @@
     function bindTouch(id, keyName) {
         const el = document.getElementById(id);
         const setKey = (val) => { keys[keyName] = val; el.classList.toggle('active', val); };
-        el.addEventListener('touchstart', e => { e.preventDefault(); setKey(true); });
-        el.addEventListener('touchend', e => { e.preventDefault(); setKey(false); });
-        el.addEventListener('mousedown', () => setKey(true));
-        el.addEventListener('mouseup', () => setKey(false));
+        el.addEventListener('pointerdown', e => {
+            e.preventDefault();
+            setKey(true);
+            try { el.setPointerCapture(e.pointerId); } catch (_) {}
+        });
+        const release = e => { if (e) e.preventDefault(); setKey(false); };
+        el.addEventListener('pointerup', release);
+        el.addEventListener('pointercancel', release);
+        el.addEventListener('lostpointercapture', () => setKey(false));
+        el.addEventListener('contextmenu', e => e.preventDefault());
     }
     bindTouch('btn-left', 'left'); bindTouch('btn-right', 'right');
     bindTouch('btn-gas', 'gas'); bindTouch('btn-brake', 'brake'); bindTouch('nitro-btn', 'nitro');
 
     window.addEventListener('keydown', e => {
+        if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(e.key) || e.code === 'Space') e.preventDefault();
         if (e.key === 'P' || e.key === 'p' || e.key === 'Escape') {
             if (gameState === 'PLAYING') pauseGame();
             else if (gameState === 'PAUSED') resumeGame();
@@ -465,6 +480,11 @@
         if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') keys.gas = false;
         if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') keys.brake = false;
         if (e.code === 'Space') keys.nitro = false;
+    });
+
+    window.addEventListener('blur', () => {
+        Object.keys(keys).forEach(key => { keys[key] = false; });
+        document.querySelectorAll('.ctrl-btn.active').forEach(el => el.classList.remove('active'));
     });
 
     function update() {
