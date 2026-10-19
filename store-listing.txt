@@ -1,0 +1,18 @@
+PACKAGE NAME (egzanp): com.doberto.cyberrunpro
+APP NAME (30 max): Cyber Run Pro: Neon Racing
+SHORT DESCRIPTION (80 max): Retro 3D neon racing: dodge traffic, grab coins, upgrade your ride.
+CATEGORY: Games > Racing
+CONTENT: pa gen piblisite, pa gen achte andedan app
+
+FULL DESCRIPTION:
+Cyber Run Pro is a retro pseudo-3D neon racing game. Pick a motorcycle, hypercar or cyber truck, race through cyberpunk streets, desert sunsets and snowy mountains, and push your speed with nitro.
+
+- 3 vehicles and 3 environments
+- Hills, curves and AI traffic that gets harder every level
+- Coins, shields and nitro power-ups
+- Garage upgrades: top speed and nitro power
+- Synthwave sound, vibration feedback
+- Tilt steering or touch buttons, optional auto-gas
+- Works offline, no ads, no account
+
+Kreyòl: Jwèt kous retro 3D ak néon. Chwazi moto, hypercar oswa cyber truck, evite trafik, ranmase pyès, epi amelyore veyikil ou nan garaj la.
