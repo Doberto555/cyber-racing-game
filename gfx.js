@@ -1,6 +1,15 @@
 /* Cyber Run Pro — gfx.js : chaje AVAN pro.js */
 (function () {
   'use strict';
+  /* Kalite grafik: ba / mwayen / wo -> redui shadowBlur (pi lou sou telefòn fèb) */
+  (function () {
+    const SH = [0, 0.5, 1];
+    let lvl = +(localStorage.getItem('cyber_q') ?? ((navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 4) <= 2 ? 1 : 2));
+    if (!(lvl >= 0 && lvl <= 2)) lvl = 2;
+    const Q = window.CRQ = { lvl, shadow: SH[lvl], set(v) { Q.lvl = v; Q.shadow = SH[v]; try { localStorage.setItem('cyber_q', v); } catch (e) {} } };
+    const d = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'shadowBlur');
+    if (d && d.set) Object.defineProperty(CanvasRenderingContext2D.prototype, 'shadowBlur', { configurable: true, enumerable: d.enumerable, get: d.get, set(v) { d.set.call(this, v * Q.shadow); } });
+  })();
   const TAU = Math.PI * 2, N = drawDistance, CD = 0.84;
   const hill = i => Math.sin(i * TAU * 3 / 600) * 430 + Math.sin(i * TAU * 8 / 600) * 160;
   const ENV = {

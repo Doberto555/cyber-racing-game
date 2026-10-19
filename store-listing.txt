@@ -1,18 +1,21 @@
 PACKAGE NAME (egzanp): com.doberto.cyberrunpro
 APP NAME (30 max): Cyber Run Pro: Neon Racing
-SHORT DESCRIPTION (80 max): Retro 3D neon racing: dodge traffic, grab coins, upgrade your ride.
+SHORT DESCRIPTION (80 max): Retro neon racing: dodge traffic, grab coins, unlock new rides.
 CATEGORY: Games > Racing
-CONTENT: pa gen piblisite, pa gen achte andedan app
+CONTENT: pa gen piblisite, pa gen achte ak vrè lajan (veyikil yo debloke ak pyès ou jwenn nan jwèt la)
 
 FULL DESCRIPTION:
-Cyber Run Pro is a retro pseudo-3D neon racing game. Pick a motorcycle, hypercar or cyber truck, race through cyberpunk streets, desert sunsets and snowy mountains, and push your speed with nitro.
+Cyber Run Pro is a retro pseudo-3D neon racing game. Pick your ride, race through cyberpunk streets, desert sunsets and snowy mountains, and push your speed with nitro.
 
-- 3 vehicles and 3 environments
-- Hills, curves and AI traffic that gets harder every level
+- 5 vehicles: motorcycle, hypercar, cyber truck, plus Phantom GT and Bolt X to unlock with coins
+- 3 environments with hills, curves and AI traffic that gets harder every level
+- 3 difficulty levels: easier or tougher traffic, bigger coin rewards
 - Coins, shields and nitro power-ups
+- Daily missions and a 7-day daily reward streak
 - Garage upgrades: top speed and nitro power
-- Synthwave sound, vibration feedback
+- Synthwave music, engine sounds and vibration feedback
 - Tilt steering or touch buttons, optional auto-gas
+- Graphics quality setting for smooth play on any phone
 - Works offline, no ads, no account
 
-Kreyòl: Jwèt kous retro 3D ak néon. Chwazi moto, hypercar oswa cyber truck, evite trafik, ranmase pyès, epi amelyore veyikil ou nan garaj la.
+Kreyòl: Jwèt kous retro 3D ak néon. Chwazi veyikil ou (moto, hypercar, cyber truck, Phantom GT, Bolt X), evite trafik, ranmase pyès, fè misyon chak jou, epi amelyore veyikil ou nan garaj la. Fonksyone san entènèt, san piblisite.

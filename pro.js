@@ -3,9 +3,36 @@
   'use strict';
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const vib = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+
+  /* ---------- Ikòn SVG (ranplase emoji) ---------- */
+  const ICONS = {
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
+    lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
+    coin: '<circle cx="12" cy="12" r="9"/><path d="M14.5 9.5h-3.2a1.8 1.8 0 000 3.6h1.4a1.8 1.8 0 010 3.6H9.5M12 7v2.5M12 16.7V19"/>'
+  };
+  const icon = (n, size, color) => '<svg width="' + (size || 16) + '" height="' + (size || 16) + '" viewBox="0 0 24 24" fill="none" stroke="' + (color || 'currentColor') + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;flex:none">' + ICONS[n] + '</svg>';
+
+  /* ---------- Modal (ranplase alert/confirm) ---------- */
+  function ask(title, text, okLabel, cancelLabel) {
+    return new Promise(res => {
+      const box = document.createElement('div'); box.className = 'screen'; box.style.zIndex = 40;
+      box.style.background = 'rgba(5,5,15,.94)'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
+      const h = document.createElement('h1'); h.style.fontSize = '1.3rem'; h.textContent = title;
+      const p = document.createElement('p'); p.style.cssText = 'max-width:300px;line-height:1.5'; p.textContent = text;
+      const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px';
+      const done = v => { box.remove(); res(v); };
+      const ok = document.createElement('button'); ok.className = 'btn'; ok.textContent = okLabel || 'OK'; ok.onclick = () => done(true);
+      row.appendChild(ok);
+      if (cancelLabel) { const no = document.createElement('button'); no.className = 'btn btn-secondary'; no.textContent = cancelLabel; no.onclick = () => done(false); row.appendChild(no); }
+      box.append(h, p, row);
+      document.getElementById('game-container').appendChild(box); ok.focus();
+    });
+  }
+
   let autoOn = (localStorage.getItem('cyber_auto') ?? ('ontouchstart' in window ? '1' : '0')) === '1';
   let tiltOn = localStorage.getItem('cyber_tilt') === '1';
-  let tilt = 0, lean = 0, shakeAmt = 0, sceneDone = false;
+  let tilt = 0, lean = 0, shakeAmt = 0;
   let fr = 0, eng2 = null, eng2g = null, flt = null;
   let diff = +(localStorage.getItem('cyber_diff') ?? 1);
   let prev = { playing: false, coins: 0, shield: false, nitro: 100, lvl: 1, nit: false, speed: 0 };
@@ -28,70 +55,10 @@
     s.buffer = b; g.gain.value = v * masterVolume; s.connect(g); g.connect(audioCtx.destination); s.start();
   }
 
-  /* ---------- Dekò bò wout + liy liy ---------- */
-  function scenery() {
-    const W = canvas.width, H = canvas.height, cd = 0.84, cy = 1250;
-    const base = Math.floor(distance / segLength) % segments.length, bp = (distance % segLength) / segLength;
-    let maxY = H, x = 0, dx = 0; const pts = [];
-    for (let n = 0; n < drawDistance; n++) {
-      const i = (base + n) % segments.length, s = segments[i];
-      const cx = -playerX * roadWidth - x, cz = base * segLength + (n === 0 ? bp * segLength : 0);
-      const z1 = s.p1.world.z - cz; if (z1 <= 0) continue;
-      const z2 = segments[(i + 1) % segments.length].p1.world.z - cz; if (z2 <= 0) continue;
-      const k1 = cd / z1, k2 = cd / z2;
-      const x1 = W / 2 + k1 * cx * W / 2, y1 = H / 2 + k1 * cy * H / 2, w1 = k1 * roadWidth * W / 2;
-      const x2 = W / 2 + k2 * (-playerX * roadWidth - (x + s.curve)) * W / 2, y2 = H / 2 + k2 * cy * H / 2, w2 = k2 * roadWidth * W / 2;
-      x += dx; dx += s.curve;
-      if (y1 >= maxY) continue; maxY = y1;
-      pts.push({ i, x1, y1, w1, x2, y2, w2, k1 });
-    }
-    ctx.save();
-    ctx.strokeStyle = 'rgba(255,255,255,.6)';
-    for (const p of pts) {
-      if (Math.floor(p.i / 3) % 2) continue;
-      ctx.lineWidth = Math.max(1, p.k1 * 40 * W / 2);
-      for (const f of [-0.34, 0.34]) { ctx.beginPath(); ctx.moveTo(p.x1 + p.w1 * f, p.y1); ctx.lineTo(p.x2 + p.w2 * f, p.y2); ctx.stroke(); }
-    }
-    for (let j = pts.length - 1; j >= 0; j--) {
-      const p = pts[j]; if (p.i % 6) continue;
-      for (const side of [-1, 1]) {
-        const sx = p.x1 + side * p.w1 * 1.3, h = p.k1 * 1500 * W / 2, bw = Math.max(1, p.k1 * 70 * W / 2), top = p.y1 - h;
-        if (currentEnv === 'cyberpunk') {
-          const c = (p.i / 6 + (side > 0 ? 1 : 0)) % 2 ? '#ff2d75' : '#00f5ff';
-          ctx.fillStyle = c; ctx.shadowColor = c; ctx.shadowBlur = 6;
-          ctx.fillRect(sx - bw / 2, top, bw, h);
-          ctx.beginPath(); ctx.arc(sx, top, bw * 1.6, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
-        } else if (currentEnv === 'desert') {
-          ctx.fillStyle = '#3d8b3d';
-          ctx.fillRect(sx - bw, top, bw * 2, h);
-          ctx.fillRect(sx - bw * 3, top + h * .3, bw * 2, bw); ctx.fillRect(sx - bw * 3, top + h * .1, bw, h * .22);
-          ctx.fillRect(sx + bw, top + h * .45, bw * 2, bw); ctx.fillRect(sx + bw * 2, top + h * .25, bw, h * .22);
-        } else {
-          ctx.fillStyle = '#4a3320'; ctx.fillRect(sx - bw / 2, p.y1 - h * .2, bw, h * .2);
-          ctx.fillStyle = '#e8f2ff';
-          ctx.beginPath(); ctx.moveTo(sx, top); ctx.lineTo(sx - h * .18, p.y1 - h * .15); ctx.lineTo(sx + h * .18, p.y1 - h * .15); ctx.closePath(); ctx.fill();
-        }
-      }
-    }
-    ctx.restore();
-  }
-
-  /* ---------- Hook veyikil: dekò dabò, lonbraj + enklinezon jwè a ---------- */
-  const _dv = drawDetailedVehicle;
-  drawDetailedVehicle = function (c, x, y, w, h, type, color, isPlayer) {
-    if (!sceneDone) { sceneDone = true; scenery(); }
-    if (!isPlayer) return _dv(c, x, y, w, h, type, color, false);
-    c.save();
-    c.fillStyle = 'rgba(0,0,0,.45)'; c.beginPath(); c.ellipse(x, y + h / 2, w * 0.62, h * 0.14, 0, 0, 7); c.fill();
-    c.translate(x, y + h / 2); c.rotate(lean * 0.2); c.translate(-x, -(y + h / 2));
-    _dv(c, x, y, w, h, type, color, true);
-    c.restore();
-  };
-
   /* ---------- Hook render: shake + vignette vitès ---------- */
   const _render = render;
   render = function () {
-    sceneDone = false; ctx.save();
+    ctx.save();
     if (gameState === 'PLAYING') {
       const a = (isNitroActive ? 3 : 0) + (speed / maxSpeed > 0.85 ? 1 : 0) + shakeAmt;
       if (a) ctx.translate((Math.random() - 0.5) * a, (Math.random() - 0.5) * a);
@@ -201,9 +168,9 @@
       eng2 = audioCtx.createOscillator(); eng2g = audioCtx.createGain(); flt = audioCtx.createBiquadFilter();
       eng2.type = 'sawtooth'; flt.type = 'lowpass'; eng2.connect(flt); flt.connect(eng2g); eng2g.connect(audioCtx.destination); eng2.start();
     }
-    const m = selectedType === 'moto' ? 1.9 : selectedType === 'truck' ? 0.6 : 1, r = clamp(spd / maxSpeed, 0, 1.4);
+    const isM = selectedType === 'moto' || selectedType === 'bolt', m = isM ? 1.9 : selectedType === 'truck' ? 0.6 : 1, r = clamp(spd / maxSpeed, 0, 1.4);
     const base = (40 + spd * 0.55) * m * (nit ? 1.25 : 1), t = audioCtx.currentTime;
-    engineOsc.type = selectedType === 'moto' ? 'square' : 'triangle';
+    engineOsc.type = isM ? 'square' : 'triangle';
     engineOsc.frequency.setTargetAtTime(base, t, 0.08); eng2.frequency.setTargetAtTime(base * 2.01, t, 0.08);
     flt.frequency.setTargetAtTime(300 + r * 1400 + (nit ? 800 : 0), t, 0.1);
     engineGain.gain.setTargetAtTime(0.035 * masterVolume, t, 0.1); eng2g.gain.setTargetAtTime(0.02 * masterVolume, t, 0.1);
@@ -227,6 +194,12 @@
   const dsel = dbox.querySelector('select'); dsel.value = String(diff);
   dsel.onchange = () => { diff = +dsel.value; localStorage.setItem('cyber_diff', diff); };
   menu.insertBefore(dbox, anchor);
+  const QN = ['Ba (pi rapid)', 'Mwayen', 'Wo (pi bèl)'];
+  const qbox = document.createElement('div'); qbox.className = 'option-box';
+  qbox.innerHTML = '<span>Grafik:</span><select>' + QN.map((n, i) => '<option value="' + i + '">' + n + '</option>').join('') + '</select>';
+  const qsel = qbox.querySelector('select'); qsel.value = String(window.CRQ ? window.CRQ.lvl : 2);
+  qsel.onchange = () => { if (window.CRQ) window.CRQ.set(+qsel.value); };
+  menu.insertBefore(qbox, anchor);
   /* ---------- Misyon chak jou + rekonpans + nouvo veyikil ---------- */
   const today = () => new Date().toLocaleDateString('en-CA');
   const ld = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
@@ -253,14 +226,14 @@
   }
   if (!M || M.date !== today() || !Array.isArray(M.list)) newMissions();
   function toast(t) {
-    const d = document.createElement('div'); d.textContent = t;
+    const d = document.createElement('div'); d.innerHTML = icon('check', 14) + ' ';  d.appendChild(document.createTextNode(t));
     d.style.cssText = 'position:absolute;top:48px;left:50%;transform:translateX(-50%);z-index:30;background:rgba(5,8,24,.92);border:1px solid #00f5ff;color:#00f5ff;padding:8px 12px;border-radius:10px;font:700 .72rem monospace;max-width:90%;text-align:center;pointer-events:none';
     gc.appendChild(d); setTimeout(() => d.remove(), 2800);
   }
   function bump(k, v, mode) {
     for (const m of M.list) if (m.k === k && m.prog < m.goal) {
       m.prog = Math.min(m.goal, mode === 'max' ? Math.max(m.prog, v) : m.prog + v);
-      if (m.prog >= m.goal) { toast('✔ Misyon fini: ' + m.text); sv('cyber_missions', M); refreshBadge(); }
+      if (m.prog >= m.goal) { toast('Misyon fini: ' + m.text); sv('cyber_missions', M); refreshBadge(); }
     }
   }
   const ms = document.createElement('div'); ms.id = 'missions-screen'; ms.className = 'screen hidden'; gc.appendChild(ms);
@@ -272,7 +245,7 @@
       row.className = 'option-box'; row.style.cssText = 'flex-direction:column;align-items:stretch;gap:6px;width:100%';
       row.innerHTML = '<div style="text-align:left;font-size:.8rem">' + m.text + '</div><div style="height:6px;background:#1a2140;border-radius:6px;overflow:hidden"><div style="height:100%;width:' + Math.floor(100 * m.prog / m.goal) + '%;background:linear-gradient(90deg,#00f5ff,#ff2d75)"></div></div><div class="ms-r" style="display:flex;justify-content:space-between;align-items:center;font-size:.7rem"><span>' + Math.floor(m.prog) + ' / ' + m.goal + '</span></div>';
       const r = row.querySelector('.ms-r');
-      if (m.claimed) r.insertAdjacentHTML('beforeend', '<span style="color:#00ff66">✔ Rekòlte</span>');
+      if (m.claimed) r.insertAdjacentHTML('beforeend', '<span style="color:#00ff66">' + icon('check', 13) + ' Rekòlte</span>');
       else if (done) {
         const b = document.createElement('button'); b.className = 'btn'; b.style.cssText = 'padding:4px 10px;font-size:.7rem;min-height:0'; b.textContent = 'Rekòlte +' + m.reward;
         b.onclick = () => { totalCoins += m.reward; localStorage.setItem('cyber_total_coins', totalCoins); m.claimed = true; sv('cyber_missions', M); updateMenuCoins(); refreshBadge(); renderMissions(); };
@@ -282,10 +255,10 @@
     });
     ms.querySelector('.ms-back').onclick = () => { ms.classList.add('hidden'); menu.classList.remove('hidden'); };
   }
-  const mb = document.createElement('button'); mb.className = 'btn'; mb.style.background = 'linear-gradient(135deg,#ffd166,#ff9f1c)';
+  const mb = document.createElement('button'); mb.className = 'btn'; mb.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:8px;'; mb.style.background = 'linear-gradient(135deg,#ffd166,#ff9f1c)';
   mb.onclick = () => { renderMissions(); menu.classList.add('hidden'); ms.classList.remove('hidden'); };
   menu.insertBefore(mb, menu.querySelectorAll('.btn')[1]);
-  function refreshBadge() { const n = M.list.filter(m => m.prog >= m.goal && !m.claimed).length; mb.textContent = '🎯 MISYON' + (n ? ' (' + n + ' pare)' : ''); }
+  function refreshBadge() { const n = M.list.filter(m => m.prog >= m.goal && !m.claimed).length; mb.innerHTML = icon('target', 18) + ' MISYON' + (n ? ' (' + n + ' pare)' : ''); }
   refreshBadge();
   document.addEventListener('visibilitychange', () => { if (document.hidden) sv('cyber_missions', M); });
 
@@ -306,14 +279,14 @@
   let unlocked = ld('cyber_unlocked', []);
   st.textContent += '.vehicle-select{flex-wrap:wrap}.vehicle-card small{font-size:.6rem;color:#ffd166}';
   const vrow = menu.querySelector('.vehicle-select');
-  function refreshCards() { VEH.forEach(v => { const c = document.getElementById('card-' + v.id); if (!c) return; c.classList.toggle('selected', selectedType === v.id); c.querySelector('small').textContent = unlocked.includes(v.id) ? '' : '🔒 ' + v.price; }); }
+  function refreshCards() { VEH.forEach(v => { const c = document.getElementById('card-' + v.id); if (!c) return; c.classList.toggle('selected', selectedType === v.id); c.querySelector('small').innerHTML = unlocked.includes(v.id) ? '' : icon('lock', 11) + ' ' + v.price; }); }
   VEH.forEach(v => {
     const c = document.createElement('div'); c.className = 'vehicle-card'; c.id = 'card-' + v.id;
     c.innerHTML = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="' + v.col + '" stroke-width="2">' + v.svg + '</svg><h3 style="margin:2px 0;font-size:.7rem">' + v.name + '</h3><small></small>';
-    c.onclick = () => {
+    c.onclick = async () => {
       if (!unlocked.includes(v.id)) {
-        if (totalCoins < v.price) { alert('Ou pa gen ase pyès! ' + v.name + ' koute ' + v.price + '.'); return; }
-        if (!confirm('Achte ' + v.name + ' pou ' + v.price + ' pyès?')) return;
+        if (totalCoins < v.price) { await ask('Pa gen ase pyès', v.name + ' koute ' + v.price + ' pyès. Ou genyen ' + totalCoins + '.', 'OK'); return; }
+        if (!(await ask('Achte ' + v.name, 'Peye ' + v.price + ' pyès pou debloke veyikil sa a?', 'ACHTE', 'ANILE'))) return;
         totalCoins -= v.price; localStorage.setItem('cyber_total_coins', totalCoins); unlocked.push(v.id); sv('cyber_unlocked', unlocked); updateMenuCoins();
       }
       selectVehicle(v.id);
