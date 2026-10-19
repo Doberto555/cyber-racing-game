@@ -45,7 +45,7 @@
     const glow = isP ? (isNitroActive ? '#ff2d75' : '#00f5ff') : color, brake = isP && keys.brake;
     c.shadowColor = glow; c.shadowBlur = isP ? 16 : 6;
     if (isP) { c.fillStyle = glow; c.globalAlpha = 0.22; c.beginPath(); c.ellipse(0, h * 0.5, w * 0.6, h * 0.1, 0, 0, TAU); c.fill(); c.globalAlpha = 1; }
-    if (type === 'moto') {
+    if (type === 'moto' || type === 'bolt') {
       c.fillStyle = '#0b0b12'; rr(c, -w * 0.14, h * 0.12, w * 0.28, h * 0.38, 4);
       c.fillStyle = color; rr(c, -w * 0.24, -h * 0.1, w * 0.48, h * 0.34, 6);
       c.fillStyle = '#1c2233'; rr(c, -w * 0.22, -h * 0.44, w * 0.44, h * 0.36, 8);
@@ -166,7 +166,7 @@
       ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, p.life / 30)); ctx.fillStyle = p.color; ctx.shadowColor = p.color; ctx.shadowBlur = 8;
       ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, TAU); ctx.fill(); ctx.restore();
     }
-    const pw = selectedType === 'moto' ? 35 : selectedType === 'truck' ? 85 : 75, ph = selectedType === 'moto' ? 65 : selectedType === 'truck' ? 65 : 55;
+    const mo = selectedType === 'moto' || selectedType === 'bolt', pw = mo ? 35 : selectedType === 'truck' ? 85 : selectedType === 'phantom' ? 82 : 75, ph = mo ? 65 : selectedType === 'truck' ? 65 : selectedType === 'phantom' ? 48 : 55;
     const px = W / 2, py = H - ph - 10;
     ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(px, py + ph / 2, pw * 0.62, ph * 0.14, 0, 0, TAU); ctx.fill();
     ctx.translate(px, py + ph / 2); ctx.rotate(lean * 0.2); ctx.translate(-px, -(py + ph / 2));
