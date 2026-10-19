@@ -133,14 +133,15 @@
   const st = document.createElement('style');
   st.textContent = 'html,body{overscroll-behavior:none}.pro-t{background:#070714;color:#00f5ff;border:1px solid #00f5ff;border-radius:6px;padding:4px 12px;font:700 .8rem monospace}.pro-t.off{color:#667;border-color:#445}';
   document.head.appendChild(st);
-  const menu = document.getElementById('menu-screen'), anchor = menu.querySelector('.btn');
+  const menu = document.getElementById('menu-screen'), ss = document.getElementById('settings-screen'), sback = ss.querySelector('.ss-back');
+  const addSetting = el => ss.insertBefore(el, sback);
   function toggle(label, key, get, set) {
     const b = document.createElement('div'); b.className = 'option-box';
     b.innerHTML = '<span>' + label + '</span><button class="pro-t"></button>';
     const bt = b.querySelector('button');
     const paint = () => { bt.textContent = get() ? 'WI' : 'NON'; bt.classList.toggle('off', !get()); };
     bt.onclick = async () => { await set(!get()); localStorage.setItem(key, get() ? '1' : '0'); paint(); };
-    paint(); menu.insertBefore(b, anchor);
+    paint(); addSetting(b);
   }
   toggle('Gaz otomatik', 'cyber_auto', () => autoOn, v => { autoOn = v; });
   toggle('Kontwòl enklinezon', 'cyber_tilt', () => tiltOn, async v => {
@@ -208,13 +209,13 @@
   dbox.innerHTML = '<span>Difikilte:</span><select>' + NAMES.map((n, i) => '<option value="' + i + '">' + n + '</option>').join('') + '</select>';
   const dsel = dbox.querySelector('select'); dsel.value = String(diff);
   dsel.onchange = () => { diff = +dsel.value; localStorage.setItem('cyber_diff', diff); };
-  menu.insertBefore(dbox, anchor);
+  addSetting(dbox);
   const QN = ['Ba (pi rapid)', 'Mwayen', 'Wo (pi bèl)'];
   const qbox = document.createElement('div'); qbox.className = 'option-box';
   qbox.innerHTML = '<span>Grafik:</span><select>' + QN.map((n, i) => '<option value="' + i + '">' + n + '</option>').join('') + '</select>';
   const qsel = qbox.querySelector('select'); qsel.value = String(window.CRQ ? window.CRQ.lvl : 2);
   qsel.onchange = () => { if (window.CRQ) window.CRQ.set(+qsel.value); };
-  menu.insertBefore(qbox, anchor);
+  addSetting(qbox);
   /* ---------- Misyon chak jou + rekonpans + nouvo veyikil ---------- */
   const today = () => new Date().toLocaleDateString('en-CA');
   const ld = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
@@ -272,7 +273,7 @@
   }
   const mb = document.createElement('button'); mb.className = 'btn'; mb.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:8px;'; mb.style.background = 'linear-gradient(135deg,#ffd166,#ff9f1c)';
   mb.onclick = () => { renderMissions(); menu.classList.add('hidden'); ms.classList.remove('hidden'); };
-  menu.insertBefore(mb, menu.querySelectorAll('.btn')[1]);
+  { const row = document.getElementById('menu-row'); row.insertBefore(mb, row.firstChild); }
   function refreshBadge() { const n = M.list.filter(m => m.prog >= m.goal && !m.claimed).length; mb.innerHTML = icon('target', 18) + ' MISYON' + (n ? ' (' + n + ' pare)' : ''); }
   refreshBadge();
   document.addEventListener('visibilitychange', () => { if (document.hidden) sv('cyber_missions', M); });
@@ -292,8 +293,7 @@
   const MOTOSVG = '<circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="M12 18V6l4 3m-4 5H7l3-6h5"/>';
   const VEH = [{ id: 'phantom', name: 'Phantom GT', price: 120, col: '#b46bff', svg: CARSVG }, { id: 'bolt', name: 'Bolt X', price: 250, col: '#ffe14d', svg: MOTOSVG }];
   let unlocked = ld('cyber_unlocked', []);
-  st.textContent += '.vehicle-select{flex-wrap:wrap}.vehicle-card small{font-size:.6rem;color:#ffd166}';
-  const vrow = menu.querySelector('.vehicle-select');
+    const vrow = menu.querySelector('.vehicle-select');
   function refreshCards() { VEH.forEach(v => { const c = document.getElementById('card-' + v.id); if (!c) return; c.classList.toggle('selected', selectedType === v.id); c.querySelector('small').innerHTML = unlocked.includes(v.id) ? '' : icon('lock', 11) + ' ' + v.price; }); }
   VEH.forEach(v => {
     const c = document.createElement('div'); c.className = 'vehicle-card'; c.id = 'card-' + v.id;
