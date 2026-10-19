@@ -17,7 +17,7 @@
     desert: { sky: ['#2c0b0e', '#ff7a1a'], sun: '#ffcc00', m1: '#7a2e12', m2: '#4a1a0c' },
     snow: { sky: ['#0b1d3a', '#6aa0c8'], sun: '#ffffff', m1: '#9db8d4', m2: '#6d8aa8' }
   };
-  let bg = 0, lean = 0;
+  let bg = 0, lean = 0, rdt = 1, lastR = performance.now();
   const rr = (c, x, y, w, h, r) => { c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); };
 
   function band(a, b, l, r, col) {
@@ -42,7 +42,7 @@
     ridge(e.m1, 6, 26, 0.017, bg + playerX * 45, H);
     if (currentEnv === 'cyberpunk') {
       for (const b of skyline) {
-        b.tw += 0.05; const al = (Math.sin(b.tw) + 1) * 0.5, bx = W / 2 + b.x - playerX * 60 - bg * 0.6;
+        b.tw += 0.05 * rdt; const al = (Math.sin(b.tw) + 1) * 0.5, bx = W / 2 + b.x - playerX * 60 - bg * 0.6;
         ctx.fillStyle = 'rgba(22,8,54,.95)'; ctx.fillRect(bx, H / 2 - b.h, b.w, b.h);
         ctx.fillStyle = 'rgba(255,45,117,' + (0.2 + al * 0.5) + ')'; ctx.fillRect(bx + b.w * 0.2, H / 2 - b.h + 6, b.w * 0.15, 3);
       }
@@ -104,13 +104,14 @@
   }
 
   render = function () {
+    const nowR = performance.now(); rdt = Math.min(3, Math.max(0, (nowR - lastR) / 16.667)); lastR = nowR;
     const W = canvas.width, H = canvas.height, e = ENV[currentEnv] || ENV.cyberpunk;
     ctx.fillStyle = '#05050f'; ctx.fillRect(0, 0, W, H); sky(W, H, e);
     if (!segments.length || (gameState !== 'PLAYING' && gameState !== 'PAUSED' && gameState !== 'GAMEOVER')) return;
     const pz = distance % (600 * segLength), base = Math.floor(pz / segLength), bp = (pz % segLength) / segLength;
     if (gameState === 'PLAYING') {
-      bg += segments[base % 600].curve * speed * 0.004;
-      lean += (((keys.right ? 1 : 0) - (keys.left ? 1 : 0)) - lean) * 0.2;
+      bg += segments[base % 600].curve * speed * 0.004 * rdt;
+      lean += (((keys.right ? 1 : 0) - (keys.left ? 1 : 0)) - lean) * (1 - Math.pow(0.8, rdt));
     }
     const camH = 1250 + hill(pz / segLength), pr = [];
     let x = 0, dx = -segments[base % 600].curve * bp, maxY = H;
