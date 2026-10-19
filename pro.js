@@ -6,6 +6,8 @@
   let autoOn = (localStorage.getItem('cyber_auto') ?? ('ontouchstart' in window ? '1' : '0')) === '1';
   let tiltOn = localStorage.getItem('cyber_tilt') === '1';
   let tilt = 0, lean = 0, shakeAmt = 0, sceneDone = false;
+  let fr = 0, eng2 = null, eng2g = null, flt = null;
+  let diff = +(localStorage.getItem('cyber_diff') ?? 1);
   let prev = { playing: false, coins: 0, shield: false, nitro: 100, lvl: 1, nit: false, speed: 0 };
 
   /* ---------- SFX ---------- */
@@ -108,6 +110,7 @@
   const _update = update;
   update = function () {
     const playing = gameState === 'PLAYING';
+    fr++; if (!playing) engineMute();
     const g = keys.gas, l = keys.left, r = keys.right;
     if (playing) { if (autoOn && !keys.brake) keys.gas = true; if (tiltOn) keys.left = keys.right = false; }
     _update();
@@ -118,6 +121,9 @@
       if (tiltOn) playerX += tilt * 0.05;
       playerX = clamp(playerX, -1.85, 1.85);
       if (Math.abs(playerX) > 1.05) { speed *= 0.985; shakeAmt = 2; } // deyò wout = ralanti
+      if (keys.brake && speed > 150 && fr % 6 === 0) noise(0.1, 0.04);
+      if (Math.abs(lean) > 0.7 && speed / maxSpeed > 0.6 && fr % 9 === 0) noise(0.07, 0.03);
+      if (Math.abs(playerX) > 1.05 && fr % 4 === 0) noise(0.08, 0.05);
       const dir = tiltOn ? tilt : (r ? 1 : 0) - (l ? 1 : 0);
       lean += (dir - lean) * 0.2;
     } else lean *= 0.8;
@@ -155,4 +161,64 @@
     }
     tiltOn = v;
   });
+  /* ---------- Mizik synthwave (kick, bas, arp, hat) ---------- */
+  const BASS = [55, 43.65, 65.41, 49], CH = [[220, 261.63, 329.63], [174.61, 220, 261.63], [261.63, 329.63, 392], [196, 246.94, 293.66]];
+  startBackgroundMusic = function () {
+    if (!audioCtx || musicInterval) return;
+    let st = 0;
+    const tick = () => {
+      if (gameState === 'PLAYING' && audioCtx && audioCtx.state === 'running') {
+        const bar = (st >> 4) & 3, s = st & 15, ch = CH[bar];
+        if (s % 4 === 0) tone(130, 0.14, 'sine', 0.2, 38);
+        if (s === 4 || s === 12) noise(0.09, 0.07);
+        if (s % 2 === 1) noise(0.025, 0.03);
+        if ([0, 3, 6, 8, 11, 14].includes(s)) tone(BASS[bar], 0.2, 'sawtooth', 0.09, BASS[bar] * 0.97);
+        tone(ch[[0, 1, 2, 1][s & 3]] * 2, 0.11, 'square', 0.025);
+        if (s === 0 || s === 8) tone(ch[0], 0.5, 'triangle', 0.04);
+        st++;
+      }
+      musicInterval = setTimeout(tick, Math.max(95, 140 - gameLevel * 7));
+    };
+    musicInterval = setTimeout(tick, 50);
+  };
+
+  /* ---------- Son motè pa veyikil ---------- */
+  function engineMute() {
+    if (!audioCtx) return;
+    const t = audioCtx.currentTime;
+    if (engineGain) engineGain.gain.setTargetAtTime(0, t, 0.05);
+    if (eng2g) eng2g.gain.setTargetAtTime(0, t, 0.05);
+  }
+  updateAudio = function (spd, nit) {
+    if (!audioCtx || !engineOsc) return;
+    if (!eng2) {
+      eng2 = audioCtx.createOscillator(); eng2g = audioCtx.createGain(); flt = audioCtx.createBiquadFilter();
+      eng2.type = 'sawtooth'; flt.type = 'lowpass'; eng2.connect(flt); flt.connect(eng2g); eng2g.connect(audioCtx.destination); eng2.start();
+    }
+    const m = selectedType === 'moto' ? 1.9 : selectedType === 'truck' ? 0.6 : 1, r = clamp(spd / maxSpeed, 0, 1.4);
+    const base = (40 + spd * 0.55) * m * (nit ? 1.25 : 1), t = audioCtx.currentTime;
+    engineOsc.type = selectedType === 'moto' ? 'square' : 'triangle';
+    engineOsc.frequency.setTargetAtTime(base, t, 0.08); eng2.frequency.setTargetAtTime(base * 2.01, t, 0.08);
+    flt.frequency.setTargetAtTime(300 + r * 1400 + (nit ? 800 : 0), t, 0.1);
+    engineGain.gain.setTargetAtTime(0.035 * masterVolume, t, 0.1); eng2g.gain.setTargetAtTime(0.02 * masterVolume, t, 0.1);
+  };
+
+  /* ---------- Difikilte + bonis pyès ---------- */
+  const MUL = [1, 1.5, 2], NAMES = ['Fasil (×1 pyès)', 'Nòmal (×1.5 pyès)', 'Difisil (×2 pyès)'];
+  const _rc = resetCarsAndCoins;
+  resetCarsAndCoins = function () {
+    _rc();
+    if (diff === 0) { cars = cars.filter((c, i) => i % 3 !== 0); cars.forEach(c => { c.speed *= 0.9; }); }
+    else if (diff === 2) {
+      const ex = cars.filter((c, i) => i % 2 === 0).map(c => { const o = Math.random() * 1.5 - 0.75; return { ...c, z: (c.z + 1500) % (600 * segLength), offset: o, targetOffset: o, laneTimer: 0 }; });
+      cars = cars.concat(ex); cars.forEach(c => { c.speed *= 1.08; });
+    }
+  };
+  const _go = gameOver;
+  gameOver = function () { if (gameState === 'PLAYING') sessionCoins = Math.round(sessionCoins * MUL[diff]); _go(); };
+  const dbox = document.createElement('div'); dbox.className = 'option-box';
+  dbox.innerHTML = '<span>Difikilte:</span><select>' + NAMES.map((n, i) => '<option value="' + i + '">' + n + '</option>').join('') + '</select>';
+  const dsel = dbox.querySelector('select'); dsel.value = String(diff);
+  dsel.onchange = () => { diff = +dsel.value; localStorage.setItem('cyber_diff', diff); };
+  menu.insertBefore(dbox, anchor);
 })();
