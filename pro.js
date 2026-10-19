@@ -119,6 +119,7 @@
       const seg = segments[Math.floor(distance / segLength) % segments.length];
       playerX += seg.curve * (speed / maxSpeed) * 0.005;           // fòs santrifij nan viraj
       if (tiltOn) playerX += tilt * 0.05;
+      if (selectedType === 'bolt') playerX += ((r ? 1 : 0) - (l ? 1 : 0)) * 0.012; else if (selectedType === 'phantom') playerX += ((r ? 1 : 0) - (l ? 1 : 0)) * 0.005;
       playerX = clamp(playerX, -1.85, 1.85);
       if (Math.abs(playerX) > 1.05) { speed *= 0.985; shakeAmt = 2; } // deyò wout = ralanti
       if (keys.brake && speed > 150 && fr % 6 === 0) noise(0.1, 0.04);
@@ -128,6 +129,10 @@
       lean += (dir - lean) * 0.2;
     } else lean *= 0.8;
     if (playing && prev.playing) {
+      bump('dist', Math.floor(distance), 'max'); bump('coins', sessionCoins, 'max'); bump('lvl', gameLevel, 'max');
+      bump('total', Math.max(0, distance - lastDist), 'add'); if (isNitroActive) bump('nitro', 1 / 60, 'add');
+      if ((hasShield && !prev.shield) || nitro > prev.nitro + 20) bump('pu', 1, 'add');
+      if (fr % 120 === 0) sv('cyber_missions', M);
       if (sessionCoins > prev.coins) { tone(1200, 0.09, 'square', 0.05, 1800); vib(8); }
       if ((hasShield && !prev.shield) || nitro > prev.nitro + 20) { tone(500, 0.18, 'triangle', 0.08, 1000); vib(15); }
       if (!hasShield && prev.shield) { noise(0.2, 0.12); tone(300, 0.2, 'sawtooth', 0.06, 80); vib(40); }
@@ -136,6 +141,7 @@
       if (gameState === 'GAMEOVER') { noise(0.7, 0.25); tone(140, 0.6, 'sawtooth', 0.1, 30); vib([90, 40, 160]); }
       else if (prev.speed > 100 && speed < prev.speed * 0.4) { noise(0.25, 0.15); vib(60); shakeAmt = 8; }
     }
+    lastDist = distance;
     prev = { playing, coins: sessionCoins, shield: hasShield, nitro, lvl: gameLevel, nit: isNitroActive, speed };
   };
 
@@ -221,4 +227,104 @@
   const dsel = dbox.querySelector('select'); dsel.value = String(diff);
   dsel.onchange = () => { diff = +dsel.value; localStorage.setItem('cyber_diff', diff); };
   menu.insertBefore(dbox, anchor);
+  /* ---------- Misyon chak jou + rekonpans + nouvo veyikil ---------- */
+  const today = () => new Date().toLocaleDateString('en-CA');
+  const ld = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+  const sv = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const gc = document.getElementById('game-container');
+  let lastDist = 0;
+  const POOL = [
+    { k: 'dist', t: 'Kouri {g} m nan yon sèl kous', g: [2000, 3500, 5000], r: [8, 14, 22] },
+    { k: 'coins', t: 'Ranmase {g} pyès nan yon kous', g: [8, 15, 25], r: [8, 14, 22] },
+    { k: 'total', t: 'Kouri {g} m an total jodi a', g: [6000, 10000, 16000], r: [8, 14, 22] },
+    { k: 'pu', t: 'Pran {g} powerup', g: [2, 4, 6], r: [8, 14, 22] },
+    { k: 'lvl', t: 'Rive nivo {g}', g: [2, 3, 4], r: [8, 14, 22] },
+    { k: 'nitro', t: 'Sèvi ak nitro pandan {g} segonn', g: [8, 15, 25], r: [8, 14, 22] }
+  ];
+  let M = ld('cyber_missions', null);
+  function newMissions() {
+    const d = today(); let h = 0; for (const ch of d) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    const R = () => { h = (h * 1664525 + 1013904223) >>> 0; return h / 4294967296; }, ids = POOL.map((_, i) => i), list = [];
+    for (let n = 0; n < 3; n++) {
+      const p = POOL[ids.splice(Math.floor(R() * ids.length), 1)[0]], lv = Math.floor(R() * 3);
+      list.push({ k: p.k, text: p.t.replace('{g}', p.g[lv]), goal: p.g[lv], reward: p.r[lv], prog: 0, claimed: false });
+    }
+    M = { date: d, list }; sv('cyber_missions', M);
+  }
+  if (!M || M.date !== today() || !Array.isArray(M.list)) newMissions();
+  function toast(t) {
+    const d = document.createElement('div'); d.textContent = t;
+    d.style.cssText = 'position:absolute;top:48px;left:50%;transform:translateX(-50%);z-index:30;background:rgba(5,8,24,.92);border:1px solid #00f5ff;color:#00f5ff;padding:8px 12px;border-radius:10px;font:700 .72rem monospace;max-width:90%;text-align:center;pointer-events:none';
+    gc.appendChild(d); setTimeout(() => d.remove(), 2800);
+  }
+  function bump(k, v, mode) {
+    for (const m of M.list) if (m.k === k && m.prog < m.goal) {
+      m.prog = Math.min(m.goal, mode === 'max' ? Math.max(m.prog, v) : m.prog + v);
+      if (m.prog >= m.goal) { toast('✔ Misyon fini: ' + m.text); sv('cyber_missions', M); refreshBadge(); }
+    }
+  }
+  const ms = document.createElement('div'); ms.id = 'missions-screen'; ms.className = 'screen hidden'; gc.appendChild(ms);
+  function renderMissions() {
+    ms.innerHTML = '<h1>MISYON JODI A</h1><p style="color:#ffcc00">Pyès: <b>' + totalCoins + '</b></p><div class="ms-list" style="width:100%;max-width:360px"></div><button class="btn btn-secondary ms-back">Tounen nan Meni</button>';
+    const L = ms.querySelector('.ms-list');
+    M.list.forEach(m => {
+      const done = m.prog >= m.goal, row = document.createElement('div');
+      row.className = 'option-box'; row.style.cssText = 'flex-direction:column;align-items:stretch;gap:6px;width:100%';
+      row.innerHTML = '<div style="text-align:left;font-size:.8rem">' + m.text + '</div><div style="height:6px;background:#1a2140;border-radius:6px;overflow:hidden"><div style="height:100%;width:' + Math.floor(100 * m.prog / m.goal) + '%;background:linear-gradient(90deg,#00f5ff,#ff2d75)"></div></div><div class="ms-r" style="display:flex;justify-content:space-between;align-items:center;font-size:.7rem"><span>' + Math.floor(m.prog) + ' / ' + m.goal + '</span></div>';
+      const r = row.querySelector('.ms-r');
+      if (m.claimed) r.insertAdjacentHTML('beforeend', '<span style="color:#00ff66">✔ Rekòlte</span>');
+      else if (done) {
+        const b = document.createElement('button'); b.className = 'btn'; b.style.cssText = 'padding:4px 10px;font-size:.7rem;min-height:0'; b.textContent = 'Rekòlte +' + m.reward;
+        b.onclick = () => { totalCoins += m.reward; localStorage.setItem('cyber_total_coins', totalCoins); m.claimed = true; sv('cyber_missions', M); updateMenuCoins(); refreshBadge(); renderMissions(); };
+        r.appendChild(b);
+      } else r.insertAdjacentHTML('beforeend', '<span style="color:#ffd166">+' + m.reward + ' pyès</span>');
+      L.appendChild(row);
+    });
+    ms.querySelector('.ms-back').onclick = () => { ms.classList.add('hidden'); menu.classList.remove('hidden'); };
+  }
+  const mb = document.createElement('button'); mb.className = 'btn'; mb.style.background = 'linear-gradient(135deg,#ffd166,#ff9f1c)';
+  mb.onclick = () => { renderMissions(); menu.classList.add('hidden'); ms.classList.remove('hidden'); };
+  menu.insertBefore(mb, menu.querySelectorAll('.btn')[1]);
+  function refreshBadge() { const n = M.list.filter(m => m.prog >= m.goal && !m.claimed).length; mb.textContent = '🎯 MISYON' + (n ? ' (' + n + ' pare)' : ''); }
+  refreshBadge();
+  document.addEventListener('visibilitychange', () => { if (document.hidden) sv('cyber_missions', M); });
+
+  /* Rekonpans chak jou (seri 7 jou) */
+  (function () {
+    const d = today(), st = ld('cyber_daily', { last: '', streak: 0 }); if (st.last === d) return;
+    const y = new Date(Date.now() - 864e5).toLocaleDateString('en-CA'), streak = st.last === y ? Math.min(7, st.streak + 1) : 1, r = [5, 10, 15, 20, 30, 40, 60][streak - 1];
+    const box = document.createElement('div'); box.className = 'screen'; box.style.zIndex = 20;
+    box.innerHTML = '<div class="brand-kicker">REKONPANS CHAK JOU</div><h1>JOU ' + streak + ' / 7</h1><p style="font-size:1.4rem;color:#ffd166">+' + r + ' pyès</p><p>Tounen chak jou pou plis. Si w sote yon jou, ou rekòmanse nan jou 1.</p><button class="btn">REKÒLTE</button>';
+    gc.appendChild(box);
+    box.querySelector('.btn').onclick = () => { totalCoins += r; localStorage.setItem('cyber_total_coins', totalCoins); sv('cyber_daily', { last: d, streak }); updateMenuCoins(); box.remove(); };
+  })();
+
+  /* Nouvo veyikil: Phantom GT ak Bolt X (debloke ak pyès) */
+  const CARSVG = '<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9L18 10l-3-4H9L6 10l-2.5 1.1C2.7 11.3 2 12.1 2 13v3c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M5 11h14"/>';
+  const MOTOSVG = '<circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="M12 18V6l4 3m-4 5H7l3-6h5"/>';
+  const VEH = [{ id: 'phantom', name: 'Phantom GT', price: 120, col: '#b46bff', svg: CARSVG }, { id: 'bolt', name: 'Bolt X', price: 250, col: '#ffe14d', svg: MOTOSVG }];
+  let unlocked = ld('cyber_unlocked', []);
+  st.textContent += '.vehicle-select{flex-wrap:wrap}.vehicle-card small{font-size:.6rem;color:#ffd166}';
+  const vrow = menu.querySelector('.vehicle-select');
+  function refreshCards() { VEH.forEach(v => { const c = document.getElementById('card-' + v.id); if (!c) return; c.classList.toggle('selected', selectedType === v.id); c.querySelector('small').textContent = unlocked.includes(v.id) ? '' : '🔒 ' + v.price; }); }
+  VEH.forEach(v => {
+    const c = document.createElement('div'); c.className = 'vehicle-card'; c.id = 'card-' + v.id;
+    c.innerHTML = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="' + v.col + '" stroke-width="2">' + v.svg + '</svg><h3 style="margin:2px 0;font-size:.7rem">' + v.name + '</h3><small></small>';
+    c.onclick = () => {
+      if (!unlocked.includes(v.id)) {
+        if (totalCoins < v.price) { alert('Ou pa gen ase pyès! ' + v.name + ' koute ' + v.price + '.'); return; }
+        if (!confirm('Achte ' + v.name + ' pou ' + v.price + ' pyès?')) return;
+        totalCoins -= v.price; localStorage.setItem('cyber_total_coins', totalCoins); unlocked.push(v.id); sv('cyber_unlocked', unlocked); updateMenuCoins();
+      }
+      selectVehicle(v.id);
+    };
+    vrow.appendChild(c);
+  });
+  const _sv = selectVehicle; selectVehicle = function (t) { _sv(t); refreshCards(); };
+  const _sg = startGame;
+  startGame = function () {
+    _sg();
+    if (selectedType === 'phantom') maxSpeed = 330 + speedLevel * 20; else if (selectedType === 'bolt') maxSpeed = 360 + speedLevel * 20;
+  };
+  refreshCards();
 })();
