@@ -2,8 +2,11 @@
 <html lang="ht">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Sipè Kous Retro 3D - Master Edition</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="Cyber Run Pro is a retro pseudo-3D cyberpunk racing game with motorcycles, hypercars, upgrades, AI traffic, synthwave audio, and three environments.">
+    <meta name="theme-color" content="#05050f">
+    <meta name="color-scheme" content="dark">
+    <title>Cyber Run Pro — Retro 3D Racing</title>
     <style>
         * { box-sizing: border-box; user-select: none; touch-action: none; }
         body, html { margin: 0; padding: 0; background: #05050f; color: #fff; font-family: monospace; width: 100%; height: 100%; overflow: hidden; display: flex; justify-content: center; align-items: center; }
@@ -31,6 +34,61 @@
         .ctrl-btn.active { background: #2a2a5c; border-color: #00ffff; }
         #nitro-btn { background: #ff0055; color: white; border-color: #ff3377; }
         .hidden { display: none !important; }
+
+        /* Professional neon UI layer */
+        :root { color-scheme: dark; --neon: #00f5ff; --pink: #ff2d75; --gold: #ffd166; }
+        body { background: radial-gradient(ellipse at 50% 0%, #17113b 0%, #05050f 62%); }
+        #game-container { overflow: hidden; isolation: isolate; border-left: 1px solid rgba(0,245,255,.16); border-right: 1px solid rgba(255,45,117,.16); box-shadow: 0 0 55px rgba(0,245,255,.08); }
+        #game-container::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1; opacity: .14; background: repeating-linear-gradient(0deg, transparent 0 3px, rgba(255,255,255,.07) 4px); }
+        .screen { overflow-y: auto; justify-content: flex-start; padding: max(18px, env(safe-area-inset-top)) 18px max(18px, env(safe-area-inset-bottom)); background: radial-gradient(ellipse at 50% 0%, rgba(22,31,76,.96), rgba(5,5,15,.98) 70%); backdrop-filter: blur(12px); }
+        #menu-screen { justify-content: center; gap: 5px; }
+        h1 { letter-spacing: .12em; font-size: clamp(1.45rem, 6vw, 2rem); line-height: 1.15; text-transform: uppercase; background: linear-gradient(90deg, #fff, var(--neon), #b8a5ff); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 12px rgba(0,245,255,.38)); }
+        p { line-height: 1.5; }
+        .brand-kicker { color: var(--pink); font-size: .65rem; font-weight: 900; letter-spacing: .28em; margin: 0 0 2px; }
+        .brand-subtitle { color: #a8b7d8; font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; margin-bottom: 10px; }
+        .menu-stats { width: min(100%, 360px); display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 7px 0 10px; }
+        .stat-card { padding: 9px 12px; border: 1px solid rgba(0,245,255,.22); border-radius: 12px; background: linear-gradient(135deg, rgba(15,25,53,.9), rgba(17,10,38,.8)); text-align: left; box-shadow: inset 0 0 18px rgba(0,245,255,.025); }
+        .stat-label { display: block; color: #8998bd; font-size: .58rem; letter-spacing: .12em; text-transform: uppercase; }
+        .stat-value { display: block; color: var(--neon); font-size: 1rem; font-weight: 900; margin-top: 4px; }
+        .btn { min-height: 42px; padding: 11px 18px; border-radius: 10px; letter-spacing: .04em; transition: transform .16s ease, filter .16s ease, box-shadow .16s ease; }
+        .btn:hover { filter: brightness(1.13); transform: translateY(-1px); box-shadow: 0 0 20px rgba(0,245,255,.22); }
+        .btn:active { transform: scale(.98); }
+        .btn-secondary { background: linear-gradient(135deg, #ff2d75, #94164d); }
+        .vehicle-select { gap: 8px; margin: 6px 0 9px; }
+        .vehicle-card { width: min(31%, 112px); min-height: 82px; padding: 10px 6px; border-radius: 12px; background: linear-gradient(150deg, #151a38, #0c0d20); transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease; }
+        .vehicle-card:hover { transform: translateY(-2px); }
+        .vehicle-card.selected { border-color: var(--neon); background: linear-gradient(150deg, rgba(0,245,255,.15), rgba(23,16,54,.95)); box-shadow: 0 0 18px rgba(0,245,255,.15), inset 0 0 18px rgba(0,245,255,.05); }
+        .option-box { width: min(100%, 360px); min-height: 42px; border-color: rgba(105,125,190,.28); background: rgba(15,18,42,.8); padding: 8px 11px; border-radius: 10px; }
+        select, input[type=range] { max-width: 58%; }
+        #hud { top: max(10px, env(safe-area-inset-top)); left: 10px; right: 10px; gap: 6px; z-index: 5; }
+        .hud-item { min-height: 28px; border-color: rgba(0,245,255,.27); background: rgba(5,8,24,.82); backdrop-filter: blur(8px); box-shadow: 0 3px 12px rgba(0,0,0,.2); }
+        #pause-btn { min-height: 28px; border-radius: 7px; background: linear-gradient(135deg, #ffe08a, #ffad33); }
+        #nitro-meter { position: absolute; z-index: 5; left: 14px; right: 14px; bottom: 112px; display: flex; align-items: center; gap: 9px; padding: 8px 10px; border: 1px solid rgba(0,245,255,.25); border-radius: 10px; background: rgba(5,8,24,.78); backdrop-filter: blur(8px); pointer-events: none; }
+        #nitro-meter-label { color: var(--neon); font-size: .65rem; font-weight: 900; letter-spacing: .12em; }
+        #nitro-track { height: 7px; flex: 1; overflow: hidden; background: #1a2140; border-radius: 10px; }
+        #nitro-fill { width: 100%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #00f5ff, #7b61ff, #ff2d75); box-shadow: 0 0 12px rgba(0,245,255,.5); transition: width .12s linear; }
+        #nitro-meter.boosting { border-color: var(--pink); box-shadow: 0 0 18px rgba(255,45,117,.25); }
+        #nitro-meter.boosting #nitro-fill { background: linear-gradient(90deg, #ff2d75, #ffd166); box-shadow: 0 0 14px rgba(255,45,117,.7); }
+        #controls { height: calc(100px + env(safe-area-inset-bottom)); padding: 7px 12px max(7px, env(safe-area-inset-bottom)); background: linear-gradient(180deg, rgba(12,13,34,.97), #070711); border-top: 1px solid rgba(0,245,255,.25); position: relative; z-index: 4; }
+        .ctrl-btn { width: clamp(42px, 11vw, 52px); height: clamp(42px, 11vw, 52px); background: linear-gradient(145deg, #1a2145, #0d1027); border-color: rgba(100,125,205,.45); box-shadow: inset 0 0 12px rgba(0,245,255,.03), 0 4px 12px rgba(0,0,0,.25); touch-action: none; }
+        .ctrl-btn.active { background: linear-gradient(145deg, #123e55, #171c42); box-shadow: 0 0 18px rgba(0,245,255,.28); }
+        #nitro-btn.active { background: linear-gradient(145deg, #a31348, #40102e); box-shadow: 0 0 20px rgba(255,45,117,.45); }
+        .color-dot { width: 26px; height: 26px; box-shadow: 0 0 10px rgba(255,255,255,.08); }
+        .color-dot.selected { box-shadow: 0 0 0 3px #11182e, 0 0 0 5px var(--neon), 0 0 14px rgba(0,245,255,.45); }
+        @media (max-height: 720px) {
+            #menu-screen { justify-content: flex-start; }
+            #menu-screen h1 { margin-top: 2px; margin-bottom: 2px; }
+            .brand-subtitle { margin-bottom: 3px; }
+            .menu-stats { margin: 3px 0 5px; }
+            .vehicle-card { min-height: 70px; }
+            .option-box { min-height: 36px; margin: 3px 0; }
+            .btn { min-height: 36px; padding: 8px 14px; margin: 4px 0; }
+        }
+        @media (min-width: 700px) {
+            #game-container { max-width: 520px; border-radius: 18px; height: min(96dvh, 980px); border: 1px solid rgba(0,245,255,.22); }
+            body, html { background-image: linear-gradient(rgba(0,245,255,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(0,245,255,.025) 1px, transparent 1px), radial-gradient(ellipse at 50% 0%, #17113b 0%, #05050f 62%); background-size: 28px 28px, 28px 28px, auto; }
+        }
+
     </style>
 </head>
 <body>
@@ -38,8 +96,13 @@
 <div id="game-container">
     <!-- Meni Prensipal -->
     <div id="menu-screen" class="screen">
+        <div class="brand-kicker">DOBERTO MRLIT DEV • PRESENTS</div>
         <h1>CYBER RUN PRO</h1>
-        <p style="color:#00ffff;">PI BON SKÒ: <span id="menu-high-score">0</span>m</p>
+        <div class="brand-subtitle">Neon streets. No limits.</div>
+        <div class="menu-stats">
+            <div class="stat-card"><span class="stat-label">Pi bon distans</span><span class="stat-value"><span id="menu-high-score">0</span> <small>m</small></span></div>
+            <div class="stat-card"><span class="stat-label">Pyès ou genyen</span><span class="stat-value"><span id="total-coins-menu">0</span> <small>CR</small></span></div>
+        </div>
         <p>CHWAZI VEYIKIL OU</p>
         <div class="vehicle-select">
             <div class="vehicle-card selected" onclick="selectVehicle('moto')" id="card-moto">
@@ -76,8 +139,9 @@
         </button>
         <button class="btn btn-secondary" onclick="openGarage()">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="8"/><path d="M12 8v8m-4-4h8"/></svg>
-            GARAJ & KOULÈ <span id="total-coins-menu">0</span>
+            GARAJ & AMELYORASYON
         </button>
+        <p style="font-size:.62rem; color:#6f7da4; letter-spacing:.08em; margin-top:6px;">WASD / FLECHES • ESPAS = NITRO • P = PÒZ</p>
     </div>
 
     <!-- Meni Pòz -->
@@ -161,6 +225,11 @@
     </div>
 
     <canvas id="gameCanvas"></canvas>
+    <div id="nitro-meter" aria-label="Nivo nitro">
+        <span id="nitro-meter-label">NITRO</span>
+        <div id="nitro-track"><div id="nitro-fill"></div></div>
+        <span id="nitro-percent" style="min-width:28px;text-align:right;color:#d7e6ff;font-size:.65rem;">100%</span>
+    </div>
 
     <!-- Kontwòl Taktil -->
     <div id="controls">
@@ -250,10 +319,10 @@
 
     let audioCtx = null, engineOsc = null, engineGain = null, musicInterval = null;
     
-    function initAudio() {
-        if (audioCtx) return;
+    async function initAudio() {
         try {
-            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
             engineOsc = audioCtx.createOscillator();
             engineGain = audioCtx.createGain();
             engineOsc.type = 'triangle';
@@ -261,7 +330,9 @@
             engineGain.gain.setValueAtTime(0.04 * masterVolume, audioCtx.currentTime);
             engineOsc.connect(engineGain);
             engineGain.connect(audioCtx.destination);
-            engineOsc.start();
+                engineOsc.start();
+            }
+            if (audioCtx.state === 'suspended') await audioCtx.resume();
         } catch(e) {}
     }
 
@@ -370,6 +441,9 @@
         else maxSpeed = 310 + (speedLevel * 25); // Cyber Truck
 
         document.getElementById('menu-screen').classList.add('hidden');
+        document.getElementById('nitro-meter').classList.remove('boosting');
+        document.getElementById('nitro-fill').style.width = '100%';
+        document.getElementById('nitro-percent').innerText = '100%';
         document.getElementById('gameover-screen').classList.add('hidden');
         document.getElementById('pause-screen').classList.add('hidden');
         gameState = 'PLAYING'; distance = 0; sessionCoins = 0; speed = 0; nitro = 100; playerX = 0;
@@ -401,12 +475,15 @@
     }
 
     function gameOver() {
+        // Lock the state immediately so a collision cannot schedule multiple game-over timers.
+        if (gameState !== 'PLAYING') return;
+        gameState = 'GAMEOVER';
+        stopBackgroundMusic();
         let px = canvas.width / 2;
         let py = canvas.height - 60;
         createExplosion(px, py);
 
         setTimeout(() => {
-            gameState = 'GAMEOVER'; stopBackgroundMusic();
             totalCoins += sessionCoins;
             localStorage.setItem('cyber_total_coins', totalCoins);
             
@@ -439,15 +516,22 @@
     function bindTouch(id, keyName) {
         const el = document.getElementById(id);
         const setKey = (val) => { keys[keyName] = val; el.classList.toggle('active', val); };
-        el.addEventListener('touchstart', e => { e.preventDefault(); setKey(true); });
-        el.addEventListener('touchend', e => { e.preventDefault(); setKey(false); });
-        el.addEventListener('mousedown', () => setKey(true));
-        el.addEventListener('mouseup', () => setKey(false));
+        el.addEventListener('pointerdown', e => {
+            e.preventDefault();
+            setKey(true);
+            try { el.setPointerCapture(e.pointerId); } catch (_) {}
+        });
+        const release = e => { if (e) e.preventDefault(); setKey(false); };
+        el.addEventListener('pointerup', release);
+        el.addEventListener('pointercancel', release);
+        el.addEventListener('lostpointercapture', () => setKey(false));
+        el.addEventListener('contextmenu', e => e.preventDefault());
     }
     bindTouch('btn-left', 'left'); bindTouch('btn-right', 'right');
     bindTouch('btn-gas', 'gas'); bindTouch('btn-brake', 'brake'); bindTouch('nitro-btn', 'nitro');
 
     window.addEventListener('keydown', e => {
+        if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(e.key) || e.code === 'Space') e.preventDefault();
         if (e.key === 'P' || e.key === 'p' || e.key === 'Escape') {
             if (gameState === 'PLAYING') pauseGame();
             else if (gameState === 'PAUSED') resumeGame();
@@ -465,6 +549,11 @@
         if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') keys.gas = false;
         if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') keys.brake = false;
         if (e.code === 'Space') keys.nitro = false;
+    });
+
+    window.addEventListener('blur', () => {
+        Object.keys(keys).forEach(key => { keys[key] = false; });
+        document.querySelectorAll('.ctrl-btn.active').forEach(el => el.classList.remove('active'));
     });
 
     function update() {
@@ -577,6 +666,10 @@
         document.getElementById('hud-level').innerText = `NIVO: ${gameLevel}`;
         document.getElementById('hud-coins-val').innerText = sessionCoins;
         document.getElementById('hud-speed').innerText = `${Math.floor(speed)} KM/H`;
+        const nitroPercent = Math.max(0, Math.min(100, nitro));
+        document.getElementById('nitro-fill').style.width = nitroPercent + '%';
+        document.getElementById('nitro-percent').innerText = Math.floor(nitroPercent) + '%';
+        document.getElementById('nitro-meter').classList.toggle('boosting', isNitroActive);
     }
 
     function drawDetailedVehicle(ctx, x, y, w, h, type, color, isPlayer = false) {
