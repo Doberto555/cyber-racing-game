@@ -1142,17 +1142,19 @@
       a.vis = true; maxY = a.y;
     }
     const S = Q.s, cyb = currentEnv === 'cyberpunk', GK = !cyb ? [] : Q.lvl === 2 ? [-9, -6, -4, -2.7, -1.9, 1.9, 2.7, 4, 6, 9] : Q.lvl === 1 ? [-4.5, -2.4, 2.4, 4.5] : [];
+    const gl = [];
     for (let n = N - 1; n >= 0; n--) {
       const a = pr[n], b = pr[n + 1]; if (!a.vis) continue;
       const s = segments[a.idx % 600].color;
       ctx.fillStyle = s.grass; ctx.fillRect(0, b.y, W, a.y - b.y + 1);
       if (cyb && a.w > 2) {
         if (a.idx % 4 === 0) { ctx.fillStyle = 'rgba(255,45,117,.3)'; ctx.fillRect(0, a.y, W, Math.max(1, Q.s)); }
-        for (const k of GK) band(a, b, k - 0.02, k + 0.02, 'rgba(0,245,255,.24)');
+        for (const k of GK) gl.push(a.x + a.w * k, a.y, b.x + b.w * k, b.y);
       }
       band(a, b, -1, 1, s.road); band(a, b, -1.15, -1, s.rumble); band(a, b, 1, 1.15, s.rumble);
       if (Math.floor(a.idx / 3) % 2 === 0) { band(a, b, -0.345, -0.325, 'rgba(255,255,255,.55)'); band(a, b, 0.325, 0.345, 'rgba(255,255,255,.55)'); }
     }
+    if (gl.length) { ctx.save(); ctx.beginPath(); for (let i = 0; i < gl.length; i += 4) { ctx.moveTo(gl[i], gl[i + 1]); ctx.lineTo(gl[i + 2], gl[i + 3]); } ctx.strokeStyle = 'rgba(0,245,255,.28)'; ctx.lineWidth = Math.max(1, S); ctx.stroke(); ctx.restore(); }
     const fc = hexA(e.sky[1]), fg = ctx.createLinearGradient(0, H / 2 - 6 * S, 0, H / 2 + H * 0.16);
     fg.addColorStop(0, fc(0.8)); fg.addColorStop(0.5, fc(0.28)); fg.addColorStop(1, fc(0));
     ctx.fillStyle = fg; ctx.fillRect(0, H / 2 - 6 * S, W, H * 0.16 + 6 * S);
@@ -1283,6 +1285,18 @@
   };
 
   /* ---------- Hook update: fizik + son + vibrasyon ---------- */
+
+  /* ---------- Avètisman deyò wout ---------- */
+  let chip = null;
+  function offChip(on) {
+    if (!chip) {
+      chip = document.createElement('div');
+      chip.style.cssText = 'position:absolute;left:50%;top:74px;transform:translateX(-50%);z-index:12;pointer-events:none;display:none;align-items:center;gap:8px;background:rgba(5,5,15,.85);border:1px solid #ffb347;color:#ffb347;border-radius:10px;padding:6px 12px;font:700 .72rem monospace;letter-spacing:.08em';
+      chip.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18.2v.1"/></svg>DEYÒ WOUT';
+      document.getElementById('game-container').appendChild(chip);
+    }
+    chip.style.display = on ? 'flex' : 'none';
+  }
   const _update = update;
   const stepUpdate = function () {
     const playing = gameState === 'PLAYING';
@@ -1297,7 +1311,13 @@
       if (tiltOn) playerX += tilt * 0.05;
       if (selectedType === 'bolt') playerX += ((r ? 1 : 0) - (l ? 1 : 0)) * 0.012; else if (selectedType === 'phantom') playerX += ((r ? 1 : 0) - (l ? 1 : 0)) * 0.005;
       playerX = clamp(playerX, -1.85, 1.85);
-      if (Math.abs(playerX) > 1.05) { speed *= 0.985; shakeAmt = 2; } // deyò wout = ralanti
+      const off = Math.abs(playerX) > 1.05;
+      if (off) {                                                              // deyò wout: ralanti men toujou ka retounen (min 90)
+        if (speed > 90) speed = Math.max(90, speed * 0.985);
+        shakeAmt = 2;
+        if (fr % 2 === 0) { const S = window.CRQ ? CRQ.s : 1; particles.push({ x: canvas.width / 2 + (Math.random() - 0.5) * 30 * S, y: canvas.height - 70 * S, vx: (Math.random() - 0.5) * 3, vy: -Math.random() * 2, size: 2 + Math.random() * 3, color: '#6b3a7a', life: 16 }); }
+      }
+      offChip(off);
       if (keys.brake && speed > 150 && fr % 6 === 0) noise(0.1, 0.04);
       if (Math.abs(lean) > 0.7 && speed / maxSpeed > 0.6 && fr % 9 === 0) noise(0.07, 0.03);
       if (Math.abs(playerX) > 1.05 && fr % 4 === 0) noise(0.08, 0.05);
