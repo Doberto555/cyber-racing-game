@@ -7,9 +7,10 @@ Choose a vehicle, pick an environment, dodge traffic, collect coins and power-up
 ## Features
 
 - **Three vehicles:** motorcycle, hypercar, and cyber truck
-- **Three environments:** cyberpunk neon, desert sunset, and snowy mountains
+- **Four environments:** cyberpunk neon, desert sunset, snowy mountains, and rainy night
 - **Pseudo-3D road rendering** with curves, neon road edges, and a retro skyline
 - **Traffic simulation** with moving vehicles and lane changes
+- **Two game modes:** classic (endless) and time attack (countdown timer, checkpoints add seconds)
 - **Collectibles and power-ups:** coins, nitro refills, and shields
 - **Garage progression:** upgrade top speed and nitro power
 - **Synthwave-style audio** and engine sound generated with the Web Audio API

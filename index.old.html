@@ -186,6 +186,7 @@
                 <option value="cyberpunk">Cyberpunk Neon</option>
                 <option value="desert">Dezè Sunset</option>
                 <option value="snow">Mòn Ak Nèj</option>
+                <option value="rain">Lapli Lannwit</option>
             </select>
         </div>
 
@@ -209,6 +210,7 @@
                 <option value="cyberpunk">Cyberpunk Neon</option>
                 <option value="desert">Dezè Sunset</option>
                 <option value="snow">Mòn Ak Nèj</option>
+                <option value="rain">Lapli Lannwit</option>
             </select>
         </div>
         <button class="btn" onclick="resumeGame()">REPRANN JWÈT LA</button>
@@ -465,6 +467,8 @@
                 roadColor = '#221510'; grassColor = '#8b4513'; rumbleColor = '#ffaa00';
             } else if (currentEnv === 'snow') {
                 roadColor = '#1a2233'; grassColor = '#d0e0f0'; rumbleColor = '#0088ff';
+            } else if (currentEnv === 'rain') {
+                roadColor = '#0e1b27'; grassColor = '#06141c'; rumbleColor = '#38d6ff';
             }
 
             segments.push({

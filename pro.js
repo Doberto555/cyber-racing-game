@@ -83,6 +83,7 @@
     const g = keys.gas, l = keys.left, r = keys.right;
     if (playing) { if (autoOn && !keys.brake) keys.gas = true; if (tiltOn) keys.left = keys.right = false; }
     _update();
+    if (playing && gameState === 'PLAYING') modeStep();
     keys.gas = g; keys.left = l; keys.right = r;
     if (playing && gameState === 'PLAYING') {
       const seg = segments[Math.floor(distance / segLength) % segments.length];
@@ -213,7 +214,11 @@
     }
   };
   const _go = gameOver;
-  gameOver = function () { if (gameState === 'PLAYING') sessionCoins = Math.round(sessionCoins * MUL[diff]); _go(); };
+  gameOver = function () {
+    if (gameState === 'PLAYING') sessionCoins = Math.round(sessionCoins * MUL[diff]);
+    _go();
+    if (timeUp) setTimeout(() => { const m = document.getElementById('high-score-msg'); if (m && !m.textContent.trim()) m.textContent = 'TAN FINI!'; }, 700);
+  };
   const dbox = document.createElement('div'); dbox.className = 'option-box';
   dbox.innerHTML = '<span>Difikilte:</span><select>' + NAMES.map((n, i) => '<option value="' + i + '">' + n + '</option>').join('') + '</select>';
   const dsel = dbox.querySelector('select'); dsel.value = String(diff);
@@ -225,6 +230,28 @@
   const qsel = qbox.querySelector('select'); qsel.value = String(window.CRQ ? window.CRQ.lvl : 2);
   qsel.onchange = () => { if (window.CRQ) window.CRQ.set(+qsel.value); };
   addSetting(qbox);
+  /* ---------- Mòd jwèt: Klasik / Kont la Mont (chwonomèt + chekpwen) ---------- */
+  let mode = localStorage.getItem('cyber_mode') === 'time' ? 1 : 0;
+  const T0 = [30, 25, 20], CPD = 20000, CPB = 8;          // tan depa pa difikilte, distans chekpwen, segonn bonis (distans la kouri vit: ~2400/s a vitès maksimòm)
+  let timeLeft = 0, nextCp = CPD, timeUp = false, lastTxt = '';
+  const hudT = document.createElement('div'); hudT.className = 'hud-item'; hudT.id = 'hud-time'; hudT.style.cssText = 'color:#ffd166;display:none';
+  document.getElementById('hud-level').after(hudT);
+  function renderTime() {
+    const t = 'TAN: ' + Math.ceil(timeLeft) + 's';
+    if (t === lastTxt) return; lastTxt = t; hudT.textContent = t; hudT.style.color = timeLeft <= 10 ? '#ff4d4d' : '#ffd166';
+  }
+  function modeStep() {
+    if (mode !== 1) return;
+    timeLeft -= 1 / 60;
+    if (distance >= nextCp) { nextCp += CPD; timeLeft += CPB; toast('CHEKPWEN +' + CPB + 's'); tone(880, 0.12, 'square', 0.06, 1320); }
+    if (timeLeft <= 0) { timeLeft = 0; timeUp = true; renderTime(); gameOver(); return; }
+    renderTime();
+  }
+  const modeBtn = document.createElement('button'); modeBtn.className = 'btn btn-secondary';
+  const paintMode = () => { modeBtn.textContent = mode === 1 ? 'MÒD: KONT LA MONT' : 'MÒD: KLASIK'; };
+  modeBtn.onclick = () => { mode = mode === 1 ? 0 : 1; localStorage.setItem('cyber_mode', mode === 1 ? 'time' : 'classic'); paintMode(); };
+  paintMode();
+  { const sb = menu.querySelector('.btn[onclick="startGame()"]'); if (sb) menu.insertBefore(modeBtn, sb); }
   /* ---------- Misyon chak jou + rekonpans + nouvo veyikil ---------- */
   const today = () => new Date().toLocaleDateString('en-CA');
   const ld = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
@@ -334,6 +361,8 @@
   const _sg = startGame;
   startGame = function () {
     _sg();
+    timeLeft = T0[diff]; nextCp = CPD; timeUp = false; lastTxt = ''; renderTime();
+    hudT.style.display = mode === 1 ? 'flex' : 'none';
     if (selectedType === 'phantom') maxSpeed = 330 + speedLevel * 20; else if (selectedType === 'bolt') maxSpeed = 360 + speedLevel * 20;
     showTutorial();
   };
