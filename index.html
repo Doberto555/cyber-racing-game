@@ -313,8 +313,8 @@
     const ctx = canvas.getContext('2d');
 
     function resize() {
-        canvas.width = canvas.clientWidth;
-        canvas.height = canvas.clientHeight;
+        const q = (window.CRQ && CRQ.s) || 1; canvas.width = Math.round(canvas.clientWidth * q);
+        canvas.height = Math.round(canvas.clientHeight * q);
     }
     window.addEventListener('resize', resize);
     resize();
@@ -647,7 +647,7 @@
             if (nitro < 0) nitro = 0; 
             
             let px = canvas.width / 2;
-            let py = canvas.height - 20;
+            let py = canvas.height - 62 * ((window.CRQ && CRQ.s) || 1);
             for(let i = 0; i < 3; i++) {
                 particles.push({
                     x: px + (Math.random() - 0.5) * 15, y: py,
@@ -664,7 +664,7 @@
             speed -= braking;
             if (speed > 50) {
                 let px = canvas.width / 2;
-                let py = canvas.height - 15;
+                let py = canvas.height - 60 * ((window.CRQ && CRQ.s) || 1);
                 particles.push({
                     x: px + (Math.random() - 0.5) * 20, y: py,
                     vx: (Math.random() - 0.5) * 3, vy: Math.random() * 2 + 1,
@@ -948,11 +948,15 @@
     const SH = [0, 0.5, 1];
     let lvl = +(localStorage.getItem('cyber_q') ?? ((navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 4) <= 2 ? 1 : 2));
     if (!(lvl >= 0 && lvl <= 2)) lvl = 2;
-    const Q = window.CRQ = { lvl, shadow: SH[lvl], set(v) { Q.lvl = v; Q.shadow = SH[v]; try { localStorage.setItem('cyber_q', v); } catch (e) {} } };
+    const CAP = [1, 1.5, 2], dpr = () => Math.min(window.devicePixelRatio || 1, CAP[Q.lvl]);
+    const Q = window.CRQ = { lvl, shadow: SH[lvl], s: 1, set(v) { Q.lvl = v; Q.shadow = SH[v]; Q.s = dpr(); try { localStorage.setItem('cyber_q', v); } catch (e) {} if (typeof resize === 'function') resize(); } };
+    Q.s = dpr();
     const d = typeof CanvasRenderingContext2D !== 'undefined' && Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'shadowBlur');
-    if (d && d.set) Object.defineProperty(CanvasRenderingContext2D.prototype, 'shadowBlur', { configurable: true, enumerable: d.enumerable, get: d.get, set(v) { d.set.call(this, v * Q.shadow); } });
+    if (d && d.set) Object.defineProperty(CanvasRenderingContext2D.prototype, 'shadowBlur', { configurable: true, enumerable: d.enumerable, get: d.get, set(v) { d.set.call(this, v * Q.shadow * Q.s); } });
+    if (typeof resize === 'function') resize();
   })();
-  const TAU = Math.PI * 2, N = drawDistance, CD = 0.84;
+  const Q = window.CRQ, TAU = Math.PI * 2, N = drawDistance, CD = 0.84;
+  const hexA = h => { const n = parseInt(h.slice(1), 16); return a => 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; };
   const hill = i => Math.sin(i * TAU * 3 / 600) * 430 + Math.sin(i * TAU * 8 / 600) * 160;
   const ENV = {
     cyberpunk: { sky: ['#10002b', '#ff0055'], sun: '#00ffff', m1: '#2a0a4a', m2: '#150633' },
@@ -976,33 +980,84 @@
     ctx.lineTo(canvas.width, H / 2); ctx.closePath(); ctx.fill();
   }
   function sky(W, H, e) {
-    const g = ctx.createLinearGradient(0, 0, 0, H / 2);
+    const S = Q.s, g = ctx.createLinearGradient(0, 0, 0, H / 2);
     g.addColorStop(0, e.sky[0]); g.addColorStop(1, e.sky[1]);
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H / 2 + 2);
-    ctx.fillStyle = e.sun; ctx.globalAlpha = 0.9; ctx.beginPath(); ctx.arc(W * 0.5, H * 0.2, 40, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
-    ridge(e.m2, 20, 22, 0.011, bg * 0.5 + playerX * 20, H);
-    ridge(e.m1, 6, 26, 0.017, bg + playerX * 45, H);
-    if (currentEnv === 'cyberpunk') {
-      for (const b of skyline) {
-        b.tw += 0.05 * rdt; const al = (Math.sin(b.tw) + 1) * 0.5, bx = W / 2 + b.x - playerX * 60 - bg * 0.6;
-        ctx.fillStyle = 'rgba(22,8,54,.95)'; ctx.fillRect(bx, H / 2 - b.h, b.w, b.h);
-        ctx.fillStyle = 'rgba(255,45,117,' + (0.2 + al * 0.5) + ')'; ctx.fillRect(bx + b.w * 0.2, H / 2 - b.h + 6, b.w * 0.15, 3);
+    if (currentEnv !== 'desert' && Q.lvl > 0) {
+      const t = performance.now() / 700;
+      for (let i = 0; i < 46; i++) {
+        ctx.fillStyle = 'rgba(255,255,255,' + (0.25 + 0.5 * Math.abs(Math.sin(t + i))) + ')';
+        const z = (i % 3 === 0 ? 1.8 : 1) * S; ctx.fillRect(((i * 97) % 100) / 100 * W, ((i * 53) % 100) / 100 * H * 0.3, z, z);
       }
     }
+    const cx = W * 0.5, cy = H * 0.2, r = 46 * S, sg = ctx.createLinearGradient(0, cy - r, 0, cy + r);
+    sg.addColorStop(0, e.sun); sg.addColorStop(1, e.sky[1]);
+    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.clip(); ctx.fillStyle = sg; ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+    ctx.fillStyle = g; for (let j = 0; j < 5; j++) ctx.fillRect(cx - r, cy + r * (0.05 + 0.19 * j), r * 2, (1 + j * 1.1) * S);
+    ctx.restore();
+    ridge(e.m2, 20 * S, 22 * S, 0.011 / S, (bg * 0.5 + playerX * 20) * S, H);
+    ridge(e.m1, 6 * S, 26 * S, 0.017 / S, (bg + playerX * 45) * S, H);
+    if (currentEnv === 'cyberpunk') {
+      for (let i = 0; i < skyline.length; i++) {
+        const b = skyline[i]; b.tw += 0.05 * rdt;
+        const al = (Math.sin(b.tw) + 1) * 0.5, bx = W / 2 + (b.x - playerX * 60 - bg * 0.6) * S, bw = b.w * S, bh = b.h * S, top = H / 2 - bh;
+        ctx.fillStyle = 'rgba(22,8,54,.95)'; ctx.fillRect(bx, top, bw, bh);
+        ctx.fillStyle = 'rgba(255,45,117,' + (0.2 + al * 0.5) + ')'; ctx.fillRect(bx + bw * 0.2, top + 6 * S, bw * 0.15, 3 * S);
+        if (Q.lvl > 0) {
+          const cols = Math.max(1, Math.floor(b.w / 14)), rows = Math.floor((b.h - 18) / 20);
+          for (let r2 = 0; r2 < rows; r2++) for (let c2 = 0; c2 < cols; c2++) {
+            if ((i * 7 + r2 * 5 + c2 * 3) % 4) continue;
+            ctx.fillStyle = (i + r2 + c2) % 3 ? 'rgba(255,209,102,.5)' : 'rgba(0,245,255,.5)';
+            ctx.fillRect(bx + (c2 + 0.5) * bw / cols - 1.5 * S, top + 16 * S + r2 * 20 * S, 3 * S, 4 * S);
+          }
+        }
+      }
+    }
+  }
+
+  /* Moto vi dèyè: koulè, kavalye, kas, echapman, limyè dèyè */
+  function motoRear(c, h, color, brake) {
+    const s = h / 110, R = (x, y, w, hh, r) => { c.beginPath(); c.roundRect(x, y, w, hh, r); c.fill(); };
+    c.save(); c.scale(s, s); c.translate(0, 4); c.shadowBlur = 0;
+    c.fillStyle = '#07070c'; R(-9, 15, 18, 36, 7);
+    const fd = c.createLinearGradient(0, 10, 0, 26); fd.addColorStop(0, color); fd.addColorStop(1, '#0a0a14'); c.fillStyle = fd; R(-12, 11, 24, 14, 6); c.fillStyle = '#07070c';                                   // rodarè
+    c.fillStyle = '#1d2030'; for (let j = 0; j < 5; j++) c.fillRect(-9, 20 + j * 6.5, 18, 1.5);
+    c.fillStyle = 'rgba(255,255,255,.14)'; c.fillRect(-7.5, 17, 2, 32);
+    for (const sd of [-1, 1]) {                                                       // echapman kwòm
+      const x0 = sd > 0 ? 19 : -27, gx = c.createLinearGradient(x0, 0, x0 + 8, 0); gx.addColorStop(0, '#eef3ff'); gx.addColorStop(1, '#5a617c');
+      c.fillStyle = gx; R(x0, 22, 8, 22, 4); c.fillStyle = '#0b0b12'; c.beginPath(); c.ellipse(x0 + 4, 44, 3.2, 1.6, 0, 0, TAU); c.fill();
+    }
+    c.fillStyle = '#0f1220'; R(-27, -4, 12, 28, 6); R(15, -4, 12, 28, 6);             // kwis
+    c.strokeStyle = color; c.lineWidth = 1.4; c.globalAlpha = 0.85; c.beginPath(); c.moveTo(-27, 4); c.lineTo(-27, 20); c.moveTo(27, 4); c.lineTo(27, 20); c.stroke(); c.globalAlpha = 1;
+    const bg2 = c.createLinearGradient(0, -6, 0, 18); bg2.addColorStop(0, color); bg2.addColorStop(1, '#090912');   // ke
+    c.fillStyle = bg2; c.beginPath(); c.moveTo(-17, 18); c.lineTo(-11, -6); c.lineTo(11, -6); c.lineTo(17, 18); c.closePath(); c.fill();
+    c.shadowColor = '#ff1a40'; c.shadowBlur = brake ? 22 : 10; c.fillStyle = brake ? '#ff6060' : '#e0002a'; R(-11.5, 8.5, 23, 4.5, 2.2);
+    c.shadowBlur = 0; c.fillStyle = '#ffb347'; for (const sd of [-1, 1]) { c.beginPath(); c.arc(sd * 19, 13, 2, 0, TAU); c.fill(); }
+    c.fillStyle = '#e9edf5'; R(-6, 15.5, 12, 5, 1);                                   // plak
+    c.fillStyle = '#141829'; R(-14, -14, 28, 18, 8);                                  // chèz
+    const jg = c.createLinearGradient(-17, 0, 17, 0); jg.addColorStop(0, '#2a3362'); jg.addColorStop(0.5, '#151a36'); jg.addColorStop(1, '#2a3362');
+    c.fillStyle = jg; R(-17, -38, 34, 30, 12);                                        // jakèt
+    c.fillStyle = color; c.fillRect(-1.6, -38, 3.2, 27);
+    c.fillStyle = '#2f3a70'; for (const sd of [-1, 1]) { c.beginPath(); c.arc(sd * 17, -33, 7, 0, TAU); c.fill(); }
+    c.strokeStyle = '#1b2142'; c.lineWidth = 8; c.lineCap = 'round'; c.beginPath(); c.moveTo(-16, -31); c.lineTo(-31, -27); c.moveTo(16, -31); c.lineTo(31, -27); c.stroke();
+    c.strokeStyle = '#08080e'; c.lineWidth = 4.5; c.beginPath(); c.moveTo(-39, -26); c.lineTo(-27, -26); c.moveTo(27, -26); c.lineTo(39, -26); c.stroke();
+    c.lineWidth = 2; c.beginPath(); c.moveTo(-35, -28); c.lineTo(-37, -38); c.moveTo(35, -28); c.lineTo(37, -38); c.stroke();
+    c.fillStyle = color; R(-42, -43, 8, 5, 2.5); R(34, -43, 8, 5, 2.5);                   // retwovizè
+    c.fillStyle = '#0b0e1c'; c.beginPath(); c.ellipse(0, -34, 8, 3.5, 0, 0, TAU); c.fill();  // kou
+    const hg = c.createRadialGradient(-4, -52, 2, 0, -46, 15); hg.addColorStop(0, '#ffffff'); hg.addColorStop(1, '#8794bd');   // kas
+    c.fillStyle = hg; c.beginPath(); c.arc(0, -46, 13, 0, TAU); c.fill();
+    c.fillStyle = color; c.fillRect(-2.2, -59, 4.4, 13);
+    c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.ellipse(-5, -52, 2.6, 4.5, -0.4, 0, TAU); c.fill();
+    c.restore();
   }
 
   function vehicle(c, x, y, w, h, type, color, isP) {
     c.save(); c.translate(x, y);
     const glow = isP ? (isNitroActive ? '#ff2d75' : '#00f5ff') : color, brake = isP && keys.brake;
     c.shadowColor = glow; c.shadowBlur = isP ? 16 : 6;
-    if (isP) { c.fillStyle = glow; c.globalAlpha = 0.22; c.beginPath(); c.ellipse(0, h * 0.5, w * 0.6, h * 0.1, 0, 0, TAU); c.fill(); c.globalAlpha = 1; }
+    if (isP) { c.fillStyle = glow; c.globalAlpha = 0.16; c.beginPath(); c.ellipse(0, h * 0.5, w * (type === 'moto' || type === 'bolt' ? 0.4 : 0.6), h * 0.08, 0, 0, TAU); c.fill(); c.globalAlpha = 1; }
     if (type === 'moto' || type === 'bolt') {
-      c.fillStyle = '#0b0b12'; rr(c, -w * 0.14, h * 0.12, w * 0.28, h * 0.38, 4);
-      c.fillStyle = color; rr(c, -w * 0.24, -h * 0.1, w * 0.48, h * 0.34, 6);
-      c.fillStyle = '#1c2233'; rr(c, -w * 0.22, -h * 0.44, w * 0.44, h * 0.36, 8);
-      c.fillStyle = '#e8f0ff'; c.beginPath(); c.arc(0, -h * 0.5, w * 0.2, 0, TAU); c.fill();
-      c.fillStyle = '#10182c'; rr(c, -w * 0.15, -h * 0.55, w * 0.3, h * 0.07, 3);
-      c.fillStyle = brake ? '#ff4040' : '#d0001c'; c.shadowColor = '#ff0030'; c.shadowBlur = brake ? 18 : 8; rr(c, -w * 0.1, h * 0.02, w * 0.2, h * 0.07, 2);
+      motoRear(c, h, color, brake);
     } else {
       const tk = type === 'truck', top = tk ? -h * 0.5 : -h * 0.4;
       c.fillStyle = '#07070c'; rr(c, -w / 2 - w * 0.04, h * 0.16, w * 0.13, h * 0.34, 3); rr(c, w / 2 - w * 0.09, h * 0.16, w * 0.13, h * 0.34, 3);
@@ -1067,13 +1122,21 @@
       if (!a.ok || !b.ok || b.y >= a.y || b.y >= maxY) continue;
       a.vis = true; maxY = a.y;
     }
+    const S = Q.s, cyb = currentEnv === 'cyberpunk', GK = !cyb ? [] : Q.lvl === 2 ? [-9, -6, -4, -2.7, -1.9, 1.9, 2.7, 4, 6, 9] : Q.lvl === 1 ? [-4.5, -2.4, 2.4, 4.5] : [];
     for (let n = N - 1; n >= 0; n--) {
       const a = pr[n], b = pr[n + 1]; if (!a.vis) continue;
       const s = segments[a.idx % 600].color;
       ctx.fillStyle = s.grass; ctx.fillRect(0, b.y, W, a.y - b.y + 1);
+      if (cyb && a.w > 2) {
+        if (a.idx % 4 === 0) { ctx.fillStyle = 'rgba(255,45,117,.3)'; ctx.fillRect(0, a.y, W, Math.max(1, Q.s)); }
+        for (const k of GK) band(a, b, k - 0.02, k + 0.02, 'rgba(0,245,255,.24)');
+      }
       band(a, b, -1, 1, s.road); band(a, b, -1.15, -1, s.rumble); band(a, b, 1, 1.15, s.rumble);
       if (Math.floor(a.idx / 3) % 2 === 0) { band(a, b, -0.345, -0.325, 'rgba(255,255,255,.55)'); band(a, b, 0.325, 0.345, 'rgba(255,255,255,.55)'); }
     }
+    const fc = hexA(e.sky[1]), fg = ctx.createLinearGradient(0, H / 2 - 6 * S, 0, H / 2 + H * 0.16);
+    fg.addColorStop(0, fc(0.8)); fg.addColorStop(0.5, fc(0.28)); fg.addColorStop(1, fc(0));
+    ctx.fillStyle = fg; ctx.fillRect(0, H / 2 - 6 * S, W, H * 0.16 + 6 * S);
     const sp = [], at = oz => {
       const rel = oz - pz; if (rel <= CD * 2 || rel > N * segLength) return null;
       const n = Math.floor(oz / segLength) - base; if (n < 1 || n >= N) return null;
@@ -1107,19 +1170,19 @@
       ctx.restore();
     }
     if (isNitroActive && gameState === 'PLAYING') {
-      ctx.save(); ctx.globalAlpha = 0.5; ctx.lineWidth = 2;
+      ctx.save(); ctx.globalAlpha = 0.5; ctx.lineWidth = 2 * S;
       for (let i = 0; i < 16; i++) {
         const sx = (i * 73 + distance * 17) % W, sy = (i * 47 + distance * 29) % Math.max(1, H * 0.78);
-        ctx.strokeStyle = i % 3 ? '#00f5ff' : '#ff2d75'; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx - (sx - W / 2) * 0.035, sy + 18 + (i % 5) * 11); ctx.stroke();
+        ctx.strokeStyle = i % 3 ? '#00f5ff' : '#ff2d75'; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx - (sx - W / 2) * 0.035, sy + (18 + (i % 5) * 11) * S); ctx.stroke();
       }
       ctx.restore();
     }
     for (const p of particles) {
       ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, p.life / 30)); ctx.fillStyle = p.color; ctx.shadowColor = p.color; ctx.shadowBlur = 8;
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, TAU); ctx.fill(); ctx.restore();
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.size * S, 0, TAU); ctx.fill(); ctx.restore();
     }
-    const mo = selectedType === 'moto' || selectedType === 'bolt', pw = mo ? 35 : selectedType === 'truck' ? 85 : selectedType === 'phantom' ? 82 : 75, ph = mo ? 65 : selectedType === 'truck' ? 65 : selectedType === 'phantom' ? 48 : 55;
-    const px = W / 2, py = H - ph - 10;
+    const mo = selectedType === 'moto' || selectedType === 'bolt', pw = (mo ? 60 : selectedType === 'truck' ? 85 : selectedType === 'phantom' ? 82 : 75) * S, ph = (mo ? 88 : selectedType === 'truck' ? 65 : selectedType === 'phantom' ? 48 : 55) * S;
+    const px = W / 2, py = H - ph - 58 * S;
     ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(px, py + ph / 2, pw * 0.62, ph * 0.14, 0, 0, TAU); ctx.fill();
     ctx.translate(px, py + ph / 2); ctx.rotate(lean * 0.2); ctx.translate(-px, -(py + ph / 2));
     vehicle(ctx, px, py, pw, ph, selectedType, vehicleColor, true); ctx.restore();
@@ -1188,7 +1251,7 @@
     ctx.save();
     if (gameState === 'PLAYING') {
       const a = (isNitroActive ? 3 : 0) + (speed / maxSpeed > 0.85 ? 1 : 0) + shakeAmt;
-      if (a) ctx.translate((Math.random() - 0.5) * a, (Math.random() - 0.5) * a);
+      if (a) { const k = a * (window.CRQ ? CRQ.s : 1); ctx.translate((Math.random() - 0.5) * k, (Math.random() - 0.5) * k); }
       shakeAmt = 0;
     }
     _render(); ctx.restore();
