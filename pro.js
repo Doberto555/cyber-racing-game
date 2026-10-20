@@ -84,7 +84,7 @@
     keys.gas = g; keys.left = l; keys.right = r;
     if (playing && gameState === 'PLAYING') {
       const seg = segments[Math.floor(distance / segLength) % segments.length];
-      playerX += seg.curve * (speed / maxSpeed) * 0.005;           // fòs santrifij nan viraj
+      playerX += seg.curve * Math.min(speed / maxSpeed, 1.2) * 0.005;           // fòs santrifij nan viraj
       if (tiltOn) playerX += tilt * 0.05;
       if (selectedType === 'bolt') playerX += ((r ? 1 : 0) - (l ? 1 : 0)) * 0.012; else if (selectedType === 'phantom') playerX += ((r ? 1 : 0) - (l ? 1 : 0)) * 0.005;
       playerX = clamp(playerX, -1.85, 1.85);
@@ -308,11 +308,24 @@
     };
     vrow.appendChild(c);
   });
+
+  /* ---------- Tutorial premye kous (7 segonn, pa bloke kontwòl) ---------- */
+  function showTutorial() {
+    try { if (localStorage.getItem('cyber_tut')) return; localStorage.setItem('cyber_tut', '1'); } catch (e) { return; }
+    const ic = id => { const s = document.querySelector('#' + id + ' svg'); return s ? s.outerHTML.replace(/width="\d+" height="\d+"/, 'width="22" height="22"') : ''; };
+    const rows = [[ic('btn-left') + ic('btn-right'), 'Goch / Dwat: chwazi liy ou', '#00f5ff'], [ic('btn-gas'), 'Gaz: akselere', '#55ff55'], [ic('btn-brake'), 'Fren: ralanti', '#ff5555'], [ic('nitro-btn'), 'Nitro: vitès ekstra', '#ff2d75']];
+    const box = document.createElement('div');
+    box.style.cssText = 'position:absolute;left:50%;top:32%;transform:translateX(-50%);z-index:15;pointer-events:none;background:rgba(5,5,15,.82);border:1px solid rgba(0,245,255,.35);border-radius:14px;padding:12px 16px;display:flex;flex-direction:column;gap:8px;transition:opacity .6s;font:600 .78rem monospace;color:#e8f0ff;box-shadow:0 0 24px rgba(0,245,255,.2)';
+    box.innerHTML = rows.map(r => '<div style="display:flex;align-items:center;gap:10px;color:' + r[2] + '"><span style="display:flex;gap:4px;min-width:52px">' + r[0] + '</span><span style="color:#e8f0ff">' + r[1] + '</span></div>').join('');
+    document.getElementById('game-container').appendChild(box);
+    setTimeout(() => { box.style.opacity = 0; setTimeout(() => box.remove(), 700); }, 7000);
+  }
   const _sv = selectVehicle; selectVehicle = function (t) { _sv(t); refreshCards(); };
   const _sg = startGame;
   startGame = function () {
     _sg();
     if (selectedType === 'phantom') maxSpeed = 330 + speedLevel * 20; else if (selectedType === 'bolt') maxSpeed = 360 + speedLevel * 20;
+    showTutorial();
   };
   refreshCards();
 })();
