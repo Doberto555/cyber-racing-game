@@ -313,8 +313,8 @@
     const ctx = canvas.getContext('2d');
 
     function resize() {
-        canvas.width = canvas.clientWidth;
-        canvas.height = canvas.clientHeight;
+        const q = (window.CRQ && CRQ.s) || 1; canvas.width = Math.round(canvas.clientWidth * q);
+        canvas.height = Math.round(canvas.clientHeight * q);
     }
     window.addEventListener('resize', resize);
     resize();
@@ -647,7 +647,7 @@
             if (nitro < 0) nitro = 0; 
             
             let px = canvas.width / 2;
-            let py = canvas.height - 20;
+            let py = canvas.height - 62 * ((window.CRQ && CRQ.s) || 1);
             for(let i = 0; i < 3; i++) {
                 particles.push({
                     x: px + (Math.random() - 0.5) * 15, y: py,
@@ -664,7 +664,7 @@
             speed -= braking;
             if (speed > 50) {
                 let px = canvas.width / 2;
-                let py = canvas.height - 15;
+                let py = canvas.height - 60 * ((window.CRQ && CRQ.s) || 1);
                 particles.push({
                     x: px + (Math.random() - 0.5) * 20, y: py,
                     vx: (Math.random() - 0.5) * 3, vy: Math.random() * 2 + 1,
