@@ -208,12 +208,26 @@
 
   /* Machin / kamyon vi dèyè (kò, vit, ke, limyè LED, difizè, echapman) */
   function carRear(c, w, h, type, color, brake, flame) {
-    const R = (x, y, ww, hh, r) => { c.beginPath(); c.roundRect(x, y, ww, hh, r); c.fill(); }, tk = type === 'truck', ph = type === 'phantom';
+    const R = (x, y, ww, hh, r) => { c.beginPath(); c.roundRect(x, y, ww, hh, r); c.fill(); }, tk = type === 'truck', ph = type === 'phantom', bg = type === 'buggy';
     c.save(); c.scale(w / 100, h / 70); c.shadowBlur = 0;
     c.fillStyle = '#07070c'; R(-49, 12, 15, 23, 4); R(34, 12, 15, 23, 4);                      // kawotchou
     c.fillStyle = '#1a1d2b'; c.fillRect(-47, 16, 2, 14); c.fillRect(45, 16, 2, 14);
     const body = c.createLinearGradient(0, -34, 0, 30); body.addColorStop(0, color); body.addColorStop(0.55, color); body.addColorStop(1, '#07070e');
-    if (tk) {
+    if (bg) {                                                                                         // Cyber Buggy: kaj sekirite, ba limyè, kawotchou laj, woulèt rechany
+      c.fillStyle = '#07070c'; R(-52, 4, 19, 31, 6); R(33, 4, 19, 31, 6);
+      c.fillStyle = '#1d2133'; for (let i = 0; i < 5; i++) { c.fillRect(-52, 8 + i * 5.5, 19, 1.8); c.fillRect(33, 8 + i * 5.5, 19, 1.8); }
+      c.fillStyle = body; R(-33, 2, 66, 26, 8);                                                    // kò ba
+      c.fillStyle = '#10131f'; R(-23, -17, 16, 19, 4); R(7, -17, 16, 19, 4);                        // do chèz
+      c.fillStyle = color; c.fillRect(-23, -17, 16, 2.2); c.fillRect(7, -17, 16, 2.2);
+      c.strokeStyle = '#c9ccd6'; c.lineWidth = 3.4; c.lineCap = 'round'; c.lineJoin = 'round';        // kaj sekirite
+      c.beginPath(); c.moveTo(-30, 4); c.lineTo(-26, -30); c.lineTo(26, -30); c.lineTo(30, 4); c.moveTo(-28, -14); c.lineTo(28, -14); c.moveTo(0, -30); c.lineTo(0, -14); c.stroke();
+      c.shadowColor = '#ffe14d'; c.shadowBlur = 12; c.fillStyle = '#fff3b0'; R(-24, -38, 48, 6, 2.5);   // ba limyè
+      c.shadowBlur = 0; c.fillStyle = '#ffe14d'; for (let i = -20; i <= 20; i += 10) c.fillRect(i - 2, -37, 4, 4);
+      c.fillStyle = '#0d1020'; c.beginPath(); c.arc(0, 15, 9, 0, TAU); c.fill();                      // woulèt rechany
+      c.fillStyle = '#2a2f45'; c.beginPath(); c.arc(0, 15, 5.5, 0, TAU); c.fill();
+      c.fillStyle = color; c.beginPath(); c.arc(0, 15, 2, 0, TAU); c.fill();
+      c.fillStyle = '#090a12'; R(-33, 24, 66, 8, 3);                                                // pachòk
+    } else if (tk) {
       c.fillStyle = body; R(-46, -35, 92, 52, 4);                                                  // bwat kago
       c.fillStyle = 'rgba(255,255,255,.14)'; R(-46, -35, 92, 8, 3);
       c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(-0.8, -33, 1.6, 48); c.fillRect(-46, -8, 92, 1.5); c.fillRect(-46, 6, 92, 1.5);
@@ -232,12 +246,12 @@
       c.fillStyle = '#090a12'; R(-36, 24, 72, 9, 3); c.fillStyle = '#1d2133'; for (let i = -30; i <= 30; i += 10) c.fillRect(i, 25, 2, 7);   // difizè
       c.fillStyle = '#e8e8e8'; R(-9, 14, 18, 7, 1.5); c.fillStyle = '#222'; c.fillRect(-6, 16.5, 12, 1.4);
     }
-    if (ph) { c.fillStyle = 'rgba(8,4,12,.9)'; R(-46, 3.5, 92, 9, 4); } else if (!tk) { c.fillStyle = 'rgba(8,4,12,.9)'; R(-46.5, 3, 93, 10, 4); }
+    if (ph) { c.fillStyle = 'rgba(8,4,12,.9)'; R(-46, 3.5, 92, 9, 4); } else if (!tk && !bg) { c.fillStyle = 'rgba(8,4,12,.9)'; R(-46.5, 3, 93, 10, 4); }
     c.shadowColor = '#ff1a40'; c.shadowBlur = brake ? 22 : 10; c.fillStyle = brake ? '#ff6464' : '#e6002a';                          // limyè LED
-    if (ph) R(-45, 6, 90, 4.5, 2.2); else if (tk) { R(-45, 2, 10, 8, 2); R(35, 2, 10, 8, 2); } else { R(-45, 5, 31, 5, 2.5); R(14, 5, 31, 5, 2.5); c.globalAlpha = 0.55; R(-14, 7, 28, 2, 1); c.globalAlpha = 1; }
+    if (bg) { R(-31, 8, 11, 8, 2.5); R(20, 8, 11, 8, 2.5); } else if (ph) R(-45, 6, 90, 4.5, 2.2); else if (tk) { R(-45, 2, 10, 8, 2); R(35, 2, 10, 8, 2); } else { R(-45, 5, 31, 5, 2.5); R(14, 5, 31, 5, 2.5); c.globalAlpha = 0.55; R(-14, 7, 28, 2, 1); c.globalAlpha = 1; }
     c.shadowBlur = 0; c.fillStyle = 'rgba(255,225,225,.85)';
-    if (ph) c.fillRect(-42, 7.6, 84, 1.3); else if (!tk) { c.fillRect(-41, 6.8, 23, 1.3); c.fillRect(18, 6.8, 23, 1.3); }
-    if (!tk) for (const sx of [-19, 19]) { c.fillStyle = '#d7dcea'; c.beginPath(); c.arc(sx, 29, 4.6, 0, TAU); c.fill(); c.fillStyle = '#05050a'; c.beginPath(); c.arc(sx, 29, 3, 0, TAU); c.fill(); }
+    if (ph) c.fillRect(-42, 7.6, 84, 1.3); else if (!tk && !bg) { c.fillRect(-41, 6.8, 23, 1.3); c.fillRect(18, 6.8, 23, 1.3); }
+    if (!tk && !bg) for (const sx of [-19, 19]) { c.fillStyle = '#d7dcea'; c.beginPath(); c.arc(sx, 29, 4.6, 0, TAU); c.fill(); c.fillStyle = '#05050a'; c.beginPath(); c.arc(sx, 29, 3, 0, TAU); c.fill(); }
     if (flame) {
       c.fillStyle = '#ffb347'; c.shadowColor = '#ff2d75'; c.shadowBlur = 14;
       for (const sx of [-19, 19]) { c.beginPath(); c.moveTo(sx - 4, 32); c.lineTo(sx + 4, 32); c.lineTo(sx, 32 + 12 + Math.random() * 14); c.fill(); }
@@ -511,7 +525,7 @@
       ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, p.life / 30)); ctx.fillStyle = p.color; ctx.shadowColor = p.color; ctx.shadowBlur = 8;
       ctx.beginPath(); ctx.arc(p.x, p.y, p.size * S, 0, TAU); ctx.fill(); ctx.restore();
     }
-    const mo = selectedType === 'moto' || selectedType === 'bolt', pw = mo ? 60 * S : W * (selectedType === 'truck' ? 0.31 : selectedType === 'phantom' ? 0.29 : 0.27), ph = mo ? 88 * S : pw * (selectedType === 'truck' ? 0.8 : selectedType === 'phantom' ? 0.55 : 0.66);
+    const mo = selectedType === 'moto' || selectedType === 'bolt', pw = mo ? 60 * S : W * (selectedType === 'truck' ? 0.31 : selectedType === 'phantom' ? 0.29 : selectedType === 'buggy' ? 0.3 : 0.27), ph = mo ? 88 * S : pw * (selectedType === 'truck' ? 0.8 : selectedType === 'phantom' ? 0.55 : selectedType === 'buggy' ? 0.7 : 0.66);
     const px = W / 2, py = H - ph - 58 * S;
     ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(px, py + ph / 2, pw * 0.62, ph * 0.14, 0, 0, TAU); ctx.fill();
     ctx.translate(px, py + ph / 2); ctx.rotate(lean * 0.2); ctx.translate(-px, -(py + ph / 2));

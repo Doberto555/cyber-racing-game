@@ -89,7 +89,7 @@
       const seg = segments[Math.floor(distance / segLength) % segments.length];
       playerX += seg.curve * Math.min(speed / maxSpeed, 1.2) * 0.005;           // fòs santrifij nan viraj
       if (tiltOn) playerX += tilt * 0.05;
-      if (selectedType === 'bolt') playerX += ((r ? 1 : 0) - (l ? 1 : 0)) * 0.012; else if (selectedType === 'phantom') playerX += ((r ? 1 : 0) - (l ? 1 : 0)) * 0.005;
+      if (selectedType === 'bolt') playerX += ((r ? 1 : 0) - (l ? 1 : 0)) * 0.012; else if (selectedType === 'phantom') playerX += ((r ? 1 : 0) - (l ? 1 : 0)) * 0.005; else if (selectedType === 'buggy') playerX += ((r ? 1 : 0) - (l ? 1 : 0)) * 0.008;
       playerX = clamp(playerX, -0.93, 0.93);
       const hit = Math.abs(playerX) > 0.925;                                    // bò wout (guardrail): ou pa ka kite wout la
       if (hit) {
@@ -328,7 +328,8 @@
   /* Nouvo veyikil: Phantom GT ak Bolt X (debloke ak pyès) */
   const CARSVG = '<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9L18 10l-3-4H9L6 10l-2.5 1.1C2.7 11.3 2 12.1 2 13v3c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M5 11h14"/>';
   const MOTOSVG = '<circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="M12 18V6l4 3m-4 5H7l3-6h5"/>';
-  const VEH = [{ id: 'phantom', name: 'Phantom GT', price: 120, col: '#b46bff', svg: CARSVG }, { id: 'bolt', name: 'Bolt X', price: 250, col: '#ffe14d', svg: MOTOSVG }];
+  const BUGGYSVG = '<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M4 13h16M6 13l2-8h8l2 8M12 5v8"/>';
+  const VEH = [{ id: 'phantom', name: 'Phantom GT', price: 120, col: '#b46bff', svg: CARSVG }, { id: 'buggy', name: 'Cyber Buggy', price: 180, col: '#ff8c1a', svg: BUGGYSVG }, { id: 'bolt', name: 'Bolt X', price: 250, col: '#ffe14d', svg: MOTOSVG }];
   let unlocked = ld('cyber_unlocked', []);
     const vrow = menu.querySelector('.vehicle-select');
   function refreshCards() { VEH.forEach(v => { const c = document.getElementById('card-' + v.id); if (!c) return; c.classList.toggle('selected', selectedType === v.id); c.querySelector('small').innerHTML = unlocked.includes(v.id) ? '' : icon('lock', 11) + ' ' + v.price; }); }
@@ -363,7 +364,7 @@
     _sg();
     timeLeft = T0[diff]; nextCp = CPD; timeUp = false; lastTxt = ''; renderTime();
     hudT.style.display = mode === 1 ? 'flex' : 'none';
-    if (selectedType === 'phantom') maxSpeed = 330 + speedLevel * 20; else if (selectedType === 'bolt') maxSpeed = 360 + speedLevel * 20;
+    if (selectedType === 'phantom') maxSpeed = 330 + speedLevel * 20; else if (selectedType === 'bolt') maxSpeed = 360 + speedLevel * 20; else if (selectedType === 'buggy') maxSpeed = 315 + speedLevel * 20;
     showTutorial();
   };
   refreshCards();

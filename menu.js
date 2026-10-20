@@ -20,9 +20,9 @@
   if (window.visualViewport) visualViewport.addEventListener('resize', fit);
 
   /* ---------- 2. Enfòmasyon veyikil ---------- */
-  const NAMES = { moto: 'Moto Pro', machin: 'Hypercar', truck: 'Cyber Truck', phantom: 'Phantom GT', bolt: 'Bolt X' };
-  const TOP = { moto: 340, machin: 290, truck: 310, phantom: 330, bolt: 360 };          // menm baz ak startGame()
-  const STEER = { moto: 0.05, machin: 0.04, truck: 0.04, phantom: 0.045, bolt: 0.062 };  // menm baz ak update() + pro.js
+  const NAMES = { moto: 'Moto Pro', machin: 'Hypercar', truck: 'Cyber Truck', phantom: 'Phantom GT', buggy: 'Cyber Buggy', bolt: 'Bolt X' };
+  const TOP = { moto: 340, machin: 290, truck: 310, phantom: 330, buggy: 315, bolt: 360 };          // menm baz ak startGame()
+  const STEER = { moto: 0.05, machin: 0.04, truck: 0.04, phantom: 0.045, buggy: 0.048, bolt: 0.062 };  // menm baz ak update() + pro.js
   const pct = (v, a, b) => Math.max(12, Math.min(100, Math.round(100 * (v - a) / (b - a))));
   function info() {
     const t = selectedType;
@@ -120,8 +120,8 @@
   function vehicleShot(t) {
     if (!window.CRVeh || R.w < 10 || R.h < 10) return;
     const ty = selectedType, mo = ty === 'moto' || ty === 'bolt';
-    const ratio = mo ? 60 / 88 : ty === 'truck' ? 1 / 0.8 : ty === 'phantom' ? 1 / 0.55 : 1 / 0.66;   // lajè / wotè (menm pwopòsyon ak jwèt la)
-    const TOPF = ty === 'phantom' ? -0.32 : mo ? -0.54 : -0.5, vis = 0.49 - TOPF;       // (x,y) = sant bwat desen an; sa nou mezire: veyikil la ranpli [TOPF .. 0.49] x wotè
+    const ratio = mo ? 60 / 88 : ty === 'truck' ? 1 / 0.8 : ty === 'phantom' ? 1 / 0.55 : ty === 'buggy' ? 1 / 0.7 : 1 / 0.66;   // lajè / wotè (menm pwopòsyon ak jwèt la)
+    const TOPF = ty === 'phantom' ? -0.32 : mo ? -0.54 : ty === 'buggy' ? -0.55 : -0.5, vis = 0.49 - TOPF;       // (x,y) = sant bwat desen an; sa nou mezire: veyikil la ranpli [TOPF .. 0.49] x wotè
     const h = Math.min(R.h * 0.94 / vis, R.w * 0.8 / ratio), w = h * ratio, cx = R.x + R.w / 2;
     const gy = R.y + R.h - 3 * S, bob = reduce ? 0 : Math.sin(t / 600) * 1.5 * S, top = gy - h * 0.49 + bob;
     c.save(); c.globalAlpha = 0.55; c.fillStyle = '#000'; c.beginPath(); c.ellipse(cx, gy, w * 0.55, Math.max(3 * S, h * 0.05), 0, 0, TAU); c.fill(); c.restore();

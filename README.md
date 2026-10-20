@@ -6,7 +6,7 @@ Choose a vehicle, pick an environment, dodge traffic, collect coins and power-up
 
 ## Features
 
-- **Three vehicles:** motorcycle, hypercar, and cyber truck
+- **Six vehicles:** motorcycle, hypercar, cyber truck, plus unlockable Phantom GT, Cyber Buggy, and Bolt X
 - **Four environments:** cyberpunk neon, desert sunset, snowy mountains, and rainy night
 - **Pseudo-3D road rendering** with curves, neon road edges, and a retro skyline
 - **Traffic simulation** with moving vehicles and lane changes
