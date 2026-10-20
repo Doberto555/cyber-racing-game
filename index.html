@@ -458,7 +458,7 @@
     function resetRoad() {
         segments = [];
         for (let i = 0; i < 600; i++) {
-            let curve = (i > 50 && i < 150) ? Math.sin(i * 0.05) * (2 + gameLevel * 0.5) : (i > 200 && i < 350) ? Math.cos(i * 0.04) * (-2.5 - gameLevel * 0.5) : 0;
+            let curve = (i > 50 && i < 150) ? Math.sin(i * 0.05) * Math.min(2 + gameLevel * 0.5, 6) : (i > 200 && i < 350) ? Math.cos(i * 0.04) * -Math.min(2.5 + gameLevel * 0.5, 6.5) : 0;
             
             let roadColor = '#15152b', grassColor = '#04040f', rumbleColor = '#00ffff';
             if (currentEnv === 'desert') {
@@ -479,14 +479,14 @@
 
     function resetCarsAndCoins() {
         cars = []; gameCoins = []; powerups = []; particles = [];
-        let density = 18 - (gameLevel * 2);
+        let density = Math.max(6, 18 - (gameLevel * 2));
         if (density < 10) density = 10;
 
         for (let i = 30; i < 600; i += density) {
             let startOffset = (Math.random() * 1.5) - 0.75;
             cars.push({ 
                 offset: startOffset, targetOffset: startOffset, laneTimer: 0,
-                z: i * segLength, speed: (100 + (gameLevel * 15)) + Math.random() * 80, 
+                z: i * segLength, speed: (100 + (Math.min(gameLevel, 12) * 15)) + Math.random() * 80, 
                 color: ['#ff0055', '#00ffff', '#ffff00', '#ff5500'][Math.floor(Math.random()*4)] 
             });
             if (i % 3 === 0) gameCoins.push({ offset: (Math.random() * 1.3) - 0.65, z: (i + 8) * segLength, collected: false });
@@ -691,15 +691,15 @@
             if (car.z < 0) car.z += 600 * segLength;
 
             car.laneTimer++;
-            if (car.laneTimer > (100 - gameLevel * 5) + Math.random() * 100) {
+            if (car.laneTimer > Math.max(35, 100 - gameLevel * 5) + Math.random() * 100) {
                 car.laneTimer = 0;
                 car.targetOffset = (Math.random() * 1.5) - 0.75;
             }
             if (car.offset < car.targetOffset) {
-                car.offset += 0.012 + (gameLevel * 0.002);
+                car.offset += 0.012 + (Math.min(gameLevel, 12) * 0.002);
                 if (car.offset > car.targetOffset) car.offset = car.targetOffset;
             } else if (car.offset > car.targetOffset) {
-                car.offset -= 0.012 + (gameLevel * 0.002);
+                car.offset -= 0.012 + (Math.min(gameLevel, 12) * 0.002);
                 if (car.offset < car.targetOffset) car.offset = car.targetOffset;
             }
 
@@ -1293,7 +1293,7 @@
     keys.gas = g; keys.left = l; keys.right = r;
     if (playing && gameState === 'PLAYING') {
       const seg = segments[Math.floor(distance / segLength) % segments.length];
-      playerX += seg.curve * (speed / maxSpeed) * 0.005;           // fòs santrifij nan viraj
+      playerX += seg.curve * Math.min(speed / maxSpeed, 1.2) * 0.005;           // fòs santrifij nan viraj
       if (tiltOn) playerX += tilt * 0.05;
       if (selectedType === 'bolt') playerX += ((r ? 1 : 0) - (l ? 1 : 0)) * 0.012; else if (selectedType === 'phantom') playerX += ((r ? 1 : 0) - (l ? 1 : 0)) * 0.005;
       playerX = clamp(playerX, -1.85, 1.85);
@@ -1517,11 +1517,24 @@
     };
     vrow.appendChild(c);
   });
+
+  /* ---------- Tutorial premye kous (7 segonn, pa bloke kontwòl) ---------- */
+  function showTutorial() {
+    try { if (localStorage.getItem('cyber_tut')) return; localStorage.setItem('cyber_tut', '1'); } catch (e) { return; }
+    const ic = id => { const s = document.querySelector('#' + id + ' svg'); return s ? s.outerHTML.replace(/width="\d+" height="\d+"/, 'width="22" height="22"') : ''; };
+    const rows = [[ic('btn-left') + ic('btn-right'), 'Goch / Dwat: chwazi liy ou', '#00f5ff'], [ic('btn-gas'), 'Gaz: akselere', '#55ff55'], [ic('btn-brake'), 'Fren: ralanti', '#ff5555'], [ic('nitro-btn'), 'Nitro: vitès ekstra', '#ff2d75']];
+    const box = document.createElement('div');
+    box.style.cssText = 'position:absolute;left:50%;top:32%;transform:translateX(-50%);z-index:15;pointer-events:none;background:rgba(5,5,15,.82);border:1px solid rgba(0,245,255,.35);border-radius:14px;padding:12px 16px;display:flex;flex-direction:column;gap:8px;transition:opacity .6s;font:600 .78rem monospace;color:#e8f0ff;box-shadow:0 0 24px rgba(0,245,255,.2)';
+    box.innerHTML = rows.map(r => '<div style="display:flex;align-items:center;gap:10px;color:' + r[2] + '"><span style="display:flex;gap:4px;min-width:52px">' + r[0] + '</span><span style="color:#e8f0ff">' + r[1] + '</span></div>').join('');
+    document.getElementById('game-container').appendChild(box);
+    setTimeout(() => { box.style.opacity = 0; setTimeout(() => box.remove(), 700); }, 7000);
+  }
   const _sv = selectVehicle; selectVehicle = function (t) { _sv(t); refreshCards(); };
   const _sg = startGame;
   startGame = function () {
     _sg();
     if (selectedType === 'phantom') maxSpeed = 330 + speedLevel * 20; else if (selectedType === 'bolt') maxSpeed = 360 + speedLevel * 20;
+    showTutorial();
   };
   refreshCards();
 })();
