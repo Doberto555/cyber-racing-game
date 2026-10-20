@@ -538,7 +538,15 @@
     function resetRoad() {
         segments = [];
         for (let i = 0; i < 600; i++) {
-            let curve = (i > 50 && i < 150) ? Math.sin(i * 0.05) * Math.min(2 + gameLevel * 0.5, 6) : (i > 200 && i < 350) ? Math.cos(i * 0.04) * -Math.min(2.5 + gameLevel * 0.5, 6.5) : 0;
+            // Viraj dou: antre piti piti, plato, soti piti piti (pa gen okenn kasè brital)
+            let curve = 0;
+            const amp = Math.min(2.2 + gameLevel * 0.5, 6.2);
+            for (const [cs, ce, cd, ck] of [[35, 140, 1, 1], [175, 250, -1, 0.9], [285, 395, 1, 1.05], [430, 500, -1, 0.8], [525, 585, 1, 0.9]]) {
+                if (i > cs && i < ce) {
+                    const t = (i - cs) / (ce - cs), u = Math.min(1, t / 0.3, (1 - t) / 0.3);
+                    curve += cd * ck * amp * u * u * (3 - 2 * u);
+                }
+            }
             
             let roadColor = '#15152b', grassColor = '#04040f', rumbleColor = '#00ffff';
             if (currentEnv === 'desert') {

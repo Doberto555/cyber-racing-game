@@ -538,7 +538,15 @@
     function resetRoad() {
         segments = [];
         for (let i = 0; i < 600; i++) {
-            let curve = (i > 50 && i < 150) ? Math.sin(i * 0.05) * Math.min(2 + gameLevel * 0.5, 6) : (i > 200 && i < 350) ? Math.cos(i * 0.04) * -Math.min(2.5 + gameLevel * 0.5, 6.5) : 0;
+            // Viraj dou: antre piti piti, plato, soti piti piti (pa gen okenn kasè brital)
+            let curve = 0;
+            const amp = Math.min(2.2 + gameLevel * 0.5, 6.2);
+            for (const [cs, ce, cd, ck] of [[35, 140, 1, 1], [175, 250, -1, 0.9], [285, 395, 1, 1.05], [430, 500, -1, 0.8], [525, 585, 1, 0.9]]) {
+                if (i > cs && i < ce) {
+                    const t = (i - cs) / (ce - cs), u = Math.min(1, t / 0.3, (1 - t) / 0.3);
+                    curve += cd * ck * amp * u * u * (3 - 2 * u);
+                }
+            }
             
             let roadColor = '#15152b', grassColor = '#04040f', rumbleColor = '#00ffff';
             if (currentEnv === 'desert') {
@@ -1215,7 +1223,7 @@
     c.save(); c.scale(s, s); c.translate(0, 4); c.shadowBlur = 0;
     c.fillStyle = '#07070c'; R(-9, 15, 18, 36, 7);
     const fd = c.createLinearGradient(0, 10, 0, 26); fd.addColorStop(0, color); fd.addColorStop(1, '#0a0a14'); c.fillStyle = fd; R(-12, 11, 24, 14, 6); c.fillStyle = '#07070c';                                   // rodarè
-    c.fillStyle = '#1d2030'; for (let j = 0; j < 5; j++) c.fillRect(-9, 20 + j * 6.5, 18, 1.5);
+    c.fillStyle = '#272c42'; c.save(); c.beginPath(); c.roundRect(-9, 15, 18, 36, 7); c.clip(); { const tp = (distance * 0.0075) % 1; for (let j = 0; j < 6; j++) c.fillRect(-9, 15 + ((j + tp) % 6) * 6, 18, 1.6); } c.restore();   // tread k ap woule
     c.fillStyle = 'rgba(255,255,255,.14)'; c.fillRect(-7.5, 17, 2, 32);
     for (const sd of [-1, 1]) {                                                       // echapman kwòm
       const x0 = sd > 0 ? 19 : -27, gx = c.createLinearGradient(x0, 0, x0 + 8, 0); gx.addColorStop(0, '#eef3ff'); gx.addColorStop(1, '#5a617c');
@@ -1245,16 +1253,27 @@
     c.restore();
   }
 
+  /* Kawotchou: tread ki woule swiv distans la + yon ti kwochi lè w ap vire (jwè a sèlman) */
+  function tire(c, x, y, w, h, r, P) {
+    const st = P ? lean : 0, ph = P ? (distance * 0.0075) % 1 : 0, n = Math.max(3, Math.round(h / 5.2)), step = h / n;
+    c.save(); c.translate(x + w / 2, y + h / 2);
+    if (st) c.transform(1, 0, st * 0.16, 1, 0, 0);
+    c.fillStyle = '#07070c'; c.beginPath(); c.roundRect(-w / 2, -h / 2, w, h, r); c.fill();
+    c.save(); c.clip(); c.fillStyle = '#242a40';
+    for (let k = 0; k < n; k++) c.fillRect(-w / 2 + 1, -h / 2 + ((k + ph) % n) * step, w - 2, Math.max(1, step * 0.3));
+    c.restore();
+    c.fillStyle = 'rgba(255,255,255,.09)'; c.fillRect(-w / 2 + 1.5, -h / 2 + 3, 1.5, h - 6);
+    c.restore();
+  }
+
   /* Machin / kamyon vi dèyè (kò, vit, ke, limyè LED, difizè, echapman) */
-  function carRear(c, w, h, type, color, brake, flame) {
+  function carRear(c, w, h, type, color, brake, flame, P) {
     const R = (x, y, ww, hh, r) => { c.beginPath(); c.roundRect(x, y, ww, hh, r); c.fill(); }, tk = type === 'truck', ph = type === 'phantom', bg = type === 'buggy';
     c.save(); c.scale(w / 100, h / 70); c.shadowBlur = 0;
-    c.fillStyle = '#07070c'; R(-49, 12, 15, 23, 4); R(34, 12, 15, 23, 4);                      // kawotchou
-    c.fillStyle = '#1a1d2b'; c.fillRect(-47, 16, 2, 14); c.fillRect(45, 16, 2, 14);
+    if (bg) { tire(c, -57, 2, 21, 34, 6, P); tire(c, 36, 2, 21, 34, 6, P); } else { tire(c, -56, 8, 18, 28, 5, P); tire(c, 38, 8, 18, 28, 5, P); }   // kawotchou k ap woule
+    if (P) c.translate(-lean * 2.4, 0);                                                          // kò a panche deyò nan viraj
     const body = c.createLinearGradient(0, -34, 0, 30); body.addColorStop(0, color); body.addColorStop(0.55, color); body.addColorStop(1, '#07070e');
     if (bg) {                                                                                         // Cyber Buggy: kaj sekirite, ba limyè, kawotchou laj, woulèt rechany
-      c.fillStyle = '#07070c'; R(-52, 4, 19, 31, 6); R(33, 4, 19, 31, 6);
-      c.fillStyle = '#1d2133'; for (let i = 0; i < 5; i++) { c.fillRect(-52, 8 + i * 5.5, 19, 1.8); c.fillRect(33, 8 + i * 5.5, 19, 1.8); }
       c.fillStyle = body; R(-33, 2, 66, 26, 8);                                                    // kò ba
       c.fillStyle = '#10131f'; R(-23, -17, 16, 19, 4); R(7, -17, 16, 19, 4);                        // do chèz
       c.fillStyle = color; c.fillRect(-23, -17, 16, 2.2); c.fillRect(7, -17, 16, 2.2);
@@ -1380,7 +1399,7 @@
     } else if (KD[type]) {
       trafficView(c, w, h, type, color, opt);
     } else {
-      carRear(c, w, h, type, color, brake, isP && isNitroActive);
+      carRear(c, w, h, type, color, brake, isP && isNitroActive, isP);
     }
     c.restore();
   }
@@ -1567,7 +1586,7 @@
     const mo = selectedType === 'moto' || selectedType === 'bolt', pw = mo ? 60 * S : W * (selectedType === 'truck' ? 0.31 : selectedType === 'phantom' ? 0.29 : selectedType === 'buggy' ? 0.3 : 0.27), ph = mo ? 88 * S : pw * (selectedType === 'truck' ? 0.8 : selectedType === 'phantom' ? 0.55 : selectedType === 'buggy' ? 0.7 : 0.66);
     const px = W / 2, py = H - ph - 58 * S;
     ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(px, py + ph / 2, pw * 0.62, ph * 0.14, 0, 0, TAU); ctx.fill();
-    ctx.translate(px, py + ph / 2); ctx.rotate(lean * 0.2); ctx.translate(-px, -(py + ph / 2));
+    ctx.translate(px, py + ph / 2); ctx.rotate(lean * (mo ? 0.2 : 0.06)); ctx.translate(-px, -(py + ph / 2));
     vehicle(ctx, px, py, pw, ph, selectedType, vehicleColor, true); ctx.restore();
   };
 })();
