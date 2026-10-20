@@ -200,17 +200,19 @@
       a.vis = true; maxY = a.y;
     }
     const S = Q.s, cyb = currentEnv === 'cyberpunk', GK = !cyb ? [] : Q.lvl === 2 ? [-9, -6, -4, -2.7, -1.9, 1.9, 2.7, 4, 6, 9] : Q.lvl === 1 ? [-4.5, -2.4, 2.4, 4.5] : [];
+    const gl = [];
     for (let n = N - 1; n >= 0; n--) {
       const a = pr[n], b = pr[n + 1]; if (!a.vis) continue;
       const s = segments[a.idx % 600].color;
       ctx.fillStyle = s.grass; ctx.fillRect(0, b.y, W, a.y - b.y + 1);
       if (cyb && a.w > 2) {
         if (a.idx % 4 === 0) { ctx.fillStyle = 'rgba(255,45,117,.3)'; ctx.fillRect(0, a.y, W, Math.max(1, Q.s)); }
-        for (const k of GK) band(a, b, k - 0.02, k + 0.02, 'rgba(0,245,255,.24)');
+        for (const k of GK) gl.push(a.x + a.w * k, a.y, b.x + b.w * k, b.y);
       }
       band(a, b, -1, 1, s.road); band(a, b, -1.15, -1, s.rumble); band(a, b, 1, 1.15, s.rumble);
       if (Math.floor(a.idx / 3) % 2 === 0) { band(a, b, -0.345, -0.325, 'rgba(255,255,255,.55)'); band(a, b, 0.325, 0.345, 'rgba(255,255,255,.55)'); }
     }
+    if (gl.length) { ctx.save(); ctx.beginPath(); for (let i = 0; i < gl.length; i += 4) { ctx.moveTo(gl[i], gl[i + 1]); ctx.lineTo(gl[i + 2], gl[i + 3]); } ctx.strokeStyle = 'rgba(0,245,255,.28)'; ctx.lineWidth = Math.max(1, S); ctx.stroke(); ctx.restore(); }
     const fc = hexA(e.sky[1]), fg = ctx.createLinearGradient(0, H / 2 - 6 * S, 0, H / 2 + H * 0.16);
     fg.addColorStop(0, fc(0.8)); fg.addColorStop(0.5, fc(0.28)); fg.addColorStop(1, fc(0));
     ctx.fillStyle = fg; ctx.fillRect(0, H / 2 - 6 * S, W, H * 0.16 + 6 * S);
