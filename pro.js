@@ -61,7 +61,7 @@
     ctx.save();
     if (gameState === 'PLAYING') {
       const a = (isNitroActive ? 3 : 0) + (speed / maxSpeed > 0.85 ? 1 : 0) + shakeAmt;
-      if (a) ctx.translate((Math.random() - 0.5) * a, (Math.random() - 0.5) * a);
+      if (a) { const k = a * (window.CRQ ? CRQ.s : 1); ctx.translate((Math.random() - 0.5) * k, (Math.random() - 0.5) * k); }
       shakeAmt = 0;
     }
     _render(); ctx.restore();
