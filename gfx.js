@@ -109,6 +109,45 @@
     c.restore();
   }
 
+  /* Machin / kamyon vi dèyè (kò, vit, ke, limyè LED, difizè, echapman) */
+  function carRear(c, w, h, type, color, brake, flame) {
+    const R = (x, y, ww, hh, r) => { c.beginPath(); c.roundRect(x, y, ww, hh, r); c.fill(); }, tk = type === 'truck', ph = type === 'phantom';
+    c.save(); c.scale(w / 100, h / 70); c.shadowBlur = 0;
+    c.fillStyle = '#07070c'; R(-49, 12, 15, 23, 4); R(34, 12, 15, 23, 4);                      // kawotchou
+    c.fillStyle = '#1a1d2b'; c.fillRect(-47, 16, 2, 14); c.fillRect(45, 16, 2, 14);
+    const body = c.createLinearGradient(0, -34, 0, 30); body.addColorStop(0, color); body.addColorStop(0.55, color); body.addColorStop(1, '#07070e');
+    if (tk) {
+      c.fillStyle = body; R(-46, -35, 92, 52, 4);                                                  // bwat kago
+      c.fillStyle = 'rgba(255,255,255,.14)'; R(-46, -35, 92, 8, 3);
+      c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(-0.8, -33, 1.6, 48); c.fillRect(-46, -8, 92, 1.5); c.fillRect(-46, 6, 92, 1.5);
+      c.fillStyle = '#0d1020'; R(-48, 15, 96, 11, 3);                                              // pachòk
+      c.fillStyle = '#e8e8e8'; R(-9, 17, 18, 7, 1.5);
+    } else {
+      c.fillStyle = body; R(-48, -4, 96, 32, ph ? 12 : 10);                                         // kò
+      const gl = c.createLinearGradient(0, -26, 0, -2); gl.addColorStop(0, '#26407a'); gl.addColorStop(1, '#070b16');
+      c.fillStyle = gl; c.beginPath(); c.moveTo(-32, -3); c.lineTo(-23, ph ? -19 : -25); c.lineTo(23, ph ? -19 : -25); c.lineTo(32, -3); c.closePath(); c.fill();   // vit dèyè
+      c.fillStyle = 'rgba(255,255,255,.2)'; c.beginPath(); c.moveTo(-20, -22); c.lineTo(-8, -22); c.lineTo(-14, -5); c.lineTo(-24, -5); c.fill();
+      c.fillStyle = color; R(-26, ph ? -22 : -28, 52, 4, 2);                                        // do
+      if (!ph) {                                                                                      // spwaye
+        c.fillStyle = '#10131f'; R(-47, -34, 94, 5, 2); c.fillStyle = color; c.fillRect(-47, -34, 94, 1.6);
+        c.fillStyle = '#10131f'; R(-46, -34, 4, 18, 2); R(42, -34, 4, 18, 2); c.fillRect(-14, -29, 3, 10); c.fillRect(11, -29, 3, 10);
+      }
+      c.fillStyle = '#090a12'; R(-36, 24, 72, 9, 3); c.fillStyle = '#1d2133'; for (let i = -30; i <= 30; i += 10) c.fillRect(i, 25, 2, 7);   // difizè
+      c.fillStyle = '#e8e8e8'; R(-9, 14, 18, 7, 1.5); c.fillStyle = '#222'; c.fillRect(-6, 16.5, 12, 1.4);
+    }
+    if (ph) { c.fillStyle = 'rgba(8,4,12,.9)'; R(-46, 3.5, 92, 9, 4); } else if (!tk) { c.fillStyle = 'rgba(8,4,12,.9)'; R(-46.5, 3, 93, 10, 4); }
+    c.shadowColor = '#ff1a40'; c.shadowBlur = brake ? 22 : 10; c.fillStyle = brake ? '#ff6464' : '#e6002a';                          // limyè LED
+    if (ph) R(-45, 6, 90, 4.5, 2.2); else if (tk) { R(-45, 2, 10, 8, 2); R(35, 2, 10, 8, 2); } else { R(-45, 5, 31, 5, 2.5); R(14, 5, 31, 5, 2.5); c.globalAlpha = 0.55; R(-14, 7, 28, 2, 1); c.globalAlpha = 1; }
+    c.shadowBlur = 0; c.fillStyle = 'rgba(255,225,225,.85)';
+    if (ph) c.fillRect(-42, 7.6, 84, 1.3); else if (!tk) { c.fillRect(-41, 6.8, 23, 1.3); c.fillRect(18, 6.8, 23, 1.3); }
+    if (!tk) for (const sx of [-19, 19]) { c.fillStyle = '#d7dcea'; c.beginPath(); c.arc(sx, 29, 4.6, 0, TAU); c.fill(); c.fillStyle = '#05050a'; c.beginPath(); c.arc(sx, 29, 3, 0, TAU); c.fill(); }
+    if (flame) {
+      c.fillStyle = '#ffb347'; c.shadowColor = '#ff2d75'; c.shadowBlur = 14;
+      for (const sx of [-19, 19]) { c.beginPath(); c.moveTo(sx - 4, 32); c.lineTo(sx + 4, 32); c.lineTo(sx, 32 + 12 + Math.random() * 14); c.fill(); }
+    }
+    c.restore();
+  }
+
   function vehicle(c, x, y, w, h, type, color, isP) {
     c.save(); c.translate(x, y);
     const glow = isP ? (isNitroActive ? '#ff2d75' : '#00f5ff') : color, brake = isP && keys.brake;
@@ -117,27 +156,7 @@
     if (type === 'moto' || type === 'bolt') {
       motoRear(c, h, color, brake);
     } else {
-      const tk = type === 'truck', top = tk ? -h * 0.5 : -h * 0.4;
-      c.fillStyle = '#07070c'; rr(c, -w / 2 - w * 0.04, h * 0.16, w * 0.13, h * 0.34, 3); rr(c, w / 2 - w * 0.09, h * 0.16, w * 0.13, h * 0.34, 3);
-      c.fillStyle = color; rr(c, -w / 2, tk ? -h * 0.5 : -h * 0.14, w, tk ? h * 0.92 : h * 0.6, tk ? 5 : 9);
-      const g = c.createLinearGradient(0, -h / 2, 0, h / 2);
-      g.addColorStop(0, 'rgba(255,255,255,.38)'); g.addColorStop(0.5, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(0,0,0,.4)');
-      c.fillStyle = g; rr(c, -w / 2, tk ? -h * 0.5 : -h * 0.14, w, tk ? h * 0.92 : h * 0.6, tk ? 5 : 9);
-      c.shadowBlur = 0;
-      if (tk) { c.fillStyle = '#101624'; rr(c, -w * 0.4, -h * 0.4, w * 0.8, h * 0.45, 3); c.fillStyle = 'rgba(255,255,255,.18)'; c.fillRect(-w * 0.4, -h * 0.28, w * 0.8, 2); }
-      else {
-        const gl = c.createLinearGradient(0, top, 0, 0); gl.addColorStop(0, '#1d2f55'); gl.addColorStop(1, '#070b16');
-        c.fillStyle = gl; c.beginPath(); c.moveTo(-w * 0.34, -h * 0.12); c.lineTo(-w * 0.24, top); c.lineTo(w * 0.24, top); c.lineTo(w * 0.34, -h * 0.12); c.closePath(); c.fill();
-        c.fillStyle = 'rgba(255,255,255,.22)'; c.fillRect(-w * 0.2, top + 3, w * 0.12, 2);
-        c.fillStyle = '#10131f'; rr(c, -w * 0.5, top - h * 0.1, w, h * 0.07, 2); c.fillStyle = color; c.fillRect(-w * 0.5, top - h * 0.1, w, 2);
-      }
-      c.fillStyle = brake ? '#ff4545' : '#d0001c'; c.shadowColor = '#ff0030'; c.shadowBlur = brake ? 20 : 8;
-      rr(c, -w * 0.46, h * 0.04, w * 0.27, h * 0.1, 3); rr(c, w * 0.19, h * 0.04, w * 0.27, h * 0.1, 3);
-      c.shadowBlur = 0; c.fillStyle = '#e8e8e8'; c.fillRect(-w * 0.09, h * 0.2, w * 0.18, h * 0.07);
-      if (isP && isNitroActive) {
-        c.fillStyle = '#ffb347'; c.shadowColor = '#ff2d75'; c.shadowBlur = 14;
-        for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * w * 0.3 - w * 0.06, h * 0.48); c.lineTo(s * w * 0.3 + w * 0.06, h * 0.48); c.lineTo(s * w * 0.3, h * 0.48 + h * (0.2 + Math.random() * 0.25)); c.fill(); }
-      }
+      carRear(c, w, h, type, color, brake, isP && isNitroActive);
     }
     c.restore();
   }
