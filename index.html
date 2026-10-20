@@ -133,21 +133,100 @@
             .stat-card { padding: 6px 10px; }
             #menu-screen .vehicle-card { min-height: 66px; }
         }
+
+        /* ===== Meni prensipal stil jwèt videyo + ajisteman ekran telefòn ===== */
+        html { height: 100%; }
+        body { position: fixed; top: 0; left: 0; width: 100%; height: var(--app-h, 100dvh); }
+        #game-container { height: var(--app-h, 100dvh); }
+        #gameCanvas { min-height: 0; }
+        #controls { position: relative; z-index: 6; flex: 0 0 auto; }
+        #nitro-meter { bottom: calc(100px + env(safe-area-inset-bottom) + 12px); }
+        @media (min-width: 700px) { #game-container { height: min(calc(var(--app-h, 100dvh) * .96), 980px); } }
+        /* Telefòn an peyizaj: jwèt la ranpli ekran an, bouton yo flote sou kote yo */
+        @media (orientation: landscape) and (max-height: 520px) {
+            #game-container { max-width: none; width: 100%; border-radius: 0; border: 0; }
+            #controls { position: absolute; left: 0; right: 0; bottom: 0; height: auto; background: transparent; border: 0; box-shadow: none;
+                padding: 8px max(16px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); pointer-events: none; }
+            #controls .control-group { pointer-events: auto; gap: 14px; }
+            .ctrl-btn { width: 60px; height: 60px; background: rgba(13,16,39,.62); backdrop-filter: blur(4px); }
+            #nitro-meter { bottom: auto; top: 46px; left: 50%; right: auto; transform: translateX(-50%); width: min(40%, 320px); }
+        }
+
+        #menu-screen { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(90px, 1fr) auto auto auto auto auto auto; grid-template-areas: "top" "logo" "show" "info" "strip" "mode" "play" "actions" "keys"; justify-items: center; align-items: center; justify-content: stretch; gap: 6px; padding: max(12px, env(safe-area-inset-top)) 16px max(12px, env(safe-area-inset-bottom)); background: #05050f; overflow-x: hidden; overflow-y: auto; }
+        #menu-screen > :first-child { margin-top: 0; }
+        #menu-screen > :last-child { margin-bottom: 0; }
+        #menu-bg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+        #menu-screen > :not(canvas) { position: relative; z-index: 1; width: min(100%, 380px); margin: 0; }
+        .mm-top { grid-area: top; display: flex; justify-content: space-between; gap: 8px; }
+        .mm-chip { padding: 5px 11px; border: 1px solid rgba(0,245,255,.32); border-radius: 10px; background: rgba(5,8,24,.72); backdrop-filter: blur(6px); display: flex; flex-direction: column; text-align: left; box-shadow: 0 4px 14px rgba(0,0,0,.35); }
+        .mm-chip-l { font-size: .52rem; letter-spacing: .16em; color: #8aa0cc; }
+        .mm-chip b { color: var(--neon); font-size: .95rem; line-height: 1.2; }
+        .mm-chip b small { font-size: .6rem; color: #8aa0cc; }
+        .mm-gold { border-color: rgba(255,209,102,.4); text-align: right; }
+        .mm-gold b { color: var(--gold); }
+        .mm-logo { grid-area: logo; text-align: center; margin-top: 2px; }
+        .mm-title { margin: 2px 0 0; font-size: clamp(2.1rem, 12vw, 3.5rem); line-height: .92; letter-spacing: .05em; font-style: italic; transform: skewX(-7deg); filter: drop-shadow(0 0 14px rgba(0,245,255,.55)) drop-shadow(0 3px 0 rgba(0,0,0,.6)); animation: mm-glow 3.2s ease-in-out infinite; }
+        .mm-title span { display: block; font-size: .74em; letter-spacing: .12em; background: linear-gradient(90deg, var(--pink), #ffb86b, var(--gold)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+        .brand-subtitle { margin: 6px 0 0; text-shadow: 0 2px 8px rgba(0,0,0,.8); }
+        .mm-show { grid-area: show; min-height: 90px; width: 100%; pointer-events: none; }
+        .mm-veh-info { grid-area: info; display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; align-items: center; padding: 7px 12px; border: 1px solid rgba(0,245,255,.25); border-radius: 12px; background: rgba(5,8,24,.72); backdrop-filter: blur(6px); }
+        .mm-name { grid-column: 1 / -1; font-size: .95rem; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; color: #fff; text-align: left; }
+        .mm-bl { font-size: .54rem; letter-spacing: .14em; color: #8aa0cc; text-align: left; }
+        .mm-bar { display: block; height: 6px; border-radius: 6px; background: #1a2140; overflow: hidden; }
+        .mm-bar b { display: block; height: 100%; width: 50%; border-radius: inherit; background: linear-gradient(90deg, var(--neon), #7b61ff, var(--pink)); transition: width .3s ease; }
+        #menu-screen .vehicle-select { grid-area: strip; margin: 0; }
+        #mode-slot { grid-area: mode; }
+        #mode-slot .btn { width: 100%; min-height: 36px; margin: 0; padding: 6px 12px; font-size: .72rem; letter-spacing: .12em; color: var(--neon); background: rgba(8,12,32,.78); border: 1px solid rgba(0,245,255,.4); box-shadow: none; backdrop-filter: blur(6px); }
+        .mm-play { grid-area: play; min-height: 58px; margin: 0; font-size: 1.05rem; letter-spacing: .14em; border-radius: 14px; display: flex; align-items: center; justify-content: center; gap: 10px; animation: mm-pulse 1.9s ease-in-out infinite; }
+        #menu-row { grid-area: actions; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+        #menu-row .btn { flex-direction: column; gap: 3px !important; min-height: 52px; margin: 0; padding: 7px 4px; font-size: .62rem; letter-spacing: .06em; line-height: 1.15; display: flex; align-items: center; justify-content: center; text-align: center; }
+        .mm-keys { grid-area: keys; margin: 0; font-size: .58rem; color: #6f7da4; letter-spacing: .08em; text-shadow: 0 1px 4px #000; }
+        @keyframes mm-pulse { 0%, 100% { box-shadow: 0 0 14px rgba(0,245,255,.4), 0 0 0 0 rgba(0,245,255,.35); } 50% { box-shadow: 0 0 30px rgba(0,245,255,.75), 0 0 0 7px rgba(0,245,255,0); } }
+        @keyframes mm-glow { 0%, 100% { filter: drop-shadow(0 0 10px rgba(0,245,255,.45)) drop-shadow(0 3px 0 rgba(0,0,0,.6)); } 50% { filter: drop-shadow(0 0 22px rgba(255,45,117,.65)) drop-shadow(0 3px 0 rgba(0,0,0,.6)); } }
+        @media (prefers-reduced-motion: reduce) { .mm-title, .mm-play { animation: none; } }
+        @media (max-height: 640px) and (orientation: portrait) {
+            .mm-veh-info { display: none; }
+            .mm-title { font-size: clamp(1.8rem, 10vw, 2.6rem); }
+            .brand-subtitle { display: none; }
+            .mm-play { min-height: 50px; }
+            #menu-row .btn { min-height: 44px; }
+        }
+        /* Telefòn an peyizaj: meni an de kolòn (logo + veyikil agoch, bouton adwat) */
+        @media (orientation: landscape) and (max-height: 520px) {
+            #menu-screen { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto auto auto; column-gap: 18px; row-gap: 5px; padding: max(8px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+                grid-template-areas: "logo top" "show strip" "info mode" "info play" "keys actions"; }
+            #menu-screen > :not(canvas) { width: 100%; }
+            .mm-title { font-size: clamp(1.6rem, 8vh, 2.4rem); }
+            .mm-title span { display: inline; font-size: 1em; }
+            .brand-subtitle, .brand-kicker { display: none; }
+            .mm-play { min-height: 46px; }
+            #menu-row .btn { min-height: 42px; }
+            .mm-veh-info { padding: 5px 10px; }
+            .mm-keys { display: none; }
+        }
     </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#05050f"><script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js"))</script></head>
 <body>
 
 <div id="game-container">
-    <!-- Meni Prensipal -->
+    <!-- Meni Prensipal (stil jwèt videyo) -->
     <div id="menu-screen" class="screen">
-        <div class="brand-kicker">DOBERTO MRLIT DEV • PRESENTS</div>
-        <h1>CYBER RUN PRO</h1>
-        <div class="brand-subtitle">Neon streets. No limits.</div>
-        <div class="menu-stats">
-            <div class="stat-card"><span class="stat-label">Pi bon distans</span><span class="stat-value"><span id="menu-high-score">0</span> <small>m</small></span></div>
-            <div class="stat-card"><span class="stat-label">Pyès ou genyen</span><span class="stat-value"><span id="total-coins-menu">0</span> <small>CR</small></span></div>
+        <canvas id="menu-bg" aria-hidden="true"></canvas>
+        <div class="mm-top">
+            <div class="mm-chip"><span class="mm-chip-l">REKÒ</span><b><span id="menu-high-score">0</span> <small>m</small></b></div>
+            <div class="mm-chip mm-gold"><span class="mm-chip-l">PYÈS</span><b><span id="total-coins-menu">0</span> <small>CR</small></b></div>
         </div>
-        <p>CHWAZI VEYIKIL OU</p>
+        <div class="mm-logo">
+            <div class="brand-kicker">DOBERTO MRLIT DEV • PRESENTS</div>
+            <h1 class="mm-title">CYBER <span>RUN PRO</span></h1>
+            <div class="brand-subtitle">Neon streets. No limits.</div>
+        </div>
+        <div class="mm-show" aria-hidden="true"></div>
+        <div class="mm-veh-info" aria-live="polite">
+            <div class="mm-name" id="mm-veh-name">Moto Pro</div>
+            <span class="mm-bl">VITÈS</span><i class="mm-bar"><b id="mm-b-spd"></b></i>
+            <span class="mm-bl">KONTWÒL</span><i class="mm-bar"><b id="mm-b-ctl"></b></i>
+        </div>
         <div class="vehicle-select">
             <div class="vehicle-card selected" onclick="selectVehicle('moto')" id="card-moto">
                 <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#ff0055" stroke-width="2"><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="M12 18V6l4 3m-4 5H7l3-6h5"/></svg>
@@ -162,19 +241,18 @@
                 <h3 style="margin: 2px 0; font-size: 0.7rem;">Cyber Truck</h3>
             </div>
         </div>
-        
-        <button class="btn" onclick="startGame()">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        <div id="mode-slot"></div>
+        <button class="btn mm-play" onclick="startGame()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><polygon points="6 3 20 12 6 21 6 3"/></svg>
             KÒMANSE KOUS LA
         </button>
-        <button class="btn btn-secondary" onclick="openGarage()">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="8"/><path d="M12 8v8m-4-4h8"/></svg>
-            GARAJ & AMELYORASYON
-        </button>
         <div class="menu-row" id="menu-row">
-            <button class="btn" id="btn-settings" onclick="openSettings()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg> PARAMÈT</button>
+            <button class="btn btn-secondary" onclick="openGarage()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v8m-4-4h8"/></svg> GARAJ
+            </button>
+            <button class="btn" id="btn-settings" onclick="openSettings()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg> PARAMÈT</button>
         </div>
-        <p style="font-size:.62rem; color:#6f7da4; letter-spacing:.08em; margin-top:6px;">WASD / FLECHES • ESPAS = NITRO • P = PÒZ</p>
+        <p class="mm-keys">WASD / FLECHES • ESPAS = NITRO • P = PÒZ</p>
     </div>
 
     <!-- Ekran Paramèt -->
@@ -965,7 +1043,7 @@
   /* Kalite grafik: ba / mwayen / wo -> redui shadowBlur (pi lou sou telefòn fèb) */
   (function () {
     const SH = [0, 0.5, 1];
-    let lvl = +(localStorage.getItem('cyber_q') ?? ((navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 4) <= 2 ? 1 : 2));
+    let lvl = +(localStorage.getItem('cyber_q') ?? 2);   // Wo pa defo sou tout aparèy (itilizatè a ka bese l nan Paramèt)
     if (!(lvl >= 0 && lvl <= 2)) lvl = 2;
     const CAP = [1, 1.5, 2], dpr = () => Math.min(window.devicePixelRatio || 1, CAP[Q.lvl]);
     const Q = window.CRQ = { lvl, shadow: SH[lvl], s: 1, set(v) { Q.lvl = v; Q.shadow = SH[v]; Q.s = dpr(); try { localStorage.setItem('cyber_q', v); } catch (e) {} if (typeof resize === 'function') resize(); } };
@@ -1350,6 +1428,7 @@
     }
   }
 
+  window.CRVeh = vehicle; window.CRENV = ENV;
   render = function () {
     const nowR = performance.now(); rdt = Math.min(3, Math.max(0, (nowR - lastR) / 16.667)); lastR = nowR;
     const W = canvas.width, H = canvas.height, e = ENV[currentEnv] || ENV.cyberpunk;
@@ -1732,7 +1811,7 @@
   const paintMode = () => { modeBtn.textContent = mode === 1 ? 'MÒD: KONT LA MONT' : 'MÒD: KLASIK'; };
   modeBtn.onclick = () => { mode = mode === 1 ? 0 : 1; localStorage.setItem('cyber_mode', mode === 1 ? 'time' : 'classic'); paintMode(); };
   paintMode();
-  { const sb = menu.querySelector('.btn[onclick="startGame()"]'); if (sb) menu.insertBefore(modeBtn, sb); }
+  { const slot = document.getElementById('mode-slot'), sb = menu.querySelector('.btn[onclick="startGame()"]'); if (slot) slot.appendChild(modeBtn); else if (sb) menu.insertBefore(modeBtn, sb); }
   /* ---------- Misyon chak jou + rekonpans + nouvo veyikil ---------- */
   const today = () => new Date().toLocaleDateString('en-CA');
   const ld = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
@@ -1848,6 +1927,163 @@
     showTutorial();
   };
   refreshCards();
+})();
+
+/* Cyber Run Pro — menu.js : meni prensipal stil jwèt videyo + ajisteman wotè ekran (chaje APRÈ pro.js) */
+(function () {
+  'use strict';
+  const TAU = Math.PI * 2;
+  const menu = document.getElementById('menu-screen'), cv = document.getElementById('menu-bg'), c = cv.getContext('2d');
+  const show = menu.querySelector('.mm-show');
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- 1. Wotè vizib: swiv ba navigatè telefòn lan pou bouton yo pa disparèt ---------- */
+  const root = document.documentElement;
+  let lastH = 0;
+  function fit() {
+    const vv = window.visualViewport, h = Math.round(vv ? vv.height * vv.scale : innerHeight);
+    if (h && h !== lastH) { lastH = h; root.style.setProperty('--app-h', h + 'px'); }
+    if (typeof resize === 'function') resize();
+    sizeBg(); kick();
+  }
+  addEventListener('resize', fit);
+  addEventListener('orientationchange', () => setTimeout(fit, 120));
+  if (window.visualViewport) visualViewport.addEventListener('resize', fit);
+
+  /* ---------- 2. Enfòmasyon veyikil ---------- */
+  const NAMES = { moto: 'Moto Pro', machin: 'Hypercar', truck: 'Cyber Truck', phantom: 'Phantom GT', bolt: 'Bolt X' };
+  const TOP = { moto: 340, machin: 290, truck: 310, phantom: 330, bolt: 360 };          // menm baz ak startGame()
+  const STEER = { moto: 0.05, machin: 0.04, truck: 0.04, phantom: 0.045, bolt: 0.062 };  // menm baz ak update() + pro.js
+  const pct = (v, a, b) => Math.max(12, Math.min(100, Math.round(100 * (v - a) / (b - a))));
+  function info() {
+    const t = selectedType;
+    document.getElementById('mm-veh-name').textContent = NAMES[t] || t;
+    document.getElementById('mm-b-spd').style.width = pct(TOP[t] || 320, 270, 370) + '%';
+    document.getElementById('mm-b-ctl').style.width = pct(STEER[t] || 0.04, 0.032, 0.065) + '%';
+  }
+  const _sv = selectVehicle;
+  selectVehicle = function (t) { _sv(t); info(); kick(); };
+  info();
+
+  /* ---------- 3. Dekò anime: ciel, solèy, mòn, grid pèspektiv, wout ---------- */
+  const PAL = {
+    cyberpunk: { grid: '#ff2d75', edge: '#00f5ff' },
+    desert: { grid: '#ffaa00', edge: '#ffd166' },
+    snow: { grid: '#8ac6ff', edge: '#e8f4ff' },
+    rain: { grid: '#2bb4d8', edge: '#38d6ff' }
+  };
+  const FALLBACK = { sky: ['#10002b', '#ff0055'], sun: '#00ffff', m1: '#2a0a4a', m2: '#150633' };
+  let W = 0, H = 0, S = 1, R = { x: 0, y: 0, w: 0, h: 0 }, raf = 0, frame = 0;
+  const stars = Array.from({ length: 50 }, (_, i) => [((i * 97) % 100) / 100, ((i * 53) % 100) / 100, 0.4 + (i % 4) * 0.25]);
+  const bld = Array.from({ length: 28 }, (_, i) => [i / 28, 0.35 + ((i * 37) % 10) / 14, 0.018 + ((i * 17) % 5) / 160]);
+
+  function sizeBg() {
+    S = (window.CRQ && CRQ.s) || 1;
+    const w = menu.clientWidth, h = menu.clientHeight;
+    if (!w || !h) return;
+    cv.width = Math.round(w * S); cv.height = Math.round(h * S); W = cv.width; H = cv.height;
+    const mr = menu.getBoundingClientRect(), sr = show.getBoundingClientRect();
+    R = { x: (sr.left - mr.left) * S, y: (sr.top - mr.top) * S, w: sr.width * S, h: sr.height * S };
+  }
+
+  function scene(t) {
+    const E = (window.CRENV && CRENV[currentEnv]) || FALLBACK, P = PAL[currentEnv] || PAL.cyberpunk;
+    const hz = H * 0.46, cx = W / 2, sec = t / 1000;
+    // ciel
+    let g = c.createLinearGradient(0, 0, 0, hz); g.addColorStop(0, E.sky[0]); g.addColorStop(1, E.sky[1]);
+    c.fillStyle = g; c.fillRect(0, 0, W, hz + 1);
+    if (currentEnv !== 'desert' && currentEnv !== 'rain') {
+      c.fillStyle = '#fff';
+      for (const s of stars) { c.globalAlpha = 0.25 + 0.5 * Math.abs(Math.sin(sec + s[0] * 9)); c.fillRect(s[0] * W, s[1] * hz * 0.8, s[2] * 1.6 * S, s[2] * 1.6 * S); }
+      c.globalAlpha = 1;
+    }
+    // solèy ak liy
+    const r = Math.min(W * 0.3, hz * 0.52), sy = hz - r * 0.28;
+    c.save(); c.beginPath(); c.arc(cx, sy, r, 0, TAU); c.clip();
+    g = c.createLinearGradient(0, sy - r, 0, sy + r); g.addColorStop(0, E.sun); g.addColorStop(1, E.sky[1]);
+    c.fillStyle = g; c.fillRect(cx - r, sy - r, r * 2, r * 2);
+    c.fillStyle = E.sky[1]; for (let j = 0; j < 6; j++) c.fillRect(cx - r, sy + r * (0.02 + 0.17 * j), r * 2, (1 + j * 1.2) * S);
+    c.restore();
+    // mòn / bilding
+    c.fillStyle = E.m2; c.beginPath(); c.moveTo(0, hz);
+    for (let x = 0; x <= W; x += 8 * S) c.lineTo(x, hz - (Math.sin(x / S * 0.013 + 1) * 0.5 + 0.5) * hz * 0.12 - hz * 0.04 - Math.sin(x / S * 0.05) * hz * 0.012);
+    c.lineTo(W, hz); c.fill();
+    if (currentEnv === 'cyberpunk') {
+      c.fillStyle = '#12052a';
+      for (const b of bld) { const bw = b[2] * W, bh = b[1] * hz * 0.3; c.fillRect(b[0] * W, hz - bh, bw, bh); }
+      c.fillStyle = 'rgba(255,214,150,.5)';
+      for (const b of bld) { const bw = b[2] * W, bh = b[1] * hz * 0.3; for (let k = 1; k < 4; k++) c.fillRect(b[0] * W + bw * 0.3, hz - bh + bh * k / 4.4, Math.max(1, bw * 0.12), Math.max(1, S)); }
+    } else {
+      c.fillStyle = E.m1; c.beginPath(); c.moveTo(0, hz);
+      for (let x = 0; x <= W; x += 10 * S) c.lineTo(x, hz - (Math.sin(x / S * 0.021 + 3) * 0.5 + 0.5) * hz * 0.09);
+      c.lineTo(W, hz); c.fill();
+    }
+    // sol
+    g = c.createLinearGradient(0, hz, 0, H); g.addColorStop(0, '#0a0620'); g.addColorStop(1, '#03030a');
+    c.fillStyle = g; c.fillRect(0, hz, W, H - hz);
+    c.strokeStyle = P.grid; c.lineWidth = Math.max(1, S);
+    const off = reduce ? 0 : (sec * 0.55) % 1;
+    c.globalAlpha = 0.55;
+    for (let i = 0; i < 14; i++) { const z = (i + off) / 14, y = hz + (H - hz) * z * z; c.globalAlpha = 0.12 + 0.5 * z; c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
+    c.globalAlpha = 0.4;
+    for (let k = -14; k <= 14; k++) { c.beginPath(); c.moveTo(cx + k * W * 0.012, hz); c.lineTo(cx + k * W * 0.17, H); c.stroke(); }
+    c.globalAlpha = 1;
+    // wout
+    c.fillStyle = '#0b0b1c'; c.beginPath(); c.moveTo(cx - W * 0.035, hz); c.lineTo(cx + W * 0.035, hz); c.lineTo(cx + W * 0.5, H); c.lineTo(cx - W * 0.5, H); c.fill();
+    c.strokeStyle = P.edge; c.lineWidth = 2 * S; c.shadowColor = P.edge; c.shadowBlur = 10;
+    for (const sd of [-1, 1]) { c.beginPath(); c.moveTo(cx + sd * W * 0.035, hz); c.lineTo(cx + sd * W * 0.5, H); c.stroke(); }
+    c.shadowBlur = 0; c.fillStyle = 'rgba(255,255,255,.75)';
+    for (let i = 0; i < 9; i++) {
+      const z0 = (i + off) / 9, z1 = z0 + 0.05, y0 = hz + (H - hz) * z0 * z0, y1 = hz + (H - hz) * z1 * z1, w0 = W * (0.003 + 0.011 * z0), w1 = W * (0.003 + 0.011 * z1);
+      c.beginPath(); c.moveTo(cx - w0, y0); c.lineTo(cx + w0, y0); c.lineTo(cx + w1, y1); c.lineTo(cx - w1, y1); c.fill();
+    }
+    // lapli / nèj
+    if (currentEnv === 'rain') {
+      c.strokeStyle = 'rgba(170,215,255,.4)'; c.lineWidth = Math.max(1, S); c.beginPath();
+      for (let i = 0; i < 60; i++) { const rx = ((i * 131.3 + sec * 40) % (W + 60)) - 20, ry = (i * 57.1 + sec * (520 + (i % 5) * 90)) % H; c.moveTo(rx, ry); c.lineTo(rx - 4 * S, ry + 16 * S); }
+      c.stroke();
+    } else if (currentEnv === 'snow') {
+      c.fillStyle = 'rgba(255,255,255,.8)';
+      for (let i = 0; i < 60; i++) { const fx = ((i * 127.1 + sec * (10 + (i % 5) * 7) + i * i) % (W + 40)) - 20, fy = (i * 53.7 + sec * (40 + (i % 7) * 12)) % H, fr = (0.8 + (i % 3) * 0.6) * S; c.fillRect(fx, fy, fr, fr); }
+    }
+  }
+
+  function vehicleShot(t) {
+    if (!window.CRVeh || R.w < 10 || R.h < 10) return;
+    const ty = selectedType, mo = ty === 'moto' || ty === 'bolt';
+    const ratio = mo ? 60 / 88 : ty === 'truck' ? 1 / 0.8 : ty === 'phantom' ? 1 / 0.55 : 1 / 0.66;   // lajè / wotè (menm pwopòsyon ak jwèt la)
+    const TOPF = ty === 'phantom' ? -0.32 : mo ? -0.54 : -0.5, vis = 0.49 - TOPF;       // (x,y) = sant bwat desen an; sa nou mezire: veyikil la ranpli [TOPF .. 0.49] x wotè
+    const h = Math.min(R.h * 0.94 / vis, R.w * 0.8 / ratio), w = h * ratio, cx = R.x + R.w / 2;
+    const gy = R.y + R.h - 3 * S, bob = reduce ? 0 : Math.sin(t / 600) * 1.5 * S, top = gy - h * 0.49 + bob;
+    c.save(); c.globalAlpha = 0.55; c.fillStyle = '#000'; c.beginPath(); c.ellipse(cx, gy, w * 0.55, Math.max(3 * S, h * 0.05), 0, 0, TAU); c.fill(); c.restore();
+    CRVeh(c, cx, top, w, h, ty, vehicleColor, true, mo ? { front: true } : undefined);
+  }
+
+  function paint(t) {
+    if (!W || !H) return;
+    try {
+      c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H);
+      scene(t); vehicleShot(t);
+      const v = c.createRadialGradient(W / 2, H * 0.5, H * 0.25, W / 2, H * 0.5, H * 0.85);
+      v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.55)'); c.fillStyle = v; c.fillRect(0, 0, W, H);
+    } catch (e) { /* pa kraze meni an si yon desen echwe */ }
+  }
+
+  const visible = () => !menu.classList.contains('hidden') && !document.hidden;
+  function tick(t) {
+    raf = 0; if (!visible()) return;
+    if (!(window.CRQ && CRQ.lvl === 0 && (frame++ & 1))) paint(t);   // grafik ba: 30 fps
+    if (!reduce) raf = requestAnimationFrame(tick);
+  }
+  function kick() {
+    if (!visible()) return;
+    if (reduce) { sizeBg(); paint(performance.now()); return; }
+    if (!raf) { sizeBg(); raf = requestAnimationFrame(tick); }
+  }
+  new MutationObserver(kick).observe(menu, { attributes: true, attributeFilter: ['class'] });
+  document.addEventListener('visibilitychange', kick);
+
+  fit(); sizeBg(); kick();
 })();
 
 </script>

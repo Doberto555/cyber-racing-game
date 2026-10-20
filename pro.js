@@ -251,7 +251,7 @@
   const paintMode = () => { modeBtn.textContent = mode === 1 ? 'MÒD: KONT LA MONT' : 'MÒD: KLASIK'; };
   modeBtn.onclick = () => { mode = mode === 1 ? 0 : 1; localStorage.setItem('cyber_mode', mode === 1 ? 'time' : 'classic'); paintMode(); };
   paintMode();
-  { const sb = menu.querySelector('.btn[onclick="startGame()"]'); if (sb) menu.insertBefore(modeBtn, sb); }
+  { const slot = document.getElementById('mode-slot'), sb = menu.querySelector('.btn[onclick="startGame()"]'); if (slot) slot.appendChild(modeBtn); else if (sb) menu.insertBefore(modeBtn, sb); }
   /* ---------- Misyon chak jou + rekonpans + nouvo veyikil ---------- */
   const today = () => new Date().toLocaleDateString('en-CA');
   const ld = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };

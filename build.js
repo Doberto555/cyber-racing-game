@@ -5,7 +5,7 @@ const fs = require('fs'), path = require('path');
 const rd = f => fs.readFileSync(path.join(__dirname, f), 'utf8');
 const out = path.join(__dirname, 'dist');
 let h = rd('index.old.html');
-const js = (rd('gfx.js') + '\n' + rd('pro.js')).replace(/<\/script/gi, '<\\/script');
+const js = (rd('gfx.js') + '\n' + rd('pro.js') + '\n' + rd('menu.js')).replace(/<\/script/gi, '<\\/script');
 
 const fixes = [
   ['let cameraX = playerX * roadWidth - x;', 'let cameraX = -playerX * roadWidth - x;'],

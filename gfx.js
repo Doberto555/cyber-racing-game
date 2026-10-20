@@ -4,7 +4,7 @@
   /* Kalite grafik: ba / mwayen / wo -> redui shadowBlur (pi lou sou telefòn fèb) */
   (function () {
     const SH = [0, 0.5, 1];
-    let lvl = +(localStorage.getItem('cyber_q') ?? ((navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 4) <= 2 ? 1 : 2));
+    let lvl = +(localStorage.getItem('cyber_q') ?? 2);   // Wo pa defo sou tout aparèy (itilizatè a ka bese l nan Paramèt)
     if (!(lvl >= 0 && lvl <= 2)) lvl = 2;
     const CAP = [1, 1.5, 2], dpr = () => Math.min(window.devicePixelRatio || 1, CAP[Q.lvl]);
     const Q = window.CRQ = { lvl, shadow: SH[lvl], s: 1, set(v) { Q.lvl = v; Q.shadow = SH[v]; Q.s = dpr(); try { localStorage.setItem('cyber_q', v); } catch (e) {} if (typeof resize === 'function') resize(); } };
@@ -389,6 +389,7 @@
     }
   }
 
+  window.CRVeh = vehicle; window.CRENV = ENV;
   render = function () {
     const nowR = performance.now(); rdt = Math.min(3, Math.max(0, (nowR - lastR) / 16.667)); lastR = nowR;
     const W = canvas.width, H = canvas.height, e = ENV[currentEnv] || ENV.cyberpunk;
