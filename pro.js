@@ -74,6 +74,18 @@
   };
 
   /* ---------- Hook update: fizik + son + vibrasyon ---------- */
+
+  /* ---------- Avètisman deyò wout ---------- */
+  let chip = null;
+  function offChip(on) {
+    if (!chip) {
+      chip = document.createElement('div');
+      chip.style.cssText = 'position:absolute;left:50%;top:74px;transform:translateX(-50%);z-index:12;pointer-events:none;display:none;align-items:center;gap:8px;background:rgba(5,5,15,.85);border:1px solid #ffb347;color:#ffb347;border-radius:10px;padding:6px 12px;font:700 .72rem monospace;letter-spacing:.08em';
+      chip.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18.2v.1"/></svg>DEYÒ WOUT';
+      document.getElementById('game-container').appendChild(chip);
+    }
+    chip.style.display = on ? 'flex' : 'none';
+  }
   const _update = update;
   const stepUpdate = function () {
     const playing = gameState === 'PLAYING';
@@ -88,7 +100,13 @@
       if (tiltOn) playerX += tilt * 0.05;
       if (selectedType === 'bolt') playerX += ((r ? 1 : 0) - (l ? 1 : 0)) * 0.012; else if (selectedType === 'phantom') playerX += ((r ? 1 : 0) - (l ? 1 : 0)) * 0.005;
       playerX = clamp(playerX, -1.85, 1.85);
-      if (Math.abs(playerX) > 1.05) { speed *= 0.985; shakeAmt = 2; } // deyò wout = ralanti
+      const off = Math.abs(playerX) > 1.05;
+      if (off) {                                                              // deyò wout: ralanti men toujou ka retounen (min 90)
+        if (speed > 90) speed = Math.max(90, speed * 0.985);
+        shakeAmt = 2;
+        if (fr % 2 === 0) { const S = window.CRQ ? CRQ.s : 1; particles.push({ x: canvas.width / 2 + (Math.random() - 0.5) * 30 * S, y: canvas.height - 70 * S, vx: (Math.random() - 0.5) * 3, vy: -Math.random() * 2, size: 2 + Math.random() * 3, color: '#6b3a7a', life: 16 }); }
+      }
+      offChip(off);
       if (keys.brake && speed > 150 && fr % 6 === 0) noise(0.1, 0.04);
       if (Math.abs(lean) > 0.7 && speed / maxSpeed > 0.6 && fr % 9 === 0) noise(0.07, 0.03);
       if (Math.abs(playerX) > 1.05 && fr % 4 === 0) noise(0.08, 0.05);
