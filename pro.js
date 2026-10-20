@@ -250,6 +250,7 @@
     M = { date: d, list }; sv('cyber_missions', M);
   }
   if (!M || M.date !== today() || !Array.isArray(M.list)) newMissions();
+  window.nearMiss = n => toast('NEAR MISS +' + n);
   function toast(t) {
     const d = document.createElement('div'); d.innerHTML = icon('check', 14) + ' ';  d.appendChild(document.createTextNode(t));
     d.style.cssText = 'position:absolute;top:48px;left:50%;transform:translateX(-50%);z-index:30;background:rgba(5,8,24,.92);border:1px solid #00f5ff;color:#00f5ff;padding:8px 12px;border-radius:10px;font:700 .72rem monospace;max-width:90%;text-align:center;pointer-events:none';
