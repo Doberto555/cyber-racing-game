@@ -113,7 +113,15 @@
         .crash-footer { margin-top: 7px; color: #536080; font-size: .56rem; font-weight: 900; letter-spacing: .24em; }
         @media (prefers-reduced-motion: reduce) { #game-container.crash-impact, #game-container.crash-impact::after { animation: none; } }
 
-    </style>
+    
+/* Camera and steering options — Cyber Run Pro */
+#camera-switcher { position:absolute; z-index:7; top:54px; right:10px; display:flex; gap:5px; align-items:center; }
+#camera-switcher select,#steering-settings select { max-width:none; color:#00f5ff; background:rgba(5,8,24,.94); border:1px solid rgba(0,245,255,.5); border-radius:8px; padding:7px 8px; font:700 .66rem monospace; }
+#steering-settings { width:min(100%,360px); display:flex; gap:8px; align-items:center; justify-content:space-between; padding:8px 10px; border:1px solid rgba(0,245,255,.25); border-radius:10px; background:rgba(15,18,42,.88); color:#a8b7d8; font-size:.68rem; }
+#camera-label { color:#00f5ff; background:rgba(5,8,24,.82); padding:5px 8px; border:1px solid rgba(0,245,255,.28); border-radius:7px; font:700 .62rem monospace; }
+@media (orientation:landscape) and (max-height:520px) { #camera-switcher { top:8px; right:12px; } }
+
+</style>
 </head>
 <body>
 
@@ -422,7 +430,10 @@
     function resetRoad() {
         segments = [];
         for (let i = 0; i < 600; i++) {
-            let curve = (i > 50 && i < 150) ? Math.sin(i * 0.05) * (2 + gameLevel * 0.5) : (i > 200 && i < 350) ? Math.cos(i * 0.04) * (-2.5 - gameLevel * 0.5) : 0;
+            // Viraj yo monte epi desann dousman pou evite chanjman direksyon brital.
+            const curveA = i > 42 && i < 166 ? Math.sin(Math.PI * (i - 42) / 124) : 0;
+            const curveB = i > 208 && i < 365 ? Math.sin(Math.PI * (i - 208) / 157) : 0;
+            let curve = curveA * (1.05 + Math.min(gameLevel, 8) * 0.12) - curveB * (1.25 + Math.min(gameLevel, 8) * 0.13);
             
             let roadColor = '#15152b', grassColor = '#04040f', rumbleColor = '#00ffff';
             if (currentEnv === 'desert') {
@@ -643,10 +654,16 @@
         updateAudio(speed, isNitroActive);
         distance += speed * 0.12;
 
-        let steer = selectedType === 'moto' ? 0.05 : 0.04;
-        if (keys.left) playerX -= steer;
-        if (keys.right) playerX += steer;
-        if (Math.abs(playerX) > 1.85) playerX = playerX > 0 ? 1.85 : -1.85;
+        // Direksyon pwogresif: antre nan viraj la dousman epi limite glisad la.
+        const steerBase = selectedType === 'moto' || selectedType === 'bolt' ? 0.045 : 0.034;
+        const steerInput = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+        const speedFactor = 0.62 + Math.min(speed / Math.max(1, maxSpeed), 1) * 0.38;
+        const curveIndex = Math.floor(distance / segLength) % Math.max(1, segments.length);
+        const roadCurve = segments[curveIndex] ? segments[curveIndex].curve : 0;
+        const curveAssist = Math.max(-0.012, Math.min(0.012, roadCurve * 0.0012));
+        playerX += (steerInput * steerBase * speedFactor - curveAssist * Math.min(speed / 180, 1)) * (isNitroActive ? 1.08 : 1);
+        playerX *= steerInput === 0 ? 0.994 : 0.999;
+        if (Math.abs(playerX) > 1.72) playerX = playerX > 0 ? 1.72 : -1.72;
 
         let playerZ = distance % (600 * segLength);
         
@@ -901,6 +918,128 @@
 
     function loop() { update(); render(); requestAnimationFrame(loop); }
     loop();
+
+/* CYBER RUN PRO — kamera miltip + volan mobil + viraj pi dous */
+(function(){
+  'use strict';
+  const gc = document.getElementById('game-container');
+  const canvas = document.getElementById('gameCanvas');
+  if (!gc || !canvas) return;
+  let cameraMode = 'chase';
+  let steeringMode = 'buttons';
+  let tiltValue = 0, tiltReady = false, tiltBaseline = null;
+  const cameraBox = document.createElement('div');
+  cameraBox.id = 'camera-switcher';
+  cameraBox.innerHTML = '<span id="camera-label">CAMERA</span><select aria-label="Chwazi kamera"><option value="chase">Deyò dèyè</option><option value="cockpit">Andedan</option><option value="hood">Sou kapo</option><option value="side">Sou kote</option><option value="top">Anlè</option></select>';
+  gc.appendChild(cameraBox);
+  const cameraSelect = cameraBox.querySelector('select');
+  cameraSelect.addEventListener('change', () => { cameraMode = cameraSelect.value; });
+  const menuScreen = document.getElementById('menu-screen');
+  const settings = document.createElement('div');
+  settings.id = 'steering-settings';
+  settings.innerHTML = '<span>VOLAN</span><select aria-label="Mòd volan"><option value="buttons">Flèch sou ekran</option><option value="tilt">Panche telefòn</option></select>';
+  const playBtn = document.getElementById('start-btn') || menuScreen.querySelector('.btn');
+  if (playBtn && playBtn.parentNode) playBtn.parentNode.insertBefore(settings, playBtn);
+  const steeringSelect = settings.querySelector('select');
+  steeringSelect.addEventListener('change', async () => {
+    steeringMode = steeringSelect.value;
+    if (steeringMode === 'tilt') {
+      if (!('DeviceOrientationEvent' in window)) {
+        steeringMode = 'buttons'; steeringSelect.value = 'buttons';
+        alert('Telefòn/navigatè sa a pa sipòte detèktè panche. Chwazi flèch yo.');
+        return;
+      }
+      try {
+        if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+          const permission = await DeviceOrientationEvent.requestPermission();
+          if (permission !== 'granted') throw new Error('permission');
+        }
+        tiltBaseline = null; tiltReady = true;
+        window.addEventListener('deviceorientation', onTilt, true);
+      } catch (_) {
+        steeringMode = 'buttons'; steeringSelect.value = 'buttons';
+        alert('Pèmèt aksè detèktè mouvman an nan navigatè a, oswa sèvi ak flèch yo.');
+      }
+    } else {
+      tiltReady = false; tiltValue = 0;
+      window.removeEventListener('deviceorientation', onTilt, true);
+      keys.left = false; keys.right = false;
+    }
+  });
+  function onTilt(event) {
+    if (!tiltReady || !Number.isFinite(event.gamma)) return;
+    if (tiltBaseline === null) tiltBaseline = event.gamma;
+    const delta = event.gamma - tiltBaseline;
+    tiltValue = Math.max(-1, Math.min(1, delta / 24));
+    if (Math.abs(tiltValue) < 0.09) tiltValue = 0;
+    keys.left = steeringMode === 'tilt' && tiltValue < -0.09;
+    keys.right = steeringMode === 'tilt' && tiltValue > 0.09;
+  }
+  const oldRender = render;
+  const oldDrawVehicle = drawDetailedVehicle;
+  drawDetailedVehicle = function(ctx,x,y,w,h,type,color,isPlayer=false) {
+    if (isPlayer && (cameraMode === 'cockpit' || cameraMode === 'hood' || cameraMode === 'side' || cameraMode === 'top')) return;
+    return oldDrawVehicle(ctx,x,y,w,h,type,color,isPlayer);
+  };
+  function rounded(ctx,x,y,w,h,r) {
+    const rr=Math.min(r,w/2,h/2); ctx.beginPath(); ctx.moveTo(x+rr,y); ctx.arcTo(x+w,y,x+w,y+h,rr); ctx.arcTo(x+w,y+h,x,y+h,rr); ctx.arcTo(x,y+h,x,y,rr); ctx.arcTo(x,y,x+w,y,rr); ctx.closePath();
+  }
+  function drawCameraOverlay() {
+    if (gameState !== 'PLAYING' && gameState !== 'PAUSED') return;
+    const w=canvas.width,h=canvas.height, s=Math.min(w/390,h/700);
+    ctx.save();
+    if (cameraMode === 'cockpit') {
+      // Vit devan + tablodbò ak volan, sou menm wout la.
+      ctx.fillStyle='rgba(3,7,18,.96)'; ctx.beginPath(); ctx.moveTo(0,h); ctx.lineTo(0,h*.76); ctx.quadraticCurveTo(w*.5,h*.68,w,h*.76); ctx.lineTo(w,h); ctx.fill();
+      ctx.strokeStyle='#00f5ff'; ctx.lineWidth=2*s; ctx.globalAlpha=.65;
+      ctx.beginPath(); ctx.moveTo(w*.08,h*.77); ctx.lineTo(w*.18,h*.55); ctx.lineTo(w*.82,h*.55); ctx.lineTo(w*.92,h*.77); ctx.stroke();
+      ctx.globalAlpha=1; ctx.fillStyle='#111a31'; rounded(ctx,w*.06,h*.82,w*.88,h*.14,12*s); ctx.fill();
+      ctx.strokeStyle='#00f5ff'; ctx.lineWidth=2*s; ctx.beginPath(); ctx.arc(w*.5,h*.9,Math.min(w*.14,45*s),0,Math.PI*2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(w*.5,h*.9); ctx.lineTo(w*.5,h*.86); ctx.moveTo(w*.38,h*.9); ctx.lineTo(w*.62,h*.9); ctx.stroke();
+      ctx.fillStyle='#00f5ff'; ctx.font='bold '+Math.max(10,12*s)+'px monospace'; ctx.fillText(Math.round(speed)+' KM/H',w*.1,h*.87);
+    } else if (cameraMode === 'hood') {
+      ctx.fillStyle='#10172d'; ctx.beginPath(); ctx.moveTo(w*.22,h); ctx.lineTo(w*.37,h*.82); ctx.lineTo(w*.63,h*.82); ctx.lineTo(w*.78,h); ctx.fill();
+      ctx.strokeStyle='#00f5ff'; ctx.lineWidth=2*s; ctx.beginPath(); ctx.moveTo(w*.22,h); ctx.lineTo(w*.37,h*.82); ctx.lineTo(w*.63,h*.82); ctx.lineTo(w*.78,h); ctx.stroke();
+      ctx.fillStyle='#ff2d75'; ctx.fillRect(w*.46,h*.91,w*.08,3*s);
+    } else if (cameraMode === 'side') {
+      // Kadraj lateral ak machin nan sou bò a.
+      ctx.fillStyle='rgba(4,8,22,.86)'; rounded(ctx,w*.04,h*.72,w*.34,h*.2,10*s); ctx.fill();
+      ctx.strokeStyle='#00f5ff'; ctx.lineWidth=2*s; ctx.stroke();
+      ctx.fillStyle=vehicleColor || '#00f5ff'; ctx.beginPath(); ctx.moveTo(w*.08,h*.84); ctx.lineTo(w*.13,h*.78); ctx.lineTo(w*.29,h*.78); ctx.lineTo(w*.35,h*.84); ctx.lineTo(w*.32,h*.88); ctx.lineTo(w*.1,h*.88); ctx.closePath(); ctx.fill();
+      ctx.fillStyle='#070b19'; ctx.beginPath(); ctx.arc(w*.14,h*.88,5*s,0,Math.PI*2); ctx.arc(w*.29,h*.88,5*s,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle='#e8f0ff'; ctx.font='bold '+Math.max(9,10*s)+'px monospace'; ctx.fillText('SIDE CAM',w*.08,h*.75);
+    } else if (cameraMode === 'top') {
+      const bx=w*.72, by=h*.12, bw=w*.22, bh=h*.25;
+      ctx.fillStyle='rgba(3,7,18,.88)'; rounded(ctx,bx,by,bw,bh,8*s); ctx.fill();
+      ctx.fillStyle='#25263b'; ctx.fillRect(bx+bw*.28,by,bw*.44,bh);
+      ctx.strokeStyle='#00f5ff'; ctx.lineWidth=1*s; ctx.beginPath(); ctx.moveTo(bx+bw*.5,by); ctx.lineTo(bx+bw*.5,by+bh); ctx.stroke();
+      ctx.fillStyle=vehicleColor || '#00f5ff'; rounded(ctx,bx+bw*.38,by+bh*.68,bw*.24,bh*.2,4*s); ctx.fill();
+      ctx.fillStyle='#fff'; ctx.font='bold '+Math.max(8,9*s)+'px monospace'; ctx.fillText('TOP VIEW',bx+3*s,by-4*s);
+    }
+    ctx.restore();
+  }
+  render = function(){ oldRender(); drawCameraOverlay(); };
+  // Flèch yo rete disponib sèlman nan mòd bouton; mòd tilt pran aks la nan gyro.
+  const leftBtn=document.getElementById('btn-left'), rightBtn=document.getElementById('btn-right');
+  function setButtonAvailability(){
+    const disabled=steeringMode==='tilt';
+    [leftBtn,rightBtn].forEach(el=>{if(el){el.style.opacity=disabled?'.35':'1';el.setAttribute('aria-label',disabled?'Volan panche aktive':el.id==='btn-left'?'Vire agoch':'Vire adwat');}});
+  }
+  steeringSelect.addEventListener('change',setButtonAvailability);
+  const oldUpdate=update;
+  update=function(){
+    if (steeringMode === 'tilt') {
+      keys.left = tiltValue < -0.09;
+      keys.right = tiltValue > 0.09;
+    }
+    oldUpdate();
+  };
+  // Kamera ak bouton yo pa kache nan meni an.
+  cameraBox.style.display='none';
+  const observer=new MutationObserver(()=>{cameraBox.style.display=menuScreen.classList.contains('hidden')?'flex':'none';});
+  observer.observe(menuScreen,{attributes:true,attributeFilter:['class']});
+})();
+
 </script>
 
 </body>
