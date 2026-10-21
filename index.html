@@ -33,6 +33,19 @@
         .ctrl-btn { width: 50px; height: 50px; background: #13132d; color: #00ffff; border: 2px solid #2a2a5c; border-radius: 50%; font-size: 1.1rem; display: flex; align-items: center; justify-content: center; }
         .ctrl-btn.active { background: #2a2a5c; border-color: #00ffff; }
         #nitro-btn { background: #ff0055; color: white; border-color: #ff3377; }
+        #camera-overlay { position:absolute; inset:0; z-index:3; pointer-events:none; overflow:hidden; display:none; }
+        #camera-overlay[data-mode="cockpit"], #camera-overlay[data-mode="hood"], #camera-overlay[data-mode="side"], #camera-overlay[data-mode="top"] { display:block; }
+        #camera-overlay .camera-label { position:absolute; top:76px; left:50%; transform:translateX(-50%); padding:5px 10px; border:1px solid rgba(0,245,255,.65); border-radius:7px; color:#00f5ff; background:rgba(4,8,24,.8); font:800 10px monospace; letter-spacing:.12em; white-space:nowrap; box-shadow:0 0 14px rgba(0,245,255,.18); }
+        #camera-overlay .cockpit-dash { display:none; position:absolute; left:-8%; right:-8%; bottom:65px; height:24%; background:linear-gradient(180deg,#252b43,#090c19 68%); border-top:3px solid #00d9ee; border-radius:48% 48% 0 0 / 18% 18% 0 0; box-shadow:0 -12px 35px rgba(0,0,0,.48); }
+        #camera-overlay .cockpit-wheel { display:none; position:absolute; width:118px; height:118px; bottom:72px; left:50%; transform:translateX(-50%); border:13px solid #171b2b; border-radius:50%; box-shadow:0 0 0 3px #5a6680, inset 0 0 0 3px #000, 0 0 18px rgba(0,245,255,.16); }
+        #camera-overlay .cockpit-wheel:before { content:""; position:absolute; width:72px; height:10px; background:#5a6680; left:10px; top:39px; transform:rotate(35deg); border-radius:5px; }
+        #camera-overlay .cockpit-wheel:after { content:""; position:absolute; width:72px; height:10px; background:#5a6680; right:10px; top:39px; transform:rotate(-35deg); border-radius:5px; }
+        #camera-overlay .hood-shape { display:none; position:absolute; bottom:65px; left:28%; width:44%; height:15%; background:linear-gradient(180deg,#303e59,#080d1d); clip-path:polygon(20% 0,80% 0,100% 100%,0 100%); border-top:3px solid #00f5ff; filter:drop-shadow(0 -4px 10px rgba(0,245,255,.28)); }
+        #camera-overlay[data-mode="cockpit"] .cockpit-dash, #camera-overlay[data-mode="cockpit"] .cockpit-wheel { display:block; }
+        #camera-overlay[data-mode="hood"] .hood-shape { display:block; }
+        #camera-overlay[data-mode="side"] { background:linear-gradient(90deg,rgba(255,45,117,.08),transparent 25%,transparent 75%,rgba(0,245,255,.08)); }
+        #camera-overlay[data-mode="top"] { border:3px solid rgba(0,245,255,.28); box-shadow:inset 0 0 35px rgba(0,245,255,.13); }
+        @media(max-height:600px) { #camera-overlay .cockpit-wheel { width:82px;height:82px;bottom:68px;border-width:9px; } #camera-overlay .cockpit-dash { bottom:62px;height:20%; } #camera-overlay .camera-label { top:58px; } }
         .hidden { display: none !important; }
 
         /* Professional neon UI layer */
@@ -379,6 +392,10 @@
     </div>
 
     <canvas id="gameCanvas"></canvas>
+    <div id="camera-overlay" data-mode="chase" aria-hidden="true">
+        <div class="camera-label" id="camera-mode-label">KAMERA: DÈYÈ</div>
+        <div class="cockpit-dash"></div><div class="cockpit-wheel"></div><div class="hood-shape"></div>
+    </div>
     <div id="nitro-meter" aria-label="Nivo nitro">
         <span id="nitro-meter-label">NITRO</span>
         <div id="nitro-track"><div id="nitro-fill"></div></div>
@@ -1769,15 +1786,20 @@
     const applyCameraMode = () => {
       cameraMode = cameraSelect.value;
       localStorage.setItem('cyber_camera_mode', cameraMode);
+      const overlay = document.getElementById('camera-overlay');
+      const label = document.getElementById('camera-mode-label');
+      const labels = { chase:'KAMERA: DÈYÈ', cockpit:'KAMERA: ANDAN MACHIN', hood:'KAMERA: SOU KAPO', side:'KAMERA: SOU KOTE', top:'KAMERA: ANLÈ' };
+      if (overlay) overlay.dataset.mode = cameraMode;
+      if (label) label.textContent = labels[cameraMode] || labels.chase;
       if (!gameCanvas) return;
       gameCanvas.style.transformOrigin = '50% 80%';
       gameCanvas.style.transition = 'transform 180ms ease, filter 180ms ease';
-      gameCanvas.style.transform = cameraMode === 'side' ? 'perspective(900px) rotateY(-4deg) scale(1.03)'
-        : cameraMode === 'top' ? 'perspective(900px) rotateX(5deg) scale(1.04)'
-        : cameraMode === 'hood' ? 'perspective(900px) rotateX(-2deg) scale(1.06)'
-        : cameraMode === 'cockpit' ? 'perspective(900px) rotateX(2deg) scale(1.08)'
+      gameCanvas.style.transform = cameraMode === 'side' ? 'perspective(900px) rotateY(-7deg) scale(1.04)'
+        : cameraMode === 'top' ? 'perspective(900px) rotateX(8deg) scale(1.06)'
+        : cameraMode === 'hood' ? 'perspective(900px) rotateX(-3deg) scale(1.08)'
+        : cameraMode === 'cockpit' ? 'perspective(900px) rotateX(3deg) scale(1.1)'
         : 'none';
-      gameCanvas.style.filter = cameraMode === 'cockpit' ? 'saturate(1.08) contrast(1.04)' : 'none';
+      gameCanvas.style.filter = cameraMode === 'cockpit' ? 'saturate(1.12) contrast(1.08)' : cameraMode === 'side' ? 'saturate(1.15)' : 'none';
     };
     cameraSelect.addEventListener('change', applyCameraMode);
     applyCameraMode();
