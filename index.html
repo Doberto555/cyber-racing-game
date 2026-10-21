@@ -656,7 +656,7 @@
 
         // Direksyon pwogresif: antre nan viraj la dousman epi limite glisad la.
         const steerBase = selectedType === 'moto' || selectedType === 'bolt' ? 0.045 : 0.034;
-        const steerInput = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+        const steerInput = window.CYBER_STEERING_MODE === 'tilt' && Number.isFinite(window.CYBER_TILT) ? window.CYBER_TILT : ((keys.right ? 1 : 0) - (keys.left ? 1 : 0));
         const speedFactor = 0.62 + Math.min(speed / Math.max(1, maxSpeed), 1) * 0.38;
         const curveIndex = Math.floor(distance / segLength) % Math.max(1, segments.length);
         const roadCurve = segments[curveIndex] ? segments[curveIndex].curve : 0;
@@ -928,6 +928,7 @@
   let cameraMode = 'chase';
   let steeringMode = 'buttons';
   let tiltValue = 0, tiltReady = false, tiltBaseline = null;
+  window.CYBER_TILT = 0; window.CYBER_STEERING_MODE = 'buttons';
   const cameraBox = document.createElement('div');
   cameraBox.id = 'camera-switcher';
   cameraBox.innerHTML = '<span id="camera-label">CAMERA</span><select aria-label="Chwazi kamera"><option value="chase">Deyò dèyè</option><option value="cockpit">Andedan</option><option value="hood">Sou kapo</option><option value="side">Sou kote</option><option value="top">Anlè</option></select>';
@@ -943,6 +944,7 @@
   const steeringSelect = settings.querySelector('select');
   steeringSelect.addEventListener('change', async () => {
     steeringMode = steeringSelect.value;
+    window.CYBER_STEERING_MODE = steeringMode;
     if (steeringMode === 'tilt') {
       if (!('DeviceOrientationEvent' in window)) {
         steeringMode = 'buttons'; steeringSelect.value = 'buttons';
@@ -961,7 +963,7 @@
         alert('Pèmèt aksè detèktè mouvman an nan navigatè a, oswa sèvi ak flèch yo.');
       }
     } else {
-      tiltReady = false; tiltValue = 0;
+      tiltReady = false; tiltValue = 0; window.CYBER_TILT = 0; window.CYBER_STEERING_MODE = 'buttons';
       window.removeEventListener('deviceorientation', onTilt, true);
       keys.left = false; keys.right = false;
     }
@@ -971,6 +973,7 @@
     if (tiltBaseline === null) tiltBaseline = event.gamma;
     const delta = event.gamma - tiltBaseline;
     tiltValue = Math.max(-1, Math.min(1, delta / 24));
+    window.CYBER_TILT = tiltValue;
     if (Math.abs(tiltValue) < 0.09) tiltValue = 0;
     keys.left = steeringMode === 'tilt' && tiltValue < -0.09;
     keys.right = steeringMode === 'tilt' && tiltValue > 0.09;
