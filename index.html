@@ -269,6 +269,17 @@
         </div>
 
         <div class="option-box">
+            <span>Ang Kamera:</span>
+            <select id="camera-mode-select" aria-label="Chwazi ang kamera">
+                <option value="chase">Deyò dèyè (Chase)</option>
+                <option value="cockpit">Andedan machin (Cockpit)</option>
+                <option value="hood">Sou kapo (Hood)</option>
+                <option value="side">Sou kote (Side)</option>
+                <option value="top">Anlè machin (Top)</option>
+            </select>
+        </div>
+
+        <div class="option-box">
             <span>Volim Son:</span>
             <input type="range" id="volume-slider" min="0" max="1" step="0.1" value="0.5" onchange="setVolume(this.value)">
         </div>
@@ -1680,9 +1691,12 @@
     keys.gas = g; keys.left = l; keys.right = r;
     if (playing && gameState === 'PLAYING') {
       const seg = segments[Math.floor(distance / segLength) % segments.length];
-      playerX += seg.curve * Math.min(speed / maxSpeed, 1.2) * 0.005;           // fòs santrifij nan viraj
-      if (tiltOn) playerX += tilt * 0.05;
-      if (selectedType === 'bolt') playerX += ((r ? 1 : 0) - (l ? 1 : 0)) * 0.012; else if (selectedType === 'phantom') playerX += ((r ? 1 : 0) - (l ? 1 : 0)) * 0.005; else if (selectedType === 'buggy') playerX += ((r ? 1 : 0) - (l ? 1 : 0)) * 0.008;
+      // Fòs viraj la monte dousman ak vitès la pou evite mouvman brit.
+      const turnLoad = Math.min(speed / Math.max(maxSpeed, 1), 1.15);
+      playerX += seg.curve * turnLoad * 0.0038;
+      const steerDir = tiltOn ? tilt : (r ? 1 : 0) - (l ? 1 : 0);
+      const steerStrength = selectedType === 'bolt' ? 0.010 : selectedType === 'phantom' ? 0.0045 : selectedType === 'buggy' ? 0.0065 : selectedType === 'moto' ? 0.006 : 0.0055;
+      playerX += steerDir * steerStrength * Math.min(1, 0.55 + turnLoad * 0.45);
       playerX = clamp(playerX, -0.93, 0.93);
       const hit = Math.abs(playerX) > 0.925;                                    // bò wout (guardrail): ou pa ka kite wout la
       if (hit) {
@@ -1745,6 +1759,28 @@
     const paint = () => { bt.textContent = get() ? 'WI' : 'NON'; bt.classList.toggle('off', !get()); };
     bt.onclick = async () => { await set(!get()); localStorage.setItem(key, get() ? '1' : '0'); paint(); };
     paint(); addSetting(b);
+  }
+  // Mòd kamera yo chanje prezantasyon ekran an nan jwèt 2D pseudo-3D la.
+  const cameraSelect = document.getElementById('camera-mode-select');
+  const gameCanvas = document.getElementById('gameCanvas');
+  let cameraMode = localStorage.getItem('cyber_camera_mode') || 'chase';
+  if (cameraSelect) {
+    cameraSelect.value = cameraMode;
+    const applyCameraMode = () => {
+      cameraMode = cameraSelect.value;
+      localStorage.setItem('cyber_camera_mode', cameraMode);
+      if (!gameCanvas) return;
+      gameCanvas.style.transformOrigin = '50% 80%';
+      gameCanvas.style.transition = 'transform 180ms ease, filter 180ms ease';
+      gameCanvas.style.transform = cameraMode === 'side' ? 'perspective(900px) rotateY(-4deg) scale(1.03)'
+        : cameraMode === 'top' ? 'perspective(900px) rotateX(5deg) scale(1.04)'
+        : cameraMode === 'hood' ? 'perspective(900px) rotateX(-2deg) scale(1.06)'
+        : cameraMode === 'cockpit' ? 'perspective(900px) rotateX(2deg) scale(1.08)'
+        : 'none';
+      gameCanvas.style.filter = cameraMode === 'cockpit' ? 'saturate(1.08) contrast(1.04)' : 'none';
+    };
+    cameraSelect.addEventListener('change', applyCameraMode);
+    applyCameraMode();
   }
   toggle('Gaz otomatik', 'cyber_auto', () => autoOn, v => { autoOn = v; });
   toggle('Kontwòl enklinezon', 'cyber_tilt', () => tiltOn, async v => {
