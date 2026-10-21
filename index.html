@@ -33,7 +33,45 @@
         .ctrl-btn { width: 50px; height: 50px; background: #13132d; color: #00ffff; border: 2px solid #2a2a5c; border-radius: 50%; font-size: 1.1rem; display: flex; align-items: center; justify-content: center; }
         .ctrl-btn.active { background: #2a2a5c; border-color: #00ffff; }
         #nitro-btn { background: #ff0055; color: white; border-color: #ff3377; }
-        #camera-overlay { position:absolute; inset:0; z-index:3; pointer-events:none; overflow:hidden; display:none; }
+        #camera-overlay { position:absolute; inset:0; z-index:3; pointer-events:none; overflow:hidden; display:none; perspective:900px; }
+        #camera-overlay[data-mode="cockpit"], #camera-overlay[data-mode="hood"], #camera-overlay[data-mode="side"], #camera-overlay[data-mode="top"] { display:block; }
+        #camera-overlay .camera-label { position:absolute; top:76px; left:50%; transform:translateX(-50%); padding:5px 10px; border:1px solid rgba(0,245,255,.65); border-radius:7px; color:#00f5ff; background:rgba(4,8,24,.88); font:800 10px monospace; letter-spacing:.12em; white-space:nowrap; box-shadow:0 0 14px rgba(0,245,255,.18); z-index:8; }
+        .cockpit-scene,.hood-scene,.side-scene,.top-scene { display:none; position:absolute; inset:0; overflow:hidden; }
+        #camera-overlay[data-mode="cockpit"] .cockpit-scene,#camera-overlay[data-mode="hood"] .hood-scene,#camera-overlay[data-mode="side"] .side-scene,#camera-overlay[data-mode="top"] .top-scene { display:block; }
+        .cockpit-glass { position:absolute; inset:0 5% 29%; border:8px solid #101626; border-bottom:0; border-radius:48% 48% 4% 4% / 18% 18% 2% 2%; background:linear-gradient(180deg,rgba(30,55,86,.08),rgba(18,35,61,.03) 65%,rgba(0,5,15,.2)); box-shadow:inset 0 0 0 2px rgba(103,135,170,.35),inset 0 0 22px rgba(0,0,0,.4); }
+        .cockpit-mirror { position:absolute; top:24%; width:16%; height:5%; background:linear-gradient(180deg,#64748b,#101827 70%); border:2px solid #0b1020; border-radius:5px 5px 10px 10px; box-shadow:0 3px 5px #000; }
+        .cockpit-mirror-left { left:8%; transform:rotate(-5deg); }.cockpit-mirror-right { right:8%; transform:rotate(5deg); }
+        .cockpit-pillar { position:absolute; top:-3%; bottom:25%; width:7%; background:linear-gradient(90deg,#070a12,#39435a 48%,#0a0e19); box-shadow:0 0 12px #000; }
+        .cockpit-pillar-left { left:2%; transform:rotate(4deg); }.cockpit-pillar-right { right:2%; transform:rotate(-4deg); }
+        .cockpit-dash { position:absolute; left:-12%; right:-12%; bottom:58px; height:28%; border-top:4px solid #5f718d; border-radius:46% 46% 0 0 / 15% 15% 0 0; background:linear-gradient(180deg,#3d4962 0%,#1a2236 16%,#080c17 72%); box-shadow:0 -10px 28px rgba(0,0,0,.72),inset 0 5px 12px rgba(255,255,255,.08); }
+        .dash-topline { position:absolute; top:8%; left:13%; right:13%; height:2px; background:linear-gradient(90deg,transparent,#00eaff,transparent); }
+        .dash-screen { position:absolute; top:22%; left:50%; transform:translateX(-50%); width:25%; height:34%; border:2px solid #394b64; border-radius:5px; background:linear-gradient(145deg,#051a29,#08101f); box-shadow:0 0 10px rgba(0,245,255,.16); display:flex; flex-direction:column; justify-content:center; align-items:center; gap:3px; color:#00f5ff; font:700 7px monospace; }
+        .dash-screen strong { color:#f5f8ff; font-size:10px; letter-spacing:.15em; }
+        .dash-gauge { position:absolute; top:18%; width:16%; aspect-ratio:1; border-radius:50%; border:4px solid #111827; background:radial-gradient(circle,#111d2d 0 46%,#05080f 48%); box-shadow:0 0 0 2px #65738b, inset 0 0 8px #00eaff; display:grid; place-items:center; }
+        .dash-gauge i { position:absolute; width:3px; height:32%; top:18%; left:50%; background:#ff386c; transform:rotate(35deg); transform-origin:bottom; border-radius:2px; }
+        .dash-gauge b { position:absolute; bottom:13%; color:#b8d5ed; font:700 6px monospace; }.gauge-left { left:20%; }.gauge-right { right:20%; }
+        .dash-center { position:absolute; top:62%; left:37%; right:37%; display:flex; justify-content:space-around; }.dash-center span { width:5px;height:5px;border-radius:50%;background:#ff315d;box-shadow:0 0 6px #ff315d; }
+        .cockpit-wheel { position:absolute; width:36%; aspect-ratio:1; bottom:64px; left:50%; transform:translateX(-50%); border:13px solid #0b101b; border-radius:50%; box-shadow:0 0 0 3px #68758c,inset 0 0 0 3px #000,0 4px 18px #000; background:transparent; }
+        .cockpit-wheel:before,.cockpit-wheel:after { content:"";position:absolute;width:42%;height:10px;top:43%;background:linear-gradient(#8291a8,#202a3d);border-radius:5px; }
+        .cockpit-wheel:before { left:1%;transform:rotate(35deg); }.cockpit-wheel:after { right:1%;transform:rotate(-35deg); }
+        .cockpit-wheel i { position:absolute; left:36%;top:32%;width:28%;height:38%;background:linear-gradient(145deg,#39475e,#111827);border:2px solid #68758c;border-radius:5px; }
+        .cockpit-wheel b { position:absolute;top:41%;left:42%;font:900 7px monospace;color:#00f5ff;z-index:2; }
+        .hood-scene { background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.08)); }
+        .hood-scene:after { content:"";position:absolute;bottom:58px;left:12%;width:76%;height:25%;clip-path:polygon(20% 0,80% 0,100% 100%,0 100%);background:linear-gradient(90deg,#090e1b,#29374f 24%,#10192b 50%,#29374f 76%,#090e1b);border-top:3px solid #00eaff;filter:drop-shadow(0 -8px 10px rgba(0,0,0,.6)); }
+        .hood-vent { position:absolute;bottom:17%;left:42%;width:16%;height:3%;z-index:2;background:repeating-linear-gradient(90deg,#070b14 0 4px,#64748b 5px 6px);opacity:.9; }
+        .hood-line { position:absolute;bottom:10%;left:49.7%;width:1px;height:16%;background:rgba(0,245,255,.6);z-index:2; }
+        .side-scene { background:linear-gradient(90deg,rgba(2,5,12,.94),rgba(5,10,23,.12) 30%,rgba(5,10,23,.08) 70%,rgba(2,5,12,.92)); }
+        .side-window { position:absolute;top:18%;left:5%;right:5%;height:42%;border:8px solid #121a2b;border-radius:12px 12px 28px 28px;background:linear-gradient(135deg,rgba(0,245,255,.12),rgba(11,21,40,.06) 40%,rgba(255,45,117,.15));transform:skewY(-3deg);box-shadow:inset 0 0 20px #000; }
+        .side-frame { position:absolute;left:-10%;right:-10%;bottom:58px;height:29%;background:linear-gradient(180deg,#56627a,#161d2d 24%,#060912 80%);clip-path:polygon(0 25%,18% 4%,82% 4%,100% 25%,100% 100%,0 100%);border-top:3px solid #00eaff; }
+        .side-mirror { position:absolute;top:38%;right:5%;width:14%;height:4%;background:#4b5b74;border:3px solid #0b1020;border-radius:8px;transform:rotate(-12deg); }
+        .top-scene { background:rgba(2,5,15,.13); }
+        .top-scene:before { content:"";position:absolute;inset:12% 25% 15%;background:linear-gradient(90deg,rgba(4,9,20,.8),rgba(16,27,48,.72));border-left:2px solid rgba(0,245,255,.6);border-right:2px solid rgba(0,245,255,.6);border-radius:45% 45% 18% 18%;box-shadow:0 0 25px rgba(0,245,255,.15); }
+        .top-car { position:absolute;z-index:2;top:37%;left:50%;width:19%;height:27%;transform:translateX(-50%);background:linear-gradient(90deg,#090d18,#43516c 25%,#1c2b44 50%,#43516c 75%,#090d18);clip-path:polygon(30% 0,70% 0,100% 20%,92% 88%,70% 100%,30% 100%,8% 88%,0 20%);border-radius:10px;box-shadow:0 0 15px #00eaff; }
+        .top-car i { position:absolute;top:20%;left:20%;right:20%;height:28%;background:#071d2c;border:1px solid #00eaff;border-radius:8px; }
+        .top-car b { position:absolute;bottom:15%;left:28%;right:28%;height:18%;background:#101827;border-radius:5px; }
+        .top-scene span { position:absolute;bottom:20%;left:50%;transform:translateX(-50%);font:900 9px monospace;letter-spacing:.3em;color:#00f5ff;text-shadow:0 0 9px #00f5ff; }
+        @media(max-height:600px) { #camera-overlay .camera-label { top:58px; }.cockpit-dash,.side-frame { bottom:58px; } .cockpit-wheel { bottom:60px; } }
+
         #camera-overlay[data-mode="cockpit"], #camera-overlay[data-mode="hood"], #camera-overlay[data-mode="side"], #camera-overlay[data-mode="top"] { display:block; }
         #camera-overlay .camera-label { position:absolute; top:76px; left:50%; transform:translateX(-50%); padding:5px 10px; border:1px solid rgba(0,245,255,.65); border-radius:7px; color:#00f5ff; background:rgba(4,8,24,.8); font:800 10px monospace; letter-spacing:.12em; white-space:nowrap; box-shadow:0 0 14px rgba(0,245,255,.18); }
         #camera-overlay .cockpit-dash { display:none; position:absolute; left:-8%; right:-8%; bottom:65px; height:24%; background:linear-gradient(180deg,#252b43,#090c19 68%); border-top:3px solid #00d9ee; border-radius:48% 48% 0 0 / 18% 18% 0 0; box-shadow:0 -12px 35px rgba(0,0,0,.48); }
@@ -394,7 +432,24 @@
     <canvas id="gameCanvas"></canvas>
     <div id="camera-overlay" data-mode="chase" aria-hidden="true">
         <div class="camera-label" id="camera-mode-label">KAMERA: DÈYÈ</div>
-        <div class="cockpit-dash"></div><div class="cockpit-wheel"></div><div class="hood-shape"></div>
+        <div class="cockpit-scene">
+            <div class="cockpit-glass"></div>
+            <div class="cockpit-mirror cockpit-mirror-left"></div>
+            <div class="cockpit-mirror cockpit-mirror-right"></div>
+            <div class="cockpit-pillar cockpit-pillar-left"></div>
+            <div class="cockpit-pillar cockpit-pillar-right"></div>
+            <div class="cockpit-dash">
+                <div class="dash-topline"></div>
+                <div class="dash-screen"><span>CYBER DRIVE</span><strong>SPORT</strong></div>
+                <div class="dash-gauge gauge-left"><i></i><b>RPM</b></div>
+                <div class="dash-gauge gauge-right"><i></i><b>KM/H</b></div>
+                <div class="dash-center"><span></span><span></span><span></span></div>
+            </div>
+            <div class="cockpit-wheel"><i></i><b>CR</b></div>
+        </div>
+        <div class="hood-scene"><div class="hood-vent"></div><div class="hood-line"></div></div>
+        <div class="side-scene"><div class="side-window"></div><div class="side-frame"></div><div class="side-mirror"></div></div>
+        <div class="top-scene"><div class="top-car"><i></i><b></b></div><span>TOP VIEW</span></div>
     </div>
     <div id="nitro-meter" aria-label="Nivo nitro">
         <span id="nitro-meter-label">NITRO</span>
