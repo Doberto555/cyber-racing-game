@@ -62,25 +62,51 @@
       const t = cv.getContext('2d'), base = cv.height, lights = [], win = { w: [], c: [], p: [] };
       let x = rnd() * 10;
       while (x < T - D.w[1] - 4) {
-        const w = D.w[0] + rnd() * (D.w[1] - D.w[0]), h = (D.h[0] + rnd() * (D.h[1] - D.h[0])) * hs;
-        const tiers = [{ x, w, h }];
-        if (rnd() < 0.55) { const iw = w * (0.55 + rnd() * 0.2); tiers.push({ x: x + (w - iw) / 2 + (rnd() - 0.5) * w * 0.12, w: iw, h: h * (1.14 + rnd() * 0.22) }); }
-        if (rnd() < 0.3) { const p = tiers[tiers.length - 1], iw = p.w * 0.45; tiers.push({ x: p.x + (p.w - iw) / 2, w: iw, h: p.h * (1.08 + rnd() * 0.12) }); }
+        const kr = rnd(), ar = li === 0 ? (kr < 0.6 ? 'block' : 'glass') : kr < 0.34 ? 'glass' : kr < 0.62 ? 'block' : kr < 0.82 ? 'deco' : 'low';
+        let w = D.w[0] + rnd() * (D.w[1] - D.w[0]), h = (D.h[0] + rnd() * (D.h[1] - D.h[0])) * hs;
+        if (ar === 'low') { h *= 0.5; w *= 1.15; } else if (ar === 'glass') { h *= 1.08; }
+        w = Math.min(w, T - x - 2);
+        const tint = (rnd() - 0.5) * 0.14, tiers = [{ x, w, h }];
+        if (rnd() < (ar === 'deco' ? 0.95 : ar === 'glass' ? 0.2 : ar === 'low' ? 0 : 0.4)) { const iw = w * (0.55 + rnd() * 0.2); tiers.push({ x: x + (w - iw) / 2 + (rnd() - 0.5) * w * 0.12, w: iw, h: h * (1.14 + rnd() * 0.22) }); }
+        if (rnd() < (ar === 'deco' ? 0.75 : 0.15)) { const p = tiers[tiers.length - 1], iw = p.w * 0.45; tiers.push({ x: p.x + (p.w - iw) / 2, w: iw, h: p.h * (1.08 + rnd() * 0.12) }); }
         for (const r of tiers) {
-          const gx = t.createLinearGradient(0, base - r.h * S, 0, base); gx.addColorStop(0, D.c0); gx.addColorStop(1, D.c1);
-          t.fillStyle = gx; t.fillRect(r.x * S, base - r.h * S, r.w * S, r.h * S);
-          t.fillStyle = 'rgba(0,0,0,.3)'; t.fillRect((r.x + r.w * 0.78) * S, base - r.h * S, r.w * 0.22 * S, r.h * S);       // bò nan lonbraj
-          t.fillStyle = 'rgba(255,120,200,.22)'; t.fillRect(r.x * S, base - r.h * S, Math.max(1, S), r.h * S);               // rim limyè
-          t.fillStyle = 'rgba(255,255,255,.05)'; for (let ly = r.h - 28; ly > 8; ly -= 28) t.fillRect(r.x * S, base - ly * S, r.w * S, Math.max(1, S * 0.8));   // kònich
-          const cols = Math.floor((r.w - 4) / D.cw), rows = Math.floor((r.h - 10) / D.ch), ox = (r.w - cols * D.cw) / 2;
-          for (let rr = 1; rr < rows; rr++) for (let cc = 0; cc < cols; cc++) {
-            const hsh = rnd(); if (hsh > D.lit) continue;
-            const k = rnd() < 0.62 ? win.w : rnd() < 0.7 ? win.c : win.p;
-            k.push((r.x + ox + cc * D.cw + 1) * S, base - (r.h - 6 - rr * D.ch) * S, D.ww * S, D.wh * S);
+          const X = r.x * S, Y = base - r.h * S, Wd = r.w * S, Hh = r.h * S;
+          const gx = t.createLinearGradient(0, Y, 0, base); gx.addColorStop(0, D.c0); gx.addColorStop(1, D.c1);
+          t.fillStyle = gx; t.fillRect(X, Y, Wd, Hh);
+          t.fillStyle = tint > 0 ? 'rgba(255,255,255,' + tint.toFixed(3) + ')' : 'rgba(0,0,0,' + (-tint).toFixed(3) + ')'; t.fillRect(X, Y, Wd, Hh);
+          t.fillStyle = 'rgba(0,0,0,.3)'; t.fillRect(X + Wd * 0.78, Y, Wd * 0.22, Hh);                                       // bò nan lonbraj
+          t.fillStyle = 'rgba(255,120,200,.22)'; t.fillRect(X, Y, Math.max(1, S), Hh);                                       // rim limyè
+          const cols = Math.floor((r.w - 4) / D.cw), rows = Math.floor((r.h - 10) / D.ch), ox = (r.w - cols * D.cw) / 2, fh = D.ch * 2 * S;
+          if (ar === 'glass') {                                                                                           // miray vit: refleksyon, kadriyaj, etaj limine
+            const sg = t.createLinearGradient(X, Y, X + Wd, Y + Hh * 0.7); sg.addColorStop(0, 'rgba(140,210,255,0)'); sg.addColorStop(0.35, 'rgba(140,210,255,.11)'); sg.addColorStop(0.5, 'rgba(255,160,220,.08)'); sg.addColorStop(1, 'rgba(140,210,255,0)');
+            t.fillStyle = sg; t.fillRect(X, Y, Wd, Hh);
+            t.fillStyle = 'rgba(0,0,0,.3)'; for (let ly = fh; ly < Hh; ly += fh) t.fillRect(X, Y + ly, Wd, Math.max(1, S * 0.7));
+            t.fillStyle = 'rgba(0,0,0,.18)'; for (let lx = D.cw * 3 * S; lx < Wd; lx += D.cw * 3 * S) t.fillRect(X + lx, Y, Math.max(1, S * 0.6), Hh);
+            for (let f = 1; f < Math.floor(Hh / fh); f++) if (rnd() < D.lit * 0.95) (rnd() < 0.6 ? win.w : win.c).push(X + Wd * 0.06, Y + f * fh + fh * 0.2, Wd * (0.45 + rnd() * 0.49), fh * 0.55);
+          } else if (ar === 'deco') {                                                                                     // art deco: pilye vètikal + kouwòn néon
+            const pw = Math.max(3 * S, Wd / Math.max(3, Math.round(r.w / 9)));
+            t.fillStyle = 'rgba(255,255,255,.08)'; for (let px = pw; px < Wd - 1; px += pw) t.fillRect(X + px, Y, Math.max(1, S * 0.9), Hh);
+            for (let px = pw * 0.35; px < Wd - pw * 0.5; px += pw) for (let ly = D.ch * 2 * S; ly < Hh - 8 * S; ly += D.ch * 2.2 * S) if (rnd() < D.lit) (rnd() < 0.7 ? win.w : win.c).push(X + px, Y + ly, 1.5 * S, D.ch * 1.4 * S);
+            t.save(); t.shadowColor = '#ff2d75'; t.shadowBlur = 6; t.fillStyle = 'rgba(255,80,150,.9)'; t.fillRect(X, Y, Wd, Math.max(1.5, S * 1.4)); t.restore();
+          } else {                                                                                                        // blòk beton / ba: fenèt etenn + limine, balkon
+            t.fillStyle = 'rgba(10,5,25,.35)'; t.beginPath();
+            for (let rr = 1; rr < rows; rr++) for (let cc = 0; cc < cols; cc++) t.rect((r.x + ox + cc * D.cw + 1) * S, base - (r.h - 6 - rr * D.ch) * S, D.ww * S, D.wh * S);
+            t.fill();
+            t.fillStyle = 'rgba(255,255,255,.07)'; for (let ly = D.ch * 3; ly < r.h; ly += D.ch * 3) t.fillRect(X, base - ly * S, Wd, Math.max(1, S * 0.8));
+            for (let rr = 1; rr < rows; rr++) for (let cc = 0; cc < cols; cc++) {
+              if (rnd() > D.lit) continue;
+              const k = rnd() < 0.62 ? win.w : rnd() < 0.7 ? win.c : win.p;
+              k.push((r.x + ox + cc * D.cw + 1) * S, base - (r.h - 6 - rr * D.ch) * S, D.ww * S, D.wh * S);
+            }
+            if (ar === 'low' || li === 2) { const sh = t.createLinearGradient(0, base - 7 * S, 0, base); sh.addColorStop(0, 'rgba(255,190,120,0)'); sh.addColorStop(1, 'rgba(255,190,120,.3)'); t.fillStyle = sh; t.fillRect(X, base - 7 * S, Wd, 7 * S); }   // vitrin boutik
           }
         }
+        const roof = tiers[tiers.length - 1];
+        if (ar === 'low') { const bw2 = roof.w * 0.5, bx = (roof.x + roof.w * 0.2) * S, by = base - roof.h * S - 12 * S, sc = rnd() < 0.5 ? '#00f5ff' : '#ff2d75';
+          t.fillStyle = '#0a0612'; t.fillRect(bx, by, bw2 * S, 10 * S); t.save(); t.shadowColor = sc; t.shadowBlur = 7; t.fillStyle = sc; for (let q = 0; q < 3; q++) t.fillRect(bx + (2 + q * bw2 * 0.3) * S, by + 3 * S, bw2 * 0.22 * S, 3 * S); t.restore(); }
+        else if (ar === 'block') { t.fillStyle = 'rgba(8,3,16,.9)'; for (let q = 0; q < 3; q++) t.fillRect((roof.x + roof.w * (0.12 + q * 0.28)) * S, base - roof.h * S - 4 * S, roof.w * 0.16 * S, 4 * S); }
         const top = tiers[tiers.length - 1];
-        if (rnd() < 0.4) { const ax = (top.x + top.w / 2) * S, ah = (10 + rnd() * 26) * S; t.strokeStyle = 'rgba(20,10,30,.95)'; t.lineWidth = Math.max(1, S); t.beginPath(); t.moveTo(ax, base - top.h * S); t.lineTo(ax, base - top.h * S - ah); t.stroke(); lights.push(ax, base - top.h * S - ah); }
+        if (rnd() < (ar === 'deco' ? 0.8 : ar === 'low' ? 0.1 : 0.4)) { const ax = (top.x + top.w / 2) * S, ah = (10 + rnd() * 26) * S; t.strokeStyle = 'rgba(20,10,30,.95)'; t.lineWidth = Math.max(1, S); t.beginPath(); t.moveTo(ax, base - top.h * S); t.lineTo(ax, base - top.h * S - ah); t.stroke(); lights.push(ax, base - top.h * S - ah); }
         else if (rnd() < 0.5) { t.fillStyle = D.c1; t.fillRect((top.x + top.w * 0.2) * S, base - top.h * S - 5 * S, top.w * 0.25 * S, 5 * S); }
         if (li > 0 && rnd() < 0.2) {                                                                                         // ansèy néon vètikal
           const sc = rnd() < 0.5 ? '#00f5ff' : '#ff2d75'; t.save(); t.shadowColor = sc; t.shadowBlur = 8; t.fillStyle = sc;
@@ -365,21 +391,38 @@
 
   /* Bilding bò wout (cyberpunk): fasad ak fenèt, limyè sou do */
   function bld(s, o, W, H, S) {
-    const bw = o.w * (0.7 + s.u * 0.6), bh = o.k * (3000 + s.u * 5000) * W / 2, x0 = s.x - bw / 2, y0 = o.y - bh;
+    const u = s.u, ar = u < 0.3 ? 'glass' : u < 0.6 ? 'block' : u < 0.85 ? 'deco' : 'low';
+    const bw = o.w * (0.7 + u * 0.6) * (ar === 'low' ? 1.2 : 1), bh = o.k * (3000 + u * 5000) * W / 2 * (ar === 'low' ? 0.45 : 1), x0 = s.x - bw / 2, y0 = o.y - bh;
+    const vx = W / 2, vy = H / 2, ex = s.sd > 0 ? x0 : x0 + bw, dp = 0.17, fx = ex + (vx - ex) * dp, fyT = y0 + (vy - y0) * dp, fyB = o.y + (vy - o.y) * dp;
     ctx.globalAlpha = Math.max(0.3, 1 - o.z / 52000);
-    const gx = ctx.createLinearGradient(0, y0, 0, o.y); gx.addColorStop(0, s.u > 0.5 ? '#26093a' : '#1a0a30'); gx.addColorStop(1, '#07030f');
+    const sg = ctx.createLinearGradient(0, y0, 0, o.y); sg.addColorStop(0, '#12051f'); sg.addColorStop(1, '#040208');                // fas kote (fonse)
+    ctx.fillStyle = sg; ctx.beginPath(); ctx.moveTo(ex, y0); ctx.lineTo(fx, fyT); ctx.lineTo(fx, fyB); ctx.lineTo(ex, o.y); ctx.closePath(); ctx.fill();
+    const cell = Math.max(7 * S, Math.sqrt(bw * bh / 380)), rows = Math.floor(bh / (cell * 1.25)), seed = Math.floor(u * 1000);
+    ctx.lineWidth = Math.max(1, cell * 0.38); ctx.strokeStyle = 'rgba(255,205,140,.45)'; ctx.beginPath();                              // fenèt sou fas kote a (liy pèspektiv)
+    for (let r = 1; r < rows; r++) { if ((((r * 19349663) ^ (seed * 83492791)) >>> 0) % 100 > 26) continue; const tt = (r * cell * 1.25) / bh; ctx.moveTo(ex + (fx - ex) * 0.15, y0 + bh * tt + (fyT - y0) * 0.15 * (1 - tt) + (fyB - o.y) * 0.15 * tt); ctx.lineTo(ex + (fx - ex) * 0.85, y0 + bh * tt + (fyT - y0) * 0.85 * (1 - tt) + (fyB - o.y) * 0.85 * tt); }
+    ctx.stroke();
+    const gx = ctx.createLinearGradient(0, y0, 0, o.y); gx.addColorStop(0, ar === 'glass' ? '#1d0a3c' : u > 0.5 ? '#26093a' : '#1a0a30'); gx.addColorStop(1, '#07030f');    // fas devan
     ctx.fillStyle = gx; ctx.fillRect(x0, y0, bw, bh);
+    if (ar === 'deco') { const iw = bw * 0.62, ih = bh * 0.14; ctx.fillStyle = gx; ctx.fillRect(x0 + (bw - iw) / 2, y0 - ih, iw, ih); }
+    if (ar === 'glass') { const sh = ctx.createLinearGradient(x0, y0, x0 + bw, y0 + bh * 0.6); sh.addColorStop(0.3, 'rgba(140,210,255,0)'); sh.addColorStop(0.45, 'rgba(140,210,255,.13)'); sh.addColorStop(0.6, 'rgba(255,150,220,.09)'); sh.addColorStop(0.8, 'rgba(140,210,255,0)'); ctx.fillStyle = sh; ctx.fillRect(x0, y0, bw, bh); }
     ctx.fillStyle = 'rgba(255,120,200,.2)'; ctx.fillRect(s.sd > 0 ? x0 : x0 + bw - Math.max(1, S), y0, Math.max(1, S), bh);
-    const cell = Math.max(7 * S, Math.sqrt(bw * bh / 380)), cols = Math.floor(bw / cell), rows = Math.floor(bh / (cell * 1.25)), ww = cell * 0.42, wh = cell * 0.58;
+    const cols = Math.floor(bw / cell), ww = cell * 0.42, wh = cell * 0.58;
     if (cols > 0 && rows > 0) {
-      const wA = [], wC = [], seed = Math.floor(s.u * 1000);
-      for (let r = 1; r < rows; r++) for (let c = 0; c < cols; c++) {
-        const hv = (((c * 73856093) ^ (r * 19349663) ^ (seed * 83492791)) >>> 0) % 100; if (hv > 30) continue;
-        (hv % 3 ? wA : wC).push(x0 + (c + 0.5) * bw / cols - ww / 2, y0 + r * cell * 1.25, ww, wh);
+      const wA = [], wC = [];
+      for (let r = 1; r < rows; r++) {
+        if (ar === 'glass') { const hv = (((r * 73856093) ^ (seed * 83492791)) >>> 0) % 100; if (hv < 34) (hv % 2 ? wA : wC).push(x0 + bw * 0.05, y0 + r * cell * 1.25, bw * (0.5 + (hv % 5) * 0.09), cell * 0.62); continue; }
+        for (let c = 0; c < cols; c++) {
+          const hv = (((c * 73856093) ^ (r * 19349663) ^ (seed * 83492791)) >>> 0) % 100; if (hv > 30) continue;
+          (hv % 3 ? wA : wC).push(x0 + (c + 0.5) * bw / cols - ww / 2, y0 + r * cell * 1.25, ww, wh);
+        }
       }
       for (const [arr, col] of [[wA, 'rgba(255,214,150,.75)'], [wC, 'rgba(160,232,255,.7)']]) { ctx.fillStyle = col; ctx.beginPath(); for (let i = 0; i < arr.length; i += 4) ctx.rect(arr[i], arr[i + 1], arr[i + 2], arr[i + 3]); ctx.fill(); }
+      ctx.strokeStyle = 'rgba(0,0,0,.28)'; ctx.lineWidth = Math.max(1, S * 0.7); ctx.beginPath(); for (let r = 3; r < rows; r += 3) { ctx.moveTo(x0, y0 + r * cell * 1.25 - cell * 0.1); ctx.lineTo(x0 + bw, y0 + r * cell * 1.25 - cell * 0.1); } ctx.stroke();   // balkon / etaj
     }
-    ctx.fillStyle = 'rgba(255,50,70,' + (0.4 + 0.6 * Math.max(0, Math.sin(performance.now() / 450 + s.u * 9))) + ')'; ctx.fillRect(s.x - 1.5 * S, y0 - 3 * S, 3 * S, 3 * S);
+    const sf = Math.min(cell * 1.7, bh * 0.2), stg = ctx.createLinearGradient(0, o.y - sf, 0, o.y); stg.addColorStop(0, 'rgba(255,185,110,0)'); stg.addColorStop(1, 'rgba(255,185,110,.38)');   // vitrin boutik
+    ctx.fillStyle = stg; ctx.fillRect(x0, o.y - sf, bw, sf); ctx.fillStyle = u * 7 % 1 < 0.5 ? 'rgba(0,245,255,.55)' : 'rgba(255,45,117,.55)'; ctx.fillRect(x0, o.y - sf, bw, Math.max(1, S * 1.5));
+    if (u * 11 % 1 < 0.3) { const sc = u * 13 % 1 < 0.5 ? '#00f5ff' : '#ff2d75'; ctx.save(); ctx.shadowColor = sc; ctx.shadowBlur = 8; ctx.fillStyle = sc; ctx.fillRect(s.sd > 0 ? x0 + bw * 0.04 : x0 + bw * 0.9, y0 + bh * 0.25, Math.max(2, 3 * S), bh * 0.3); ctx.restore(); }   // ansèy néon vètikal
+    ctx.fillStyle = 'rgba(255,50,70,' + (0.4 + 0.6 * Math.max(0, Math.sin(performance.now() / 450 + u * 9))) + ')'; ctx.fillRect(s.x - 1.5 * S, y0 - (ar === 'deco' ? bh * 0.14 : 0) - 3 * S, 3 * S, 3 * S);
     ctx.globalAlpha = 1;
   }
 
@@ -459,27 +502,43 @@
       a.vis = true; maxY = a.y;
     }
     const S = Q.s, cyb = currentEnv === 'cyberpunk', GK = !cyb ? [] : Q.lvl === 2 ? [-9, -6, -4, -2.7, -1.9, 1.9, 2.7, 4, 6, 9] : Q.lvl === 1 ? [-4.5, -2.4, 2.4, 4.5] : [];
-    const gl = [];
+    const gl = [], trk = [], wet = [], hq = Q.lvl >= 1, sd0 = Q.lvl === 2, wetRoad = currentEnv === 'rain' || cyb, SHD = { desert: '#a47a4c', snow: '#dfe9f4', rain: '#27333d' }[currentEnv] || '#3a3a44';
     for (let n = N - 1; n >= 0; n--) {
       const a = pr[n], b = pr[n + 1]; if (!a.vis) continue;
       const s = segments[a.idx % 600].color;
       ctx.fillStyle = s.grass; ctx.fillRect(0, b.y, W, a.y - b.y + 1);
       for (const sd of [-1, 1]) {
-        const xa = a.x + a.w * sd * 1.2, xb = b.x + b.w * sd * 1.2, hA = a.k * 115 * H / 2, hB = b.k * 115 * H / 2;
-        ctx.fillStyle = a.idx % 2 ? '#9aa4c0' : '#7f8aa8'; ctx.beginPath(); ctx.moveTo(xa, a.y); ctx.lineTo(xb, b.y); ctx.lineTo(xb, b.y - hB); ctx.lineTo(xa, a.y - hA); ctx.closePath(); ctx.fill();
+        const wx = cyb ? 1.2 : 1.38, hf = cyb ? 1 : 0.42, xa = a.x + a.w * sd * wx, xb = b.x + b.w * sd * wx, hA = a.k * 115 * hf * H / 2, hB = b.k * 115 * hf * H / 2;
+        ctx.fillStyle = cyb ? (a.idx % 2 ? '#9aa4c0' : '#7f8aa8') : (a.idx % 2 ? '#9ba1ac' : '#8a909c'); ctx.beginPath(); ctx.moveTo(xa, a.y); ctx.lineTo(xb, b.y); ctx.lineTo(xb, b.y - hB); ctx.lineTo(xa, a.y - hA); ctx.closePath(); ctx.fill();
         ctx.fillStyle = 'rgba(0,0,0,.32)'; ctx.beginPath(); ctx.moveTo(xa, a.y); ctx.lineTo(xb, b.y); ctx.lineTo(xb, b.y - hB * 0.3); ctx.lineTo(xa, a.y - hA * 0.3); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = a.idx % 4 < 2 ? '#00f5ff' : '#ff2d75'; ctx.beginPath(); ctx.moveTo(xa, a.y - hA); ctx.lineTo(xb, b.y - hB); ctx.lineTo(xb, b.y - hB * 0.82); ctx.lineTo(xa, a.y - hA * 0.82); ctx.closePath(); ctx.fill();
-        if (a.idx % 3 === 0) { ctx.fillStyle = '#161927'; ctx.fillRect(xa - Math.max(1, a.k * 14 * W / 2), a.y - hA, Math.max(2, a.k * 28 * W / 2), hA); }
+        ctx.fillStyle = cyb ? (a.idx % 4 < 2 ? '#00f5ff' : '#ff2d75') : 'rgba(225,230,240,.85)'; ctx.beginPath(); ctx.moveTo(xa, a.y - hA); ctx.lineTo(xb, b.y - hB); ctx.lineTo(xb, b.y - hB * 0.82); ctx.lineTo(xa, a.y - hA * 0.82); ctx.closePath(); ctx.fill();
+        if (cyb && a.idx % 3 === 0) { ctx.fillStyle = '#161927'; ctx.fillRect(xa - Math.max(1, a.k * 14 * W / 2), a.y - hA, Math.max(2, a.k * 28 * W / 2), hA); }
+        else if (!cyb && a.idx % 3 === 0) { ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(xa - Math.max(1, a.k * 5 * W / 2), a.y - hA, Math.max(1, a.k * 10 * W / 2), hA); }   // jwenti beton
       }
       if (cyb && a.w > 2) {
         if (a.idx % 4 === 0) { ctx.fillStyle = 'rgba(255,45,117,.3)'; ctx.fillRect(0, a.y, W, Math.max(1, Q.s)); }
         for (const k of GK) gl.push(a.x + a.w * k, a.y, b.x + b.w * k, b.y);
       }
-      band(a, b, -1, 1, s.road); band(a, b, -1.15, -1, s.rumble); band(a, b, 1, 1.15, s.rumble);
+      const hsh = ((a.idx * 2654435761) >>> 0) % 97;
+      if (!cyb) band(a, b, -1.36, 1.36, SHD);                                                                          // zepòl wout (gravye / nèj / labou)
+      band(a, b, -1, 1, s.road);
+      if (hq) band(a, b, -1, 1, hsh % 4 === 0 ? 'rgba(255,255,255,.015)' : hsh % 4 === 1 ? 'rgba(0,0,0,.038)' : hsh % 4 === 2 ? 'rgba(255,255,255,.01)' : 'rgba(0,0,0,.025)');   // grenn asfalt
+      const rum = cyb ? s.rumble : (a.idx % 6 < 3 ? '#ececf1' : '#c3202c');                                           // kòdon wouj/blan sou wout nòmal
+      band(a, b, -1.15, -1, rum); band(a, b, 1, 1.15, rum);
+      if (hq && hsh < 4) { const u0 = -0.85 + (hsh % 4) * 0.4; band(a, b, u0, u0 + 0.28, 'rgba(0,0,0,.2)'); band(a, b, u0 + 0.02, u0 + 0.26, 'rgba(255,255,255,.03)'); }   // pyès asfalt
       band(a, b, -0.034, -0.012, '#e0b020'); band(a, b, 0.012, 0.034, '#e0b020');
       band(a, b, -0.96, -0.935, 'rgba(255,255,255,.7)'); band(a, b, 0.935, 0.96, 'rgba(255,255,255,.7)');
       if (Math.floor(a.idx / 3) % 2 === 0) { band(a, b, 0.485, 0.515, 'rgba(255,255,255,.62)'); band(a, b, -0.515, -0.485, 'rgba(255,255,255,.62)'); }
+      const zebra = a.idx % 200 < 3 && a.idx > 5;
+      if (zebra) for (let k = 0; k < 12; k++) band(a, b, -0.94 + k * 0.157, -0.94 + k * 0.157 + 0.085, 'rgba(240,240,246,.72)');   // kwazman pyeton
+      if (hq && !zebra && a.w > 5) {
+        const LC = sd0 ? [-0.8, -0.64, -0.36, -0.2, 0.2, 0.36, 0.64, 0.8] : [-0.72, -0.28, 0.28, 0.72], hw = sd0 ? 0.04 : 0.075;      // pis kawo (wou wou machin yo kite)
+        for (const c0 of LC) trk.push(a.x + a.w * (c0 - hw), a.y, a.x + a.w * (c0 + hw), a.y, b.x + b.w * (c0 + hw), b.y, b.x + b.w * (c0 - hw), b.y);
+        if (wetRoad) for (const c0 of [-0.5, 0, 0.5]) wet.push(a.x + a.w * (c0 - 0.1), a.y, a.x + a.w * (c0 + 0.1), a.y, b.x + b.w * (c0 + 0.1), b.y, b.x + b.w * (c0 - 0.1), b.y);
+      }
     }
+    if (trk.length) { ctx.beginPath(); for (let i = 0; i < trk.length; i += 8) { ctx.moveTo(trk[i], trk[i + 1]); ctx.lineTo(trk[i + 2], trk[i + 3]); ctx.lineTo(trk[i + 4], trk[i + 5]); ctx.lineTo(trk[i + 6], trk[i + 7]); ctx.closePath(); } ctx.fillStyle = 'rgba(0,0,0,.16)'; ctx.fill(); }
+    if (wet.length) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.beginPath(); for (let i = 0; i < wet.length; i += 8) { ctx.moveTo(wet[i], wet[i + 1]); ctx.lineTo(wet[i + 2], wet[i + 3]); ctx.lineTo(wet[i + 4], wet[i + 5]); ctx.lineTo(wet[i + 6], wet[i + 7]); ctx.closePath(); } ctx.fillStyle = cyb ? 'rgba(255,60,150,.05)' : 'rgba(110,170,255,.07)'; ctx.fill(); ctx.restore(); }
     if (gl.length) { ctx.save(); ctx.beginPath(); for (let i = 0; i < gl.length; i += 4) { ctx.moveTo(gl[i], gl[i + 1]); ctx.lineTo(gl[i + 2], gl[i + 3]); } ctx.strokeStyle = 'rgba(0,245,255,.28)'; ctx.lineWidth = Math.max(1, S); ctx.stroke(); ctx.restore(); }
     const fc = hexA(e.sky[1]), fg = ctx.createLinearGradient(0, H / 2 - 6 * S, 0, H / 2 + H * 0.16);
     fg.addColorStop(0, fc(0.8)); fg.addColorStop(0.5, fc(0.28)); fg.addColorStop(1, fc(0));
