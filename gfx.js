@@ -4,10 +4,16 @@
   /* Kalite grafik: ba / mwayen / wo -> redui shadowBlur (pi lou sou telefòn fèb) */
   (function () {
     const SH = [0, 0.5, 1];
-    let lvl = +(localStorage.getItem('cyber_q') ?? 2);   // Wo pa defo sou tout aparèy (itilizatè a ka bese l nan Paramèt)
+    const weak = /Android/i.test(navigator.userAgent) && ((navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3);
+    let lvl = +(localStorage.getItem('cyber_q') ?? (weak ? 1 : 2));   // Wo pa defo sou tout aparèy (itilizatè a ka bese l nan Paramèt)
     if (!(lvl >= 0 && lvl <= 2)) lvl = 2;
-    const CAP = [1, 1.5, 2], dpr = () => Math.min(window.devicePixelRatio || 1, CAP[Q.lvl]);
-    const Q = window.CRQ = { lvl, shadow: SH[lvl], s: 1, set(v) { Q.lvl = v; Q.shadow = SH[v]; Q.s = dpr(); try { localStorage.setItem('cyber_q', v); } catch (e) {} if (typeof resize === 'function') resize(); } };
+    const CAP = [1, 1.5, 2], BUD = [0.45e6, 0.8e6, 1.25e6];      // plafon rezolisyon + bidjè pixel (mwens pixel = pi fliyid sou Android)
+    const dpr = () => {
+      const cw = canvas.clientWidth || window.innerWidth, ch = canvas.clientHeight || window.innerHeight;
+      const s = Math.min(window.devicePixelRatio || 1, CAP[Q.lvl], Math.sqrt(BUD[Q.lvl] / Math.max(1, cw * ch)));
+      return Math.max(0.5, s * Q.dyn);
+    };
+    const Q = window.CRQ = { lvl, shadow: SH[lvl], s: 1, dyn: Math.min(1, Math.max(0.55, parseFloat(localStorage.getItem('cyber_dyn')) || 1)), set(v) { Q.lvl = v; Q.shadow = SH[v]; Q.dyn = 1; try { localStorage.removeItem('cyber_dyn'); } catch (e) {} Q.s = dpr(); try { localStorage.setItem('cyber_q', v); } catch (e) {} if (typeof resize === 'function') resize(); } };
     Q.s = dpr();
     const d = typeof CanvasRenderingContext2D !== 'undefined' && Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'shadowBlur');
     if (d && d.set) Object.defineProperty(CanvasRenderingContext2D.prototype, 'shadowBlur', { configurable: true, enumerable: d.enumerable, get: d.get, set(v) { d.set.call(this, v * Q.shadow * Q.s); } });
@@ -414,9 +420,23 @@
     }
   }
 
+
+  /* Rezolisyon dinamik: si jwèt la dèyè (< ~47 fps), li bese rezolisyon an otomatikman, epi li sonje l pou pwochen fwa */
+  let ema = 16.7, cool = 60;
+  function adaptRes(ms) {
+    if (gameState !== 'PLAYING' || !(ms > 0) || ms > 200) return;
+    ema += (ms - ema) * 0.06;
+    if (cool > 0) { cool--; return; }
+    if (ema > 21.5 && Q.dyn > 0.56) {
+      Q.dyn = Math.max(0.55, Q.dyn * 0.88); try { localStorage.setItem('cyber_dyn', Q.dyn.toFixed(2)); } catch (e) {}
+      Q.s = Math.min(window.devicePixelRatio || 1, [1, 1.5, 2][Q.lvl]) * Q.dyn; Q.s = Math.max(0.5, Math.min(Q.s, Math.sqrt([0.45e6, 0.8e6, 1.25e6][Q.lvl] / Math.max(1, canvas.clientWidth * canvas.clientHeight)) * Q.dyn));
+      resize(); ema = 16.7; cool = 90;
+    }
+  }
   window.CRVeh = vehicle; window.CRENV = ENV;
   render = function () {
-    const nowR = performance.now(); rdt = Math.min(3, Math.max(0, (nowR - lastR) / 16.667)); lastR = nowR;
+    const nowR = performance.now(), dtMs = nowR - lastR; rdt = Math.min(3, Math.max(0, dtMs / 16.667)); lastR = nowR;
+    adaptRes(dtMs);
     const W = canvas.width, H = canvas.height, e = ENV[currentEnv] || ENV.cyberpunk;
     ctx.fillStyle = '#05050f'; ctx.fillRect(0, 0, W, H); sky(W, H, e);
     if (!segments.length || (gameState !== 'PLAYING' && gameState !== 'PAUSED' && gameState !== 'GAMEOVER')) return;
