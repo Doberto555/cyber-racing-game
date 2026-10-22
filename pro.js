@@ -74,7 +74,8 @@
 
   /* ---------- Hook update: fizik + son + vibrasyon ---------- */
 
-  let wasHit = false;
+  let wasHit = false, steerSm = 0;
+  const STEER_BASE = { moto: 0.05, machin: 0.04, truck: 0.04, phantom: 0.045, buggy: 0.048, bolt: 0.062 };
   const _update = update;
   const stepUpdate = function () {
     const playing = gameState === 'PLAYING';
@@ -93,16 +94,17 @@
     keys.gas = g; keys.left = l; keys.right = r;
     if (playing && gameState === 'PLAYING') {
       const seg = segments[Math.floor(distance / segLength) % segments.length];
-      // Direksyon: pa vire sou plas (otorite monte ak vitès la)
+      // Direksyon: dou, lise, epi li vin pi mou kou machin lan ap vit (pou ou ka kontwole l a gwo vitès)
       const auth = clamp(speed / 90, 0.15, 1);
-      playerX = px0 + (playerX - px0) * auth;
-      if (ana !== null) playerX += ana * (selectedType === 'moto' ? 0.05 : 0.04) * auth;     // volan / enklinezon (analojik)
-      // Fòs viraj la monte ak kare vitès la: dou a vitès ki ba, men ou santi l a vitès wo
       const turnLoad = Math.min(speed / Math.max(maxSpeed, 1), 1.15);
-      playerX += seg.curve * turnLoad * turnLoad * 0.0042;
       const steerDir = ana !== null ? ana : (r ? 1 : 0) - (l ? 1 : 0);
+      steerSm += (steerDir - steerSm) * 0.24;                                 // lise: machin lan pa vire sèk
+      if (steerDir === 0 && Math.abs(steerSm) < 0.01) steerSm = 0;
       const steerStrength = selectedType === 'bolt' ? 0.010 : selectedType === 'phantom' ? 0.0045 : selectedType === 'buggy' ? 0.0065 : selectedType === 'moto' ? 0.006 : 0.0055;
-      playerX += steerDir * steerStrength * Math.min(1, 0.55 + turnLoad * 0.45);
+      const grip = 1 / (1 + 0.9 * turnLoad * turnLoad);                       // a vitès maksimòm, direksyon an gen apeprè 50% sansibilite
+      playerX = px0 + steerSm * ((STEER_BASE[selectedType] || 0.04) + steerStrength) * auth * grip;
+      // Fòs viraj la monte ak kare vitès la, men li pi dou (te 0.0042) pou ou ka kenbe wout la
+      playerX += seg.curve * turnLoad * turnLoad * 0.0034;
       // Anplitid viraj la chanje piti piti (pa regenere wout la) pou pa gen okenn "sote"
       if (window.CRAMP != null) { const tg = ampFor(gameLevel); if (Math.abs(tg - CRAMP) > 0.003) { CRAMP += (tg - CRAMP) * 0.03; for (const sg of segments) sg.curve = sg.u * CRAMP; } }
       playerX = clamp(playerX, -0.93, 0.93);
@@ -119,7 +121,7 @@
       if (Math.abs(playerX) > 1.05 && fr % 4 === 0) noise(0.08, 0.05);
       const dir = ana !== null ? ana : (r ? 1 : 0) - (l ? 1 : 0);
       lean += (dir - lean) * 0.2;
-    } else lean *= 0.8;
+    } else { lean *= 0.8; steerSm = 0; }
     if (playing && prev.playing) {
       bump('dist', Math.floor(distance), 'max'); bump('coins', sessionCoins, 'max'); bump('lvl', gameLevel, 'max');
       bump('total', Math.max(0, distance - lastDist), 'add'); if (isNitroActive) bump('nitro', 1 / 60, 'add');
@@ -150,7 +152,12 @@
     let n = 0;
     while (acc >= STEP - 0.01 && n < 4) { acc -= STEP; n++; stepUpdate(); }
     if (n === 4) acc = 0;                                 // twò dèyè: pa fè boul nèj
+    window.CRSTEPPED = n > 0;
   };
+
+  /* Pa dessinen frame ki pa gen okenn chanjman fizik (ekran 90/120 Hz): mwens chaj pou Android */
+  const _renderCap = render;
+  render = function () { if (window.CRSTEPPED === false) return; _renderCap(); };
 
   /* ---------- Opsyon nan meni + lòt ---------- */
   document.addEventListener('visibilitychange', () => { if (document.hidden && gameState === 'PLAYING') pauseGame(); });
