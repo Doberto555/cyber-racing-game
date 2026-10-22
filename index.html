@@ -1737,7 +1737,14 @@
       const hsh = ((a.idx * 2654435761) >>> 0) % 97;
       if (!cyb) band(a, b, -1.36, 1.36, SHD);                                                                          // zepòl wout (gravye / nèj / labou)
       band(a, b, -1, 1, s.road);
-      if (hq) band(a, b, -1, 1, hsh % 4 === 0 ? 'rgba(255,255,255,.015)' : hsh % 4 === 1 ? 'rgba(0,0,0,.038)' : hsh % 4 === 2 ? 'rgba(255,255,255,.01)' : 'rgba(0,0,0,.025)');   // grenn asfalt
+      if (hq) {
+        const roadGrad = ctx.createLinearGradient(0, b.y, 0, a.y);
+        roadGrad.addColorStop(0, cyb ? 'rgba(5,8,18,.10)' : 'rgba(3,7,12,.20)');
+        roadGrad.addColorStop(0.48, 'rgba(255,255,255,.025)');
+        roadGrad.addColorStop(1, 'rgba(0,0,0,.13)');
+        band(a, b, -1, 1, roadGrad);
+        band(a, b, -1, 1, hsh % 4 === 0 ? 'rgba(255,255,255,.018)' : hsh % 4 === 1 ? 'rgba(0,0,0,.055)' : hsh % 4 === 2 ? 'rgba(255,255,255,.012)' : 'rgba(0,0,0,.035)');
+      }
       const rum = cyb ? s.rumble : (a.idx % 6 < 3 ? '#ececf1' : '#c3202c');                                           // kòdon wouj/blan sou wout nòmal
       band(a, b, -1.15, -1, rum); band(a, b, 1, 1.15, rum);
       if (hq && hsh < 4) { const u0 = -0.85 + (hsh % 4) * 0.4; band(a, b, u0, u0 + 0.28, 'rgba(0,0,0,.2)'); band(a, b, u0 + 0.02, u0 + 0.26, 'rgba(255,255,255,.03)'); }   // pyès asfalt
