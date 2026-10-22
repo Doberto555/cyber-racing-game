@@ -31,8 +31,7 @@
   }
 
   let autoOn = (localStorage.getItem('cyber_auto') ?? ('ontouchstart' in window ? '1' : '0')) === '1';
-  let tiltOn = localStorage.getItem('cyber_tilt') === '1';
-  let tilt = 0, lean = 0, shakeAmt = 0;
+  let lean = 0, shakeAmt = 0;
   let fr = 0, eng2 = null, eng2g = null, flt = null;
   let diff = +(localStorage.getItem('cyber_diff') ?? 1);
   let prev = { playing: false, coins: 0, shield: false, nitro: 100, lvl: 1, nit: false, speed: 0 };
@@ -80,16 +79,32 @@
   const stepUpdate = function () {
     const playing = gameState === 'PLAYING';
     fr++; if (!playing) engineMute();
+    if (playing && cdLeft > 0) {                                              // kontè 3-2-1 anvan kous la
+      countdownStep(); engineMute(); lastDist = distance;
+      prev = { playing: false, coins: 0, shield: false, nitro, lvl: gameLevel, nit: false, speed: 0 };
+      return;
+    }
     const g = keys.gas, l = keys.left, r = keys.right;
-    if (playing) { if (autoOn && !keys.brake) keys.gas = true; if (tiltOn) keys.left = keys.right = false; }
+    const ctl = window.CRCTRL, ana = ctl && !l && !r ? ctl.read() : null;      // null = bouton flèch / klavye (dijital)
+    if (playing) { if (autoOn && !keys.brake) keys.gas = true; }
+    const px0 = playerX;
     _update();
     if (playing && gameState === 'PLAYING') modeStep();
     keys.gas = g; keys.left = l; keys.right = r;
     if (playing && gameState === 'PLAYING') {
       const seg = segments[Math.floor(distance / segLength) % segments.length];
-      playerX += seg.curve * Math.min(speed / maxSpeed, 1.2) * 0.005;           // fòs santrifij nan viraj
-      if (tiltOn) playerX += tilt * 0.05;
-      if (selectedType === 'bolt') playerX += ((r ? 1 : 0) - (l ? 1 : 0)) * 0.012; else if (selectedType === 'phantom') playerX += ((r ? 1 : 0) - (l ? 1 : 0)) * 0.005; else if (selectedType === 'buggy') playerX += ((r ? 1 : 0) - (l ? 1 : 0)) * 0.008;
+      // Direksyon: pa vire sou plas (otorite monte ak vitès la)
+      const auth = clamp(speed / 90, 0.15, 1);
+      playerX = px0 + (playerX - px0) * auth;
+      if (ana !== null) playerX += ana * (selectedType === 'moto' ? 0.05 : 0.04) * auth;     // volan / enklinezon (analojik)
+      // Fòs viraj la monte ak kare vitès la: dou a vitès ki ba, men ou santi l a vitès wo
+      const turnLoad = Math.min(speed / Math.max(maxSpeed, 1), 1.15);
+      playerX += seg.curve * turnLoad * turnLoad * 0.0042;
+      const steerDir = ana !== null ? ana : (r ? 1 : 0) - (l ? 1 : 0);
+      const steerStrength = selectedType === 'bolt' ? 0.010 : selectedType === 'phantom' ? 0.0045 : selectedType === 'buggy' ? 0.0065 : selectedType === 'moto' ? 0.006 : 0.0055;
+      playerX += steerDir * steerStrength * Math.min(1, 0.55 + turnLoad * 0.45);
+      // Anplitid viraj la chanje piti piti (pa regenere wout la) pou pa gen okenn "sote"
+      if (window.CRAMP != null) { const tg = ampFor(gameLevel); if (Math.abs(tg - CRAMP) > 0.003) { CRAMP += (tg - CRAMP) * 0.03; for (const sg of segments) sg.curve = sg.u * CRAMP; } }
       playerX = clamp(playerX, -0.93, 0.93);
       const hit = Math.abs(playerX) > 0.925;                                    // bò wout (guardrail): ou pa ka kite wout la
       if (hit) {
@@ -102,7 +117,7 @@
       if (keys.brake && speed > 150 && fr % 6 === 0) noise(0.1, 0.04);
       if (Math.abs(lean) > 0.7 && speed / maxSpeed > 0.6 && fr % 9 === 0) noise(0.07, 0.03);
       if (Math.abs(playerX) > 1.05 && fr % 4 === 0) noise(0.08, 0.05);
-      const dir = tiltOn ? tilt : (r ? 1 : 0) - (l ? 1 : 0);
+      const dir = ana !== null ? ana : (r ? 1 : 0) - (l ? 1 : 0);
       lean += (dir - lean) * 0.2;
     } else lean *= 0.8;
     if (playing && prev.playing) {
@@ -138,7 +153,6 @@
   };
 
   /* ---------- Opsyon nan meni + lòt ---------- */
-  window.addEventListener('deviceorientation', e => { tilt = clamp((e.gamma || 0) / 25, -1, 1); });
   document.addEventListener('visibilitychange', () => { if (document.hidden && gameState === 'PLAYING') pauseGame(); });
   const st = document.createElement('style');
   st.textContent = 'html,body{overscroll-behavior:none}.pro-t{background:#070714;color:#00f5ff;border:1px solid #00f5ff;border-radius:6px;padding:4px 12px;font:700 .8rem monospace}.pro-t.off{color:#667;border-color:#445}';
@@ -154,12 +168,6 @@
     paint(); addSetting(b);
   }
   toggle('Gaz otomatik', 'cyber_auto', () => autoOn, v => { autoOn = v; });
-  toggle('Kontwòl enklinezon', 'cyber_tilt', () => tiltOn, async v => {
-    if (v && window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission) {
-      try { if ((await DeviceOrientationEvent.requestPermission()) !== 'granted') return; } catch (e) { return; }
-    }
-    tiltOn = v;
-  });
   /* ---------- Mizik synthwave (kick, bas, arp, hat) ---------- */
   const BASS = [55, 43.65, 65.41, 49], CH = [[220, 261.63, 329.63], [174.61, 220, 261.63], [261.63, 329.63, 392], [196, 246.94, 293.66]];
   startBackgroundMusic = function () {
@@ -263,7 +271,7 @@
     { k: 'coins', t: 'Ranmase {g} pyès nan yon kous', g: [8, 15, 25], r: [8, 14, 22] },
     { k: 'total', t: 'Kouri {g} m an total jodi a', g: [6000, 10000, 16000], r: [8, 14, 22] },
     { k: 'pu', t: 'Pran {g} powerup', g: [2, 4, 6], r: [8, 14, 22] },
-    { k: 'lvl', t: 'Rive nivo {g}', g: [2, 3, 4], r: [8, 14, 22] },
+    { k: 'lvl', t: 'Rive nivo {g}', g: [3, 5, 8], r: [8, 14, 22] },
     { k: 'nitro', t: 'Sèvi ak nitro pandan {g} segonn', g: [8, 15, 25], r: [8, 14, 22] }
   ];
   let M = ld('cyber_missions', null);
@@ -347,6 +355,23 @@
     vrow.appendChild(c);
   });
 
+  /* ---------- Kontè 3-2-1-GO (jwèt la pa pati vit: ou gen tan pare) ---------- */
+  let cdLeft = 0, cdN = 0, cdTimer = 0;
+  const cdEl = document.createElement('div'); cdEl.id = 'cd';
+  cdEl.style.cssText = 'position:absolute;left:0;right:0;top:30%;z-index:14;pointer-events:none;text-align:center;font:900 5rem monospace;font-style:italic;color:#00f5ff;text-shadow:0 0 22px #00f5ff,0 4px 0 #000;opacity:0;transform:scale(1)';
+  gc.appendChild(cdEl);
+  function cdShow(t, col) {
+    cdEl.textContent = t; cdEl.style.color = col || '#00f5ff'; cdEl.style.textShadow = '0 0 22px ' + (col || '#00f5ff') + ',0 4px 0 #000';
+    cdEl.style.transition = 'none'; cdEl.style.opacity = 1; cdEl.style.transform = 'scale(1.35)';
+    void cdEl.offsetWidth; cdEl.style.transition = 'transform .7s ease-out, opacity .25s ease .55s'; cdEl.style.transform = 'scale(.85)'; cdEl.style.opacity = 0.0;
+  }
+  function countdownStep() {
+    cdLeft -= 1 / 60; speed = 0;
+    const n = Math.ceil(Math.max(cdLeft, 0) / 0.8);
+    if (cdLeft <= 0) { cdLeft = 0; cdN = 0; cdShow('GO!', '#55ff55'); tone(880, 0.25, 'square', 0.07, 1320); vib(30); if (window.CRCTRL) CRCTRL.zero(); }
+    else if (n !== cdN) { cdN = n; cdShow(String(n), n === 1 ? '#ffd166' : '#00f5ff'); tone(440, 0.14, 'square', 0.06); }
+  }
+
   /* ---------- Tutorial premye kous (7 segonn, pa bloke kontwòl) ---------- */
   function showTutorial() {
     try { if (localStorage.getItem('cyber_tut')) return; localStorage.setItem('cyber_tut', '1'); } catch (e) { return; }
@@ -362,6 +387,7 @@
   const _sg = startGame;
   startGame = function () {
     _sg();
+    cdLeft = 2.4; cdN = 0; if (window.CRCTRL) CRCTRL.zero();
     timeLeft = T0[diff]; nextCp = CPD; timeUp = false; lastTxt = ''; renderTime();
     hudT.style.display = mode === 1 ? 'flex' : 'none';
     if (selectedType === 'phantom') maxSpeed = 330 + speedLevel * 20; else if (selectedType === 'bolt') maxSpeed = 360 + speedLevel * 20; else if (selectedType === 'buggy') maxSpeed = 315 + speedLevel * 20;

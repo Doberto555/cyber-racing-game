@@ -11,6 +11,9 @@ Choose a vehicle, pick an environment, dodge traffic, collect coins and power-up
 - **Pseudo-3D road rendering** with curves, neon road edges, and a retro skyline
 - **Traffic simulation** with moving vehicles and lane changes
 - **Two game modes:** classic (endless) and time attack (countdown timer, checkpoints add seconds)
+- **Six camera views:** chase, high chase, top, side, hood, and cockpit with live gauges and a steering wheel that turns with you
+- **Three control schemes:** arrow buttons, on-screen steering wheel, or tilt/rotate your phone like a wheel
+- **3-2-1 countdown start** and gentler difficulty ramp with smooth road curves
 - **Collectibles and power-ups:** coins, nitro refills, and shields
 - **Garage progression:** upgrade top speed and nitro power
 - **Synthwave-style audio** and engine sound generated with the Web Audio API

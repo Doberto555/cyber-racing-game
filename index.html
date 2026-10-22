@@ -33,57 +33,6 @@
         .ctrl-btn { width: 50px; height: 50px; background: #13132d; color: #00ffff; border: 2px solid #2a2a5c; border-radius: 50%; font-size: 1.1rem; display: flex; align-items: center; justify-content: center; }
         .ctrl-btn.active { background: #2a2a5c; border-color: #00ffff; }
         #nitro-btn { background: #ff0055; color: white; border-color: #ff3377; }
-        #camera-overlay { position:absolute; inset:0; z-index:3; pointer-events:none; overflow:hidden; display:none; perspective:900px; }
-        #camera-overlay[data-mode="cockpit"], #camera-overlay[data-mode="hood"], #camera-overlay[data-mode="side"], #camera-overlay[data-mode="top"] { display:block; }
-        #camera-overlay .camera-label { position:absolute; top:76px; left:50%; transform:translateX(-50%); padding:5px 10px; border:1px solid rgba(0,245,255,.65); border-radius:7px; color:#00f5ff; background:rgba(4,8,24,.88); font:800 10px monospace; letter-spacing:.12em; white-space:nowrap; box-shadow:0 0 14px rgba(0,245,255,.18); z-index:8; }
-        .cockpit-scene,.hood-scene,.side-scene,.top-scene { display:none; position:absolute; inset:0; overflow:hidden; }
-        #camera-overlay[data-mode="cockpit"] .cockpit-scene,#camera-overlay[data-mode="hood"] .hood-scene,#camera-overlay[data-mode="side"] .side-scene,#camera-overlay[data-mode="top"] .top-scene { display:block; }
-        .cockpit-glass { position:absolute; inset:0 5% 29%; border:8px solid #101626; border-bottom:0; border-radius:48% 48% 4% 4% / 18% 18% 2% 2%; background:linear-gradient(180deg,rgba(30,55,86,.08),rgba(18,35,61,.03) 65%,rgba(0,5,15,.2)); box-shadow:inset 0 0 0 2px rgba(103,135,170,.35),inset 0 0 22px rgba(0,0,0,.4); }
-        .cockpit-mirror { position:absolute; top:24%; width:16%; height:5%; background:linear-gradient(180deg,#64748b,#101827 70%); border:2px solid #0b1020; border-radius:5px 5px 10px 10px; box-shadow:0 3px 5px #000; }
-        .cockpit-mirror-left { left:8%; transform:rotate(-5deg); }.cockpit-mirror-right { right:8%; transform:rotate(5deg); }
-        .cockpit-pillar { position:absolute; top:-3%; bottom:25%; width:7%; background:linear-gradient(90deg,#070a12,#39435a 48%,#0a0e19); box-shadow:0 0 12px #000; }
-        .cockpit-pillar-left { left:2%; transform:rotate(4deg); }.cockpit-pillar-right { right:2%; transform:rotate(-4deg); }
-        .cockpit-dash { position:absolute; left:-12%; right:-12%; bottom:58px; height:28%; border-top:4px solid #5f718d; border-radius:46% 46% 0 0 / 15% 15% 0 0; background:linear-gradient(180deg,#3d4962 0%,#1a2236 16%,#080c17 72%); box-shadow:0 -10px 28px rgba(0,0,0,.72),inset 0 5px 12px rgba(255,255,255,.08); }
-        .dash-topline { position:absolute; top:8%; left:13%; right:13%; height:2px; background:linear-gradient(90deg,transparent,#00eaff,transparent); }
-        .dash-screen { position:absolute; top:22%; left:50%; transform:translateX(-50%); width:25%; height:34%; border:2px solid #394b64; border-radius:5px; background:linear-gradient(145deg,#051a29,#08101f); box-shadow:0 0 10px rgba(0,245,255,.16); display:flex; flex-direction:column; justify-content:center; align-items:center; gap:3px; color:#00f5ff; font:700 7px monospace; }
-        .dash-screen strong { color:#f5f8ff; font-size:10px; letter-spacing:.15em; }
-        .dash-gauge { position:absolute; top:18%; width:16%; aspect-ratio:1; border-radius:50%; border:4px solid #111827; background:radial-gradient(circle,#111d2d 0 46%,#05080f 48%); box-shadow:0 0 0 2px #65738b, inset 0 0 8px #00eaff; display:grid; place-items:center; }
-        .dash-gauge i { position:absolute; width:3px; height:32%; top:18%; left:50%; background:#ff386c; transform:rotate(35deg); transform-origin:bottom; border-radius:2px; }
-        .dash-gauge b { position:absolute; bottom:13%; color:#b8d5ed; font:700 6px monospace; }.gauge-left { left:20%; }.gauge-right { right:20%; }
-        .dash-center { position:absolute; top:62%; left:37%; right:37%; display:flex; justify-content:space-around; }.dash-center span { width:5px;height:5px;border-radius:50%;background:#ff315d;box-shadow:0 0 6px #ff315d; }
-        .cockpit-wheel { position:absolute; width:36%; aspect-ratio:1; bottom:64px; left:50%; transform:translateX(-50%); border:13px solid #0b101b; border-radius:50%; box-shadow:0 0 0 3px #68758c,inset 0 0 0 3px #000,0 4px 18px #000; background:transparent; }
-        .cockpit-wheel:before,.cockpit-wheel:after { content:"";position:absolute;width:42%;height:10px;top:43%;background:linear-gradient(#8291a8,#202a3d);border-radius:5px; }
-        .cockpit-wheel:before { left:1%;transform:rotate(35deg); }.cockpit-wheel:after { right:1%;transform:rotate(-35deg); }
-        .cockpit-wheel i { position:absolute; left:36%;top:32%;width:28%;height:38%;background:linear-gradient(145deg,#39475e,#111827);border:2px solid #68758c;border-radius:5px; }
-        .cockpit-wheel b { position:absolute;top:41%;left:42%;font:900 7px monospace;color:#00f5ff;z-index:2; }
-        .hood-scene { background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.08)); }
-        .hood-scene:after { content:"";position:absolute;bottom:58px;left:12%;width:76%;height:25%;clip-path:polygon(20% 0,80% 0,100% 100%,0 100%);background:linear-gradient(90deg,#090e1b,#29374f 24%,#10192b 50%,#29374f 76%,#090e1b);border-top:3px solid #00eaff;filter:drop-shadow(0 -8px 10px rgba(0,0,0,.6)); }
-        .hood-vent { position:absolute;bottom:17%;left:42%;width:16%;height:3%;z-index:2;background:repeating-linear-gradient(90deg,#070b14 0 4px,#64748b 5px 6px);opacity:.9; }
-        .hood-line { position:absolute;bottom:10%;left:49.7%;width:1px;height:16%;background:rgba(0,245,255,.6);z-index:2; }
-        .side-scene { background:linear-gradient(90deg,rgba(2,5,12,.94),rgba(5,10,23,.12) 30%,rgba(5,10,23,.08) 70%,rgba(2,5,12,.92)); }
-        .side-window { position:absolute;top:18%;left:5%;right:5%;height:42%;border:8px solid #121a2b;border-radius:12px 12px 28px 28px;background:linear-gradient(135deg,rgba(0,245,255,.12),rgba(11,21,40,.06) 40%,rgba(255,45,117,.15));transform:skewY(-3deg);box-shadow:inset 0 0 20px #000; }
-        .side-frame { position:absolute;left:-10%;right:-10%;bottom:58px;height:29%;background:linear-gradient(180deg,#56627a,#161d2d 24%,#060912 80%);clip-path:polygon(0 25%,18% 4%,82% 4%,100% 25%,100% 100%,0 100%);border-top:3px solid #00eaff; }
-        .side-mirror { position:absolute;top:38%;right:5%;width:14%;height:4%;background:#4b5b74;border:3px solid #0b1020;border-radius:8px;transform:rotate(-12deg); }
-        .top-scene { background:rgba(2,5,15,.13); }
-        .top-scene:before { content:"";position:absolute;inset:12% 25% 15%;background:linear-gradient(90deg,rgba(4,9,20,.8),rgba(16,27,48,.72));border-left:2px solid rgba(0,245,255,.6);border-right:2px solid rgba(0,245,255,.6);border-radius:45% 45% 18% 18%;box-shadow:0 0 25px rgba(0,245,255,.15); }
-        .top-car { position:absolute;z-index:2;top:37%;left:50%;width:19%;height:27%;transform:translateX(-50%);background:linear-gradient(90deg,#090d18,#43516c 25%,#1c2b44 50%,#43516c 75%,#090d18);clip-path:polygon(30% 0,70% 0,100% 20%,92% 88%,70% 100%,30% 100%,8% 88%,0 20%);border-radius:10px;box-shadow:0 0 15px #00eaff; }
-        .top-car i { position:absolute;top:20%;left:20%;right:20%;height:28%;background:#071d2c;border:1px solid #00eaff;border-radius:8px; }
-        .top-car b { position:absolute;bottom:15%;left:28%;right:28%;height:18%;background:#101827;border-radius:5px; }
-        .top-scene span { position:absolute;bottom:20%;left:50%;transform:translateX(-50%);font:900 9px monospace;letter-spacing:.3em;color:#00f5ff;text-shadow:0 0 9px #00f5ff; }
-        @media(max-height:600px) { #camera-overlay .camera-label { top:58px; }.cockpit-dash,.side-frame { bottom:58px; } .cockpit-wheel { bottom:60px; } }
-
-        #camera-overlay[data-mode="cockpit"], #camera-overlay[data-mode="hood"], #camera-overlay[data-mode="side"], #camera-overlay[data-mode="top"] { display:block; }
-        #camera-overlay .camera-label { position:absolute; top:76px; left:50%; transform:translateX(-50%); padding:5px 10px; border:1px solid rgba(0,245,255,.65); border-radius:7px; color:#00f5ff; background:rgba(4,8,24,.8); font:800 10px monospace; letter-spacing:.12em; white-space:nowrap; box-shadow:0 0 14px rgba(0,245,255,.18); }
-        #camera-overlay .cockpit-dash { display:none; position:absolute; left:-8%; right:-8%; bottom:65px; height:24%; background:linear-gradient(180deg,#252b43,#090c19 68%); border-top:3px solid #00d9ee; border-radius:48% 48% 0 0 / 18% 18% 0 0; box-shadow:0 -12px 35px rgba(0,0,0,.48); }
-        #camera-overlay .cockpit-wheel { display:none; position:absolute; width:118px; height:118px; bottom:72px; left:50%; transform:translateX(-50%); border:13px solid #171b2b; border-radius:50%; box-shadow:0 0 0 3px #5a6680, inset 0 0 0 3px #000, 0 0 18px rgba(0,245,255,.16); }
-        #camera-overlay .cockpit-wheel:before { content:""; position:absolute; width:72px; height:10px; background:#5a6680; left:10px; top:39px; transform:rotate(35deg); border-radius:5px; }
-        #camera-overlay .cockpit-wheel:after { content:""; position:absolute; width:72px; height:10px; background:#5a6680; right:10px; top:39px; transform:rotate(-35deg); border-radius:5px; }
-        #camera-overlay .hood-shape { display:none; position:absolute; bottom:65px; left:28%; width:44%; height:15%; background:linear-gradient(180deg,#303e59,#080d1d); clip-path:polygon(20% 0,80% 0,100% 100%,0 100%); border-top:3px solid #00f5ff; filter:drop-shadow(0 -4px 10px rgba(0,245,255,.28)); }
-        #camera-overlay[data-mode="cockpit"] .cockpit-dash, #camera-overlay[data-mode="cockpit"] .cockpit-wheel { display:block; }
-        #camera-overlay[data-mode="hood"] .hood-shape { display:block; }
-        #camera-overlay[data-mode="side"] { background:linear-gradient(90deg,rgba(255,45,117,.08),transparent 25%,transparent 75%,rgba(0,245,255,.08)); }
-        #camera-overlay[data-mode="top"] { border:3px solid rgba(0,245,255,.28); box-shadow:inset 0 0 35px rgba(0,245,255,.13); }
-        @media(max-height:600px) { #camera-overlay .cockpit-wheel { width:82px;height:82px;bottom:68px;border-width:9px; } #camera-overlay .cockpit-dash { bottom:62px;height:20%; } #camera-overlay .camera-label { top:58px; } }
         .hidden { display: none !important; }
 
         /* Professional neon UI layer */
@@ -320,17 +269,6 @@
         </div>
 
         <div class="option-box">
-            <span>Ang Kamera:</span>
-            <select id="camera-mode-select" aria-label="Chwazi ang kamera">
-                <option value="chase">Deyò dèyè (Chase)</option>
-                <option value="cockpit">Andedan machin (Cockpit)</option>
-                <option value="hood">Sou kapo (Hood)</option>
-                <option value="side">Sou kote (Side)</option>
-                <option value="top">Anlè machin (Top)</option>
-            </select>
-        </div>
-
-        <div class="option-box">
             <span>Volim Son:</span>
             <input type="range" id="volume-slider" min="0" max="1" step="0.1" value="0.5" onchange="setVolume(this.value)">
         </div>
@@ -430,27 +368,6 @@
     </div>
 
     <canvas id="gameCanvas"></canvas>
-    <div id="camera-overlay" data-mode="chase" aria-hidden="true">
-        <div class="camera-label" id="camera-mode-label">KAMERA: DÈYÈ</div>
-        <div class="cockpit-scene">
-            <div class="cockpit-glass"></div>
-            <div class="cockpit-mirror cockpit-mirror-left"></div>
-            <div class="cockpit-mirror cockpit-mirror-right"></div>
-            <div class="cockpit-pillar cockpit-pillar-left"></div>
-            <div class="cockpit-pillar cockpit-pillar-right"></div>
-            <div class="cockpit-dash">
-                <div class="dash-topline"></div>
-                <div class="dash-screen"><span>CYBER DRIVE</span><strong>SPORT</strong></div>
-                <div class="dash-gauge gauge-left"><i></i><b>RPM</b></div>
-                <div class="dash-gauge gauge-right"><i></i><b>KM/H</b></div>
-                <div class="dash-center"><span></span><span></span><span></span></div>
-            </div>
-            <div class="cockpit-wheel"><i></i><b>CR</b></div>
-        </div>
-        <div class="hood-scene"><div class="hood-vent"></div><div class="hood-line"></div></div>
-        <div class="side-scene"><div class="side-window"></div><div class="side-frame"></div><div class="side-mirror"></div></div>
-        <div class="top-scene"><div class="top-car"><i></i><b></b></div><span>TOP VIEW</span></div>
-    </div>
     <div id="nitro-meter" aria-label="Nivo nitro">
         <span id="nitro-meter-label">NITRO</span>
         <div id="nitro-track"><div id="nitro-fill"></div></div>
@@ -618,18 +535,23 @@
         skyline.push({ x: i * 80 - 400, w: 50 + Math.random() * 50, h: 80 + Math.random() * 120, tw: Math.random() });
     }
 
+    // Anplitid viraj la: dou nan kòmansman, monte piti piti, epi li rete nan yon limit (pa gen viraj brital)
+    const ampFor = lv => Math.min(1.5 + lv * 0.3, 3.6);
+    window.CRAMP = ampFor(1);
     function resetRoad() {
         segments = [];
+        window.CRAMP = ampFor(gameLevel);
         for (let i = 0; i < 600; i++) {
             // Viraj dou: antre piti piti, plato, soti piti piti (pa gen okenn kasè brital)
             let curve = 0;
-            const amp = Math.min(2.2 + gameLevel * 0.5, 6.2);
+            const amp = ampFor(gameLevel);
             for (const [cs, ce, cd, ck] of [[35, 140, 1, 1], [175, 250, -1, 0.9], [285, 395, 1, 1.05], [430, 500, -1, 0.8], [525, 585, 1, 0.9]]) {
                 if (i > cs && i < ce) {
                     const t = (i - cs) / (ce - cs), u = Math.min(1, t / 0.3, (1 - t) / 0.3);
-                    curve += cd * ck * amp * u * u * (3 - 2 * u);
+                    curve += cd * ck * u * u * (3 - 2 * u);
                 }
             }
+            const unit = curve; curve = unit * amp;
             
             let roadColor = '#15152b', grassColor = '#04040f', rumbleColor = '#00ffff';
             if (currentEnv === 'desert') {
@@ -641,7 +563,7 @@
             }
 
             segments.push({
-                index: i,
+                index: i, u: unit,
                 p1: { world: { x: 0, y: 0, z: i * segLength } },
                 p2: { world: { x: 0, y: 0, z: (i + 1) * segLength } },
                 curve: curve,
@@ -820,8 +742,8 @@
     function update() {
         if (gameState !== 'PLAYING') return;
 
-        let newLevel = Math.floor(distance / 1000) + 1;
-        if (newLevel !== gameLevel) { gameLevel = newLevel; resetRoad(); }
+        let newLevel = Math.floor(distance / 4000) + 1;
+        if (newLevel !== gameLevel) { gameLevel = newLevel; }
 
         isNitroActive = keys.nitro && nitro > 0;
         let nitroMultiplier = 1.5 + (nitroLevel * 0.1);
@@ -844,7 +766,7 @@
             }
         } else if (nitro < 100) { nitro += 0.09; }
 
-        if (keys.gas) speed += acceleration;
+        if (keys.gas) speed += acceleration * (0.62 + 0.38 * Math.min(1, speed / 220));
         else if (keys.brake) {
             speed -= braking;
             if (speed > 50) {
@@ -1550,16 +1472,17 @@
     const W = canvas.width, H = canvas.height, e = ENV[currentEnv] || ENV.cyberpunk;
     ctx.fillStyle = '#05050f'; ctx.fillRect(0, 0, W, H); sky(W, H, e);
     if (!segments.length || (gameState !== 'PLAYING' && gameState !== 'PAUSED' && gameState !== 'GAMEOVER')) return;
-    const pz = distance % (600 * segLength), base = Math.floor(pz / segLength), bp = (pz % segLength) / segLength;
+    const LAPD = 600 * segLength, CM = (window.CRCAM && CRCAM.cur()) || { h: 1, x: 0, back: 0, car: true };
+    const pz = (((distance - (CM.back || 0)) % LAPD) + LAPD) % LAPD, base = Math.floor(pz / segLength), bp = (pz % segLength) / segLength;   // kamera ka rekile (back>0) oswa avanse (back<0)
     if (gameState === 'PLAYING') {
       bg += segments[base % 600].curve * speed * 0.004 * rdt;
-      lean += (((keys.right ? 1 : 0) - (keys.left ? 1 : 0)) - lean) * (1 - Math.pow(0.8, rdt));
+      lean += (((window.CRSTEER != null ? CRSTEER : (keys.right ? 1 : 0) - (keys.left ? 1 : 0))) - lean) * (1 - Math.pow(0.8, rdt));
     }
-    const camH = 1250 + hill(pz / segLength), pr = [];
+    const cpx = playerX + CM.x, camH = 1250 * CM.h + hill(pz / segLength), pr = [];   // kamera: wotè, desantre, ak machin vizib oswa pa
     let x = 0, dx = -segments[base % 600].curve * bp, maxY = H;
     for (let n = 0; n <= N; n++) {
       const idx = base + n, z = idx * segLength - pz, k = z > CD ? CD / z : 0;
-      pr.push({ k, ok: k > 0, idx, z, x: W / 2 + k * (-playerX * roadWidth - x) * W / 2, y: H / 2 + k * (camH - hill(idx)) * H / 2, w: k * roadWidth * W / 2, clip: H, vis: false });
+      pr.push({ k, ok: k > 0, idx, z, x: W / 2 + k * (-cpx * roadWidth - x) * W / 2, y: H / 2 + k * (camH - hill(idx)) * H / 2, w: k * roadWidth * W / 2, clip: H, vis: false });
       x += dx; dx += segments[idx % 600].curve;
     }
     for (let n = 0; n < N; n++) {
@@ -1667,8 +1590,9 @@
       ctx.beginPath(); ctx.arc(p.x, p.y, p.size * S, 0, TAU); ctx.fill(); ctx.restore();
     }
     const mo = selectedType === 'moto' || selectedType === 'bolt', pw = mo ? 60 * S : W * (selectedType === 'truck' ? 0.31 : selectedType === 'phantom' ? 0.29 : selectedType === 'buggy' ? 0.3 : 0.27), ph = mo ? 88 * S : pw * (selectedType === 'truck' ? 0.8 : selectedType === 'phantom' ? 0.55 : selectedType === 'buggy' ? 0.7 : 0.66);
-    const px = W / 2, py = H - ph - 58 * S;
-    ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(px, py + ph / 2, pw * 0.62, ph * 0.14, 0, 0, TAU); ctx.fill();
+    const cs = 1 / Math.max(1, CM.h), px = W / 2 + (playerX - cpx) * W * 0.79 * cs, py = H - ph - 58 * S;
+    if (!CM.car) { if (window.CRCAM && CRCAM.overlay) CRCAM.overlay(ctx, W, H, S, lean); return; }       // kamera andedan / kapo: pa dessinen machin nan
+    ctx.save(); ctx.translate(px, py + ph); ctx.scale(cs, cs); ctx.translate(-px, -(py + ph)); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(px, py + ph / 2, pw * 0.62, ph * 0.14, 0, 0, TAU); ctx.fill();
     ctx.translate(px, py + ph / 2); ctx.rotate(lean * (mo ? 0.2 : 0.06)); ctx.translate(-px, -(py + ph / 2));
     vehicle(ctx, px, py, pw, ph, selectedType, vehicleColor, true); ctx.restore();
   };
@@ -1707,8 +1631,7 @@
   }
 
   let autoOn = (localStorage.getItem('cyber_auto') ?? ('ontouchstart' in window ? '1' : '0')) === '1';
-  let tiltOn = localStorage.getItem('cyber_tilt') === '1';
-  let tilt = 0, lean = 0, shakeAmt = 0;
+  let lean = 0, shakeAmt = 0;
   let fr = 0, eng2 = null, eng2g = null, flt = null;
   let diff = +(localStorage.getItem('cyber_diff') ?? 1);
   let prev = { playing: false, coins: 0, shield: false, nitro: 100, lvl: 1, nit: false, speed: 0 };
@@ -1756,19 +1679,32 @@
   const stepUpdate = function () {
     const playing = gameState === 'PLAYING';
     fr++; if (!playing) engineMute();
+    if (playing && cdLeft > 0) {                                              // kontè 3-2-1 anvan kous la
+      countdownStep(); engineMute(); lastDist = distance;
+      prev = { playing: false, coins: 0, shield: false, nitro, lvl: gameLevel, nit: false, speed: 0 };
+      return;
+    }
     const g = keys.gas, l = keys.left, r = keys.right;
-    if (playing) { if (autoOn && !keys.brake) keys.gas = true; if (tiltOn) keys.left = keys.right = false; }
+    const ctl = window.CRCTRL, ana = ctl && !l && !r ? ctl.read() : null;      // null = bouton flèch / klavye (dijital)
+    if (playing) { if (autoOn && !keys.brake) keys.gas = true; }
+    const px0 = playerX;
     _update();
     if (playing && gameState === 'PLAYING') modeStep();
     keys.gas = g; keys.left = l; keys.right = r;
     if (playing && gameState === 'PLAYING') {
       const seg = segments[Math.floor(distance / segLength) % segments.length];
-      // Fòs viraj la monte dousman ak vitès la pou evite mouvman brit.
+      // Direksyon: pa vire sou plas (otorite monte ak vitès la)
+      const auth = clamp(speed / 90, 0.15, 1);
+      playerX = px0 + (playerX - px0) * auth;
+      if (ana !== null) playerX += ana * (selectedType === 'moto' ? 0.05 : 0.04) * auth;     // volan / enklinezon (analojik)
+      // Fòs viraj la monte ak kare vitès la: dou a vitès ki ba, men ou santi l a vitès wo
       const turnLoad = Math.min(speed / Math.max(maxSpeed, 1), 1.15);
-      playerX += seg.curve * turnLoad * 0.0038;
-      const steerDir = tiltOn ? tilt : (r ? 1 : 0) - (l ? 1 : 0);
+      playerX += seg.curve * turnLoad * turnLoad * 0.0042;
+      const steerDir = ana !== null ? ana : (r ? 1 : 0) - (l ? 1 : 0);
       const steerStrength = selectedType === 'bolt' ? 0.010 : selectedType === 'phantom' ? 0.0045 : selectedType === 'buggy' ? 0.0065 : selectedType === 'moto' ? 0.006 : 0.0055;
       playerX += steerDir * steerStrength * Math.min(1, 0.55 + turnLoad * 0.45);
+      // Anplitid viraj la chanje piti piti (pa regenere wout la) pou pa gen okenn "sote"
+      if (window.CRAMP != null) { const tg = ampFor(gameLevel); if (Math.abs(tg - CRAMP) > 0.003) { CRAMP += (tg - CRAMP) * 0.03; for (const sg of segments) sg.curve = sg.u * CRAMP; } }
       playerX = clamp(playerX, -0.93, 0.93);
       const hit = Math.abs(playerX) > 0.925;                                    // bò wout (guardrail): ou pa ka kite wout la
       if (hit) {
@@ -1781,7 +1717,7 @@
       if (keys.brake && speed > 150 && fr % 6 === 0) noise(0.1, 0.04);
       if (Math.abs(lean) > 0.7 && speed / maxSpeed > 0.6 && fr % 9 === 0) noise(0.07, 0.03);
       if (Math.abs(playerX) > 1.05 && fr % 4 === 0) noise(0.08, 0.05);
-      const dir = tiltOn ? tilt : (r ? 1 : 0) - (l ? 1 : 0);
+      const dir = ana !== null ? ana : (r ? 1 : 0) - (l ? 1 : 0);
       lean += (dir - lean) * 0.2;
     } else lean *= 0.8;
     if (playing && prev.playing) {
@@ -1817,7 +1753,6 @@
   };
 
   /* ---------- Opsyon nan meni + lòt ---------- */
-  window.addEventListener('deviceorientation', e => { tilt = clamp((e.gamma || 0) / 25, -1, 1); });
   document.addEventListener('visibilitychange', () => { if (document.hidden && gameState === 'PLAYING') pauseGame(); });
   const st = document.createElement('style');
   st.textContent = 'html,body{overscroll-behavior:none}.pro-t{background:#070714;color:#00f5ff;border:1px solid #00f5ff;border-radius:6px;padding:4px 12px;font:700 .8rem monospace}.pro-t.off{color:#667;border-color:#445}';
@@ -1832,40 +1767,7 @@
     bt.onclick = async () => { await set(!get()); localStorage.setItem(key, get() ? '1' : '0'); paint(); };
     paint(); addSetting(b);
   }
-  // Mòd kamera yo chanje prezantasyon ekran an nan jwèt 2D pseudo-3D la.
-  const cameraSelect = document.getElementById('camera-mode-select');
-  const gameCanvas = document.getElementById('gameCanvas');
-  let cameraMode = localStorage.getItem('cyber_camera_mode') || 'chase';
-  if (cameraSelect) {
-    cameraSelect.value = cameraMode;
-    const applyCameraMode = () => {
-      cameraMode = cameraSelect.value;
-      localStorage.setItem('cyber_camera_mode', cameraMode);
-      const overlay = document.getElementById('camera-overlay');
-      const label = document.getElementById('camera-mode-label');
-      const labels = { chase:'KAMERA: DÈYÈ', cockpit:'KAMERA: ANDAN MACHIN', hood:'KAMERA: SOU KAPO', side:'KAMERA: SOU KOTE', top:'KAMERA: ANLÈ' };
-      if (overlay) overlay.dataset.mode = cameraMode;
-      if (label) label.textContent = labels[cameraMode] || labels.chase;
-      if (!gameCanvas) return;
-      gameCanvas.style.transformOrigin = '50% 80%';
-      gameCanvas.style.transition = 'transform 180ms ease, filter 180ms ease';
-      gameCanvas.style.transform = cameraMode === 'side' ? 'perspective(900px) rotateY(-7deg) scale(1.04)'
-        : cameraMode === 'top' ? 'perspective(900px) rotateX(8deg) scale(1.06)'
-        : cameraMode === 'hood' ? 'perspective(900px) rotateX(-3deg) scale(1.08)'
-        : cameraMode === 'cockpit' ? 'perspective(900px) rotateX(3deg) scale(1.1)'
-        : 'none';
-      gameCanvas.style.filter = cameraMode === 'cockpit' ? 'saturate(1.12) contrast(1.08)' : cameraMode === 'side' ? 'saturate(1.15)' : 'none';
-    };
-    cameraSelect.addEventListener('change', applyCameraMode);
-    applyCameraMode();
-  }
   toggle('Gaz otomatik', 'cyber_auto', () => autoOn, v => { autoOn = v; });
-  toggle('Kontwòl enklinezon', 'cyber_tilt', () => tiltOn, async v => {
-    if (v && window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission) {
-      try { if ((await DeviceOrientationEvent.requestPermission()) !== 'granted') return; } catch (e) { return; }
-    }
-    tiltOn = v;
-  });
   /* ---------- Mizik synthwave (kick, bas, arp, hat) ---------- */
   const BASS = [55, 43.65, 65.41, 49], CH = [[220, 261.63, 329.63], [174.61, 220, 261.63], [261.63, 329.63, 392], [196, 246.94, 293.66]];
   startBackgroundMusic = function () {
@@ -1969,7 +1871,7 @@
     { k: 'coins', t: 'Ranmase {g} pyès nan yon kous', g: [8, 15, 25], r: [8, 14, 22] },
     { k: 'total', t: 'Kouri {g} m an total jodi a', g: [6000, 10000, 16000], r: [8, 14, 22] },
     { k: 'pu', t: 'Pran {g} powerup', g: [2, 4, 6], r: [8, 14, 22] },
-    { k: 'lvl', t: 'Rive nivo {g}', g: [2, 3, 4], r: [8, 14, 22] },
+    { k: 'lvl', t: 'Rive nivo {g}', g: [3, 5, 8], r: [8, 14, 22] },
     { k: 'nitro', t: 'Sèvi ak nitro pandan {g} segonn', g: [8, 15, 25], r: [8, 14, 22] }
   ];
   let M = ld('cyber_missions', null);
@@ -2053,6 +1955,23 @@
     vrow.appendChild(c);
   });
 
+  /* ---------- Kontè 3-2-1-GO (jwèt la pa pati vit: ou gen tan pare) ---------- */
+  let cdLeft = 0, cdN = 0, cdTimer = 0;
+  const cdEl = document.createElement('div'); cdEl.id = 'cd';
+  cdEl.style.cssText = 'position:absolute;left:0;right:0;top:30%;z-index:14;pointer-events:none;text-align:center;font:900 5rem monospace;font-style:italic;color:#00f5ff;text-shadow:0 0 22px #00f5ff,0 4px 0 #000;opacity:0;transform:scale(1)';
+  gc.appendChild(cdEl);
+  function cdShow(t, col) {
+    cdEl.textContent = t; cdEl.style.color = col || '#00f5ff'; cdEl.style.textShadow = '0 0 22px ' + (col || '#00f5ff') + ',0 4px 0 #000';
+    cdEl.style.transition = 'none'; cdEl.style.opacity = 1; cdEl.style.transform = 'scale(1.35)';
+    void cdEl.offsetWidth; cdEl.style.transition = 'transform .7s ease-out, opacity .25s ease .55s'; cdEl.style.transform = 'scale(.85)'; cdEl.style.opacity = 0.0;
+  }
+  function countdownStep() {
+    cdLeft -= 1 / 60; speed = 0;
+    const n = Math.ceil(Math.max(cdLeft, 0) / 0.8);
+    if (cdLeft <= 0) { cdLeft = 0; cdN = 0; cdShow('GO!', '#55ff55'); tone(880, 0.25, 'square', 0.07, 1320); vib(30); if (window.CRCTRL) CRCTRL.zero(); }
+    else if (n !== cdN) { cdN = n; cdShow(String(n), n === 1 ? '#ffd166' : '#00f5ff'); tone(440, 0.14, 'square', 0.06); }
+  }
+
   /* ---------- Tutorial premye kous (7 segonn, pa bloke kontwòl) ---------- */
   function showTutorial() {
     try { if (localStorage.getItem('cyber_tut')) return; localStorage.setItem('cyber_tut', '1'); } catch (e) { return; }
@@ -2068,6 +1987,7 @@
   const _sg = startGame;
   startGame = function () {
     _sg();
+    cdLeft = 2.4; cdN = 0; if (window.CRCTRL) CRCTRL.zero();
     timeLeft = T0[diff]; nextCp = CPD; timeUp = false; lastTxt = ''; renderTime();
     hudT.style.display = mode === 1 ? 'flex' : 'none';
     if (selectedType === 'phantom') maxSpeed = 330 + speedLevel * 20; else if (selectedType === 'bolt') maxSpeed = 360 + speedLevel * 20; else if (selectedType === 'buggy') maxSpeed = 315 + speedLevel * 20;
@@ -2231,6 +2151,301 @@
   document.addEventListener('visibilitychange', kick);
 
   fit(); sizeBg(); kick();
+})();
+
+/* Cyber Run Pro — drive.js : ang kamera (6) + kontwòl (flèch / volan / enklinezon). Chaje APRÈ menu.js */
+(function () {
+  'use strict';
+  const TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const gc = document.getElementById('game-container');
+  const LS = {
+    get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } },
+    set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+  const hexRGB = h => { const n = parseInt((/^#[0-9a-f]{6}$/i.test(h) ? h : '#ff0055').slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+  const mix = (a, b, t) => { const A = hexRGB(a), B = hexRGB(b); return 'rgb(' + A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',') + ')'; };
+  const rr = (c, x, y, w, h, r) => { c.beginPath(); c.roundRect(x, y, w, h, r); };
+
+  /* ---------- CSS + ti mesaj (toast) ---------- */
+  const st = document.createElement('style');
+  st.textContent = [
+    '#cam-btn{position:absolute;right:10px;top:52px;z-index:7;width:38px;height:38px;border-radius:50%;border:1px solid rgba(0,245,255,.5);background:rgba(5,8,24,.78);color:#00f5ff;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;backdrop-filter:blur(6px);touch-action:manipulation}',
+    '#cam-btn:active{background:rgba(0,245,255,.25)}',
+    '#cam-toast{position:absolute;left:50%;top:94px;transform:translateX(-50%);z-index:12;pointer-events:none;padding:5px 12px;border:1px solid rgba(0,245,255,.55);border-radius:8px;background:rgba(4,8,24,.88);color:#00f5ff;font:800 .68rem monospace;letter-spacing:.12em;white-space:nowrap;opacity:0;transition:opacity .25s}',
+    '#wheel-ctl{display:none;pointer-events:auto;position:absolute;left:14px;bottom:4px;width:92px;height:92px;touch-action:none;user-select:none;-webkit-user-select:none;z-index:7;cursor:grab}',
+    '#wheel-ctl svg{width:100%;height:100%;display:block;pointer-events:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.6))}',
+    'body.ctl-wheel #wheel-ctl{display:block}',
+    'body.ctl-wheel #controls .control-group:first-child,body.ctl-tilt #controls .control-group:first-child{visibility:hidden}',
+    '@media (orientation:landscape) and (max-height:520px){#wheel-ctl{width:84px;height:84px;left:max(16px,env(safe-area-inset-left));bottom:8px}#cam-btn{top:44px}}'
+  ].join('');
+  document.head.appendChild(st);
+  const toastEl = document.createElement('div'); toastEl.id = 'cam-toast'; gc.appendChild(toastEl);
+  let toastT = 0;
+  function say(t) { toastEl.textContent = t; toastEl.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => { toastEl.style.opacity = 0; }, 1700); }
+
+  /* ====================================================================
+     1. KAMERA: 6 ang. back>0 = kamera rekile, back<0 = kamera avanse (andedan machin nan).
+        back = 1250*h - 1300 pou machin nan rete poze sou wout la.
+     ==================================================================== */
+  const CAMS = [
+    { id: 'chase', name: 'Deyò dèyè', h: 1, x: 0, back: 0, car: true },
+    { id: 'far', name: 'Deyò anlè', h: 1.5, x: 0, back: 575, car: true },
+    { id: 'top', name: 'Anlè machin', h: 2.4, x: 0, back: 1700, car: true },
+    { id: 'side', name: 'Sou kote', h: 1, x: 0.4, back: 0, car: true },
+    { id: 'hood', name: 'Sou kapo', h: 0.6, x: 0, back: -550, car: false },
+    { id: 'cockpit', name: 'Andedan machin', h: 0.45, x: 0, back: -737, car: false }
+  ];
+  let ci = Math.max(0, CAMS.findIndex(c => c.id === LS.get('cyber_camera_mode', 'chase')));
+  const camSelects = [];
+  function setCam(i, quiet) {
+    ci = (i + CAMS.length) % CAMS.length; LS.set('cyber_camera_mode', CAMS[ci].id);
+    camSelects.forEach(s => { s.value = CAMS[ci].id; });
+    if (!quiet) say('KAMERA: ' + CAMS[ci].name.toUpperCase());
+  }
+
+  /* ---------- Entèryè machin / moto (dessine sou kanvas la) ---------- */
+  function vignette(c, W, H) {
+    const v = c.createRadialGradient(W / 2, H * 0.5, H * 0.3, W / 2, H * 0.5, H * 0.9);
+    v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.4)'); c.fillStyle = v; c.fillRect(0, 0, W, H);
+  }
+  function gauge(c, x, y, r, S, val, neon, label) {
+    const g = c.createRadialGradient(x, y - r * 0.3, r * 0.1, x, y, r);
+    g.addColorStop(0, '#12203a'); g.addColorStop(1, '#04070f');
+    c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill();
+    c.lineWidth = 3 * S; c.strokeStyle = '#46546e'; c.stroke();
+    c.lineWidth = 1.6 * S; c.strokeStyle = 'rgba(190,215,255,.55)';
+    for (let i = 0; i <= 8; i++) { const a = -Math.PI * 1.25 + i * (Math.PI * 1.5 / 8); c.beginPath(); c.moveTo(x + Math.cos(a) * r * 0.74, y + Math.sin(a) * r * 0.74); c.lineTo(x + Math.cos(a) * r * 0.9, y + Math.sin(a) * r * 0.9); c.stroke(); }
+    c.strokeStyle = '#ff2d55'; c.lineWidth = 2 * S; c.beginPath(); c.moveTo(x + Math.cos(-Math.PI * 1.25 + Math.PI * 1.5 * 0.86) * r * 0.74, y + Math.sin(-Math.PI * 1.25 + Math.PI * 1.5 * 0.86) * r * 0.74); c.lineTo(x + Math.cos(-Math.PI * 1.25 + Math.PI * 1.5 * 0.86) * r * 0.9, y + Math.sin(-Math.PI * 1.25 + Math.PI * 1.5 * 0.86) * r * 0.9); c.stroke();
+    const a = -Math.PI * 1.25 + Math.PI * 1.5 * clamp(val, 0, 1);
+    c.strokeStyle = neon; c.lineWidth = 2.4 * S; c.lineCap = 'round'; c.shadowColor = neon; c.shadowBlur = 6 * S;
+    c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * r * 0.82, y + Math.sin(a) * r * 0.82); c.stroke(); c.shadowBlur = 0;
+    c.fillStyle = '#1c2438'; c.beginPath(); c.arc(x, y, r * 0.12, 0, TAU); c.fill();
+    c.fillStyle = 'rgba(180,205,240,.7)'; c.font = '700 ' + Math.round(r * 0.26) + 'px monospace'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(label, x, y + r * 0.5);
+  }
+  function carCockpit(c, W, H, S, lean, neon, sp, col) {
+    const dashY = H * 0.71;
+    for (const sd of [-1, 1]) {                                                    // pilye A
+      const X = x => sd < 0 ? x : W - x, g = c.createLinearGradient(X(0), 0, X(W * 0.2), 0);
+      g.addColorStop(0, '#04060b'); g.addColorStop(0.7, '#0f1628'); g.addColorStop(1, '#27324d');
+      c.fillStyle = g; c.beginPath(); c.moveTo(X(0), 0); c.lineTo(X(W * 0.2), 0); c.lineTo(X(W * 0.075), dashY + 4); c.lineTo(X(0), dashY + 4); c.closePath(); c.fill();
+      c.strokeStyle = 'rgba(0,245,255,.22)'; c.lineWidth = 1.5 * S; c.beginPath(); c.moveTo(X(W * 0.2), 0); c.lineTo(X(W * 0.075), dashY); c.stroke();
+      const mg = c.createLinearGradient(0, H * 0.55, 0, H * 0.65); mg.addColorStop(0, '#223052'); mg.addColorStop(1, '#070a14');   // retwovizè kote
+      c.fillStyle = mg; c.beginPath(); c.moveTo(X(0), H * 0.545); c.lineTo(X(W * 0.125), H * 0.565); c.lineTo(X(W * 0.125), H * 0.635); c.lineTo(X(0), H * 0.65); c.closePath(); c.fill();
+      c.strokeStyle = '#3a4768'; c.lineWidth = 2 * S; c.stroke();
+      c.fillStyle = 'rgba(160,200,255,.12)'; c.beginPath(); c.moveTo(X(W * 0.01), H * 0.555); c.lineTo(X(W * 0.07), H * 0.565); c.lineTo(X(W * 0.03), H * 0.6); c.closePath(); c.fill();
+    }
+    c.fillStyle = '#04060b'; c.beginPath(); c.moveTo(0, 0); c.lineTo(W, 0); c.lineTo(W, H * 0.045); c.quadraticCurveTo(W / 2, H * 0.078, 0, H * 0.045); c.closePath(); c.fill();   // do
+    const mw = W * 0.22, mh = H * 0.056, mx = W / 2 - mw / 2, my = H * 0.088;                                             // retwovizè santral
+    c.fillStyle = '#0a0e19'; c.fillRect(W / 2 - 2.5 * S, H * 0.055, 5 * S, my - H * 0.055 + 3 * S);
+    const rg = c.createLinearGradient(0, my, 0, my + mh); rg.addColorStop(0, '#1d2a48'); rg.addColorStop(1, '#070a14');
+    c.fillStyle = rg; rr(c, mx, my, mw, mh, 9 * S); c.fill(); c.strokeStyle = '#3a4768'; c.lineWidth = 2 * S; c.stroke();
+    c.fillStyle = 'rgba(160,200,255,.13)'; c.beginPath(); c.moveTo(mx + mw * 0.1, my + 3 * S); c.lineTo(mx + mw * 0.4, my + 3 * S); c.lineTo(mx + mw * 0.22, my + mh - 3 * S); c.lineTo(mx + mw * 0.06, my + mh - 3 * S); c.closePath(); c.fill();
+    const dg = c.createLinearGradient(0, dashY - H * 0.04, 0, H);                                                          // tablodbò
+    dg.addColorStop(0, '#46557a'); dg.addColorStop(0.07, '#1f2840'); dg.addColorStop(0.3, '#0a0e1a'); dg.addColorStop(1, '#03040a');
+    c.fillStyle = dg; c.beginPath(); c.moveTo(0, dashY + H * 0.015); c.quadraticCurveTo(W / 2, dashY - H * 0.045, W, dashY + H * 0.015); c.lineTo(W, H); c.lineTo(0, H); c.closePath(); c.fill();
+    c.strokeStyle = neon; c.lineWidth = 2 * S; c.shadowColor = neon; c.shadowBlur = 9 * S;
+    c.beginPath(); c.moveTo(0, dashY + H * 0.015); c.quadraticCurveTo(W / 2, dashY - H * 0.045, W, dashY + H * 0.015); c.stroke(); c.shadowBlur = 0;
+    const R = W * 0.2, wy = H - 62 * S, gy = wy - R * 0.2, gr = W * 0.083, gear = Math.floor(sp * 5), frac = sp * 5 - gear;
+    gauge(c, W / 2 - W * 0.33, gy, gr, S, sp, neon, 'KM/H');
+    gauge(c, W / 2 + W * 0.33, gy, gr, S, clamp(0.3 + 0.55 * frac + (isNitroActive ? 0.12 : 0), 0, 1), neon, 'RPM');
+    c.fillStyle = '#d8ecff'; c.font = '900 ' + Math.round(W * 0.075) + 'px monospace'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.shadowColor = neon; c.shadowBlur = 8 * S; c.fillText(String(Math.round(speed)), W / 2, wy - R - W * 0.045); c.shadowBlur = 0;
+    c.fillStyle = 'rgba(160,190,230,.8)'; c.font = '800 ' + Math.round(W * 0.03) + 'px monospace'; c.textAlign = 'left'; c.fillText('G' + Math.min(5, gear + 1), W / 2 + W * 0.095, wy - R - W * 0.045); c.textAlign = 'center';
+    const rot = clamp(lean, -1, 1) * 1.05;                                                   // volan
+    c.save(); c.translate(W / 2, wy); c.rotate(rot);
+    c.lineWidth = R * 0.2; c.strokeStyle = '#080b14'; c.beginPath(); c.arc(0, 0, R, 0, TAU); c.stroke();
+    c.lineWidth = R * 0.03; c.strokeStyle = 'rgba(255,255,255,.14)'; c.beginPath(); c.arc(0, 0, R + R * 0.075, Math.PI * 1.08, Math.PI * 1.42); c.stroke();
+    c.setLineDash([R * 0.05, R * 0.05]); c.lineWidth = 1.5 * S; c.strokeStyle = 'rgba(255,255,255,.08)'; c.beginPath(); c.arc(0, 0, R, 0, TAU); c.stroke(); c.setLineDash([]);
+    c.fillStyle = neon; c.shadowColor = neon; c.shadowBlur = 6 * S; c.fillRect(-R * 0.035, -R - R * 0.11, R * 0.07, R * 0.22); c.shadowBlur = 0;
+    for (const a of [Math.PI, 0, Math.PI / 2]) {
+      c.save(); c.rotate(a); const sg = c.createLinearGradient(0, -R * 0.08, 0, R * 0.08); sg.addColorStop(0, '#3a4766'); sg.addColorStop(1, '#0d1220');
+      c.fillStyle = sg; c.fillRect(R * 0.2, -R * 0.085, R * 0.74, R * 0.17); c.restore();
+    }
+    const hg = c.createRadialGradient(-R * 0.06, -R * 0.08, R * 0.02, 0, 0, R * 0.32); hg.addColorStop(0, '#34405e'); hg.addColorStop(1, '#0a0e18');
+    c.fillStyle = hg; c.beginPath(); c.arc(0, 0, R * 0.3, 0, TAU); c.fill(); c.lineWidth = 2 * S; c.strokeStyle = '#51628a'; c.stroke();
+    c.fillStyle = neon; c.font = '900 ' + Math.round(R * 0.22) + 'px monospace'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('CR', 0, 0);
+    c.restore();
+    const lg = c.createLinearGradient(0, 0, 0, H * 0.4); lg.addColorStop(0, 'rgba(170,205,255,.07)'); lg.addColorStop(1, 'rgba(170,205,255,0)');
+    c.fillStyle = lg; c.beginPath(); c.moveTo(W * 0.12, 0); c.lineTo(W * 0.5, 0); c.lineTo(W * 0.3, H * 0.4); c.lineTo(W * 0.1, H * 0.4); c.closePath(); c.fill();
+    vignette(c, W, H);
+  }
+  function carHood(c, W, H, S, lean, neon, sp, col) {
+    const top = H * 0.79;
+    const g = c.createLinearGradient(0, top, 0, H); g.addColorStop(0, mix(col, '#ffffff', 0.4)); g.addColorStop(0.16, mix(col, '#ffffff', 0.05)); g.addColorStop(0.6, mix(col, '#000000', 0.55)); g.addColorStop(1, mix(col, '#000000', 0.82));
+    c.fillStyle = g; c.beginPath(); c.moveTo(W * 0.3, top); c.lineTo(W * 0.7, top); c.quadraticCurveTo(W * 0.9, H * 0.9, W * 1.04, H); c.lineTo(-W * 0.04, H); c.quadraticCurveTo(W * 0.1, H * 0.9, W * 0.3, top); c.closePath(); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.16)'; c.beginPath(); c.moveTo(W * 0.34, top + 2 * S); c.lineTo(W * 0.5, top + 2 * S); c.lineTo(W * 0.42, H * 0.86); c.lineTo(W * 0.2, H * 0.9); c.closePath(); c.fill();
+    c.strokeStyle = 'rgba(0,0,0,.45)'; c.lineWidth = 2 * S; c.beginPath(); c.moveTo(W * 0.5, top); c.lineTo(W * 0.5, H); c.moveTo(W * 0.4, top); c.lineTo(W * 0.3, H); c.moveTo(W * 0.6, top); c.lineTo(W * 0.7, H); c.stroke();
+    c.strokeStyle = neon; c.lineWidth = 2 * S; c.shadowColor = neon; c.shadowBlur = 8 * S;
+    c.beginPath(); c.moveTo(W * 0.3, top); c.lineTo(W * 0.7, top); c.stroke(); c.shadowBlur = 0;
+    const sh = c.createLinearGradient(0, top - H * 0.05, 0, top); sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,.35)'); c.fillStyle = sh; c.fillRect(W * 0.28, top - H * 0.05, W * 0.44, H * 0.05);
+    vignette(c, W, H);
+  }
+  function motoView(c, W, H, S, lean, neon, sp, col, cockpit) {
+    const cx = W / 2;
+    const tg = c.createLinearGradient(0, H * 0.84, 0, H); tg.addColorStop(0, mix(col, '#ffffff', 0.35)); tg.addColorStop(0.3, col); tg.addColorStop(1, mix(col, '#000000', 0.8));
+    c.fillStyle = tg; c.beginPath(); c.moveTo(cx - W * 0.27, H + 60 * S); c.quadraticCurveTo(cx - W * 0.2, H * 0.865, cx, H * 0.85); c.quadraticCurveTo(cx + W * 0.2, H * 0.865, cx + W * 0.27, H + 60 * S); c.closePath(); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.2)'; c.beginPath(); c.moveTo(cx - W * 0.12, H * 0.865); c.quadraticCurveTo(cx - W * 0.03, H * 0.855, cx + W * 0.02, H * 0.86); c.lineTo(cx - W * 0.02, H * 0.9); c.lineTo(cx - W * 0.16, H * 0.92); c.closePath(); c.fill();
+    c.save(); c.translate(cx, H * 0.93); c.rotate(clamp(lean, -1, 1) * 0.3);                                               // gidon
+    c.lineCap = 'round'; c.strokeStyle = '#0b0f19'; c.lineWidth = 11 * S; c.beginPath(); c.moveTo(-W * 0.45, 0); c.lineTo(W * 0.45, 0); c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,.13)'; c.lineWidth = 2 * S; c.beginPath(); c.moveTo(-W * 0.4, -3 * S); c.lineTo(W * 0.4, -3 * S); c.stroke();
+    for (const sd of [-1, 1]) {
+      c.strokeStyle = '#151a28'; c.lineWidth = 15 * S; c.beginPath(); c.moveTo(sd * W * 0.36, 0); c.lineTo(sd * W * 0.47, 0); c.stroke();
+      c.strokeStyle = '#8d9ab8'; c.lineWidth = 3 * S; c.beginPath(); c.moveTo(sd * W * 0.35, -9 * S); c.lineTo(sd * W * 0.2, -24 * S); c.stroke();
+      if (cockpit) {
+        c.strokeStyle = '#1c2438'; c.lineWidth = 3.5 * S; c.beginPath(); c.moveTo(sd * W * 0.42, -4 * S); c.lineTo(sd * W * 0.44, -H * 0.16); c.stroke();
+        const mx = sd * W * 0.44, my = -H * 0.19, mg = c.createLinearGradient(0, my - 16 * S, 0, my + 16 * S); mg.addColorStop(0, '#2a3a60'); mg.addColorStop(1, '#070a14');
+        c.fillStyle = mg; c.beginPath(); c.ellipse(mx, my, W * 0.065, H * 0.028, sd * 0.25, 0, TAU); c.fill(); c.strokeStyle = '#3a4768'; c.lineWidth = 2.5 * S; c.stroke();
+        c.fillStyle = 'rgba(170,205,255,.18)'; c.beginPath(); c.ellipse(mx - sd * W * 0.02, my - H * 0.008, W * 0.025, H * 0.01, sd * 0.25, 0, TAU); c.fill();
+      }
+    }
+    c.restore();
+    if (cockpit) {                                                                                                         // enstriman
+      const r = W * 0.115, y = H * 0.885, g = c.createRadialGradient(cx, y - r * 0.3, r * 0.1, cx, y, r); g.addColorStop(0, '#12203a'); g.addColorStop(1, '#04070f');
+      c.fillStyle = g; c.beginPath(); c.arc(cx, y, r, 0, TAU); c.fill(); c.lineWidth = 3 * S; c.strokeStyle = '#46546e'; c.stroke();
+      c.lineWidth = 5 * S; c.lineCap = 'round'; c.strokeStyle = 'rgba(255,255,255,.1)'; c.beginPath(); c.arc(cx, y, r * 0.8, Math.PI * 0.75, Math.PI * 2.25); c.stroke();
+      c.strokeStyle = neon; c.shadowColor = neon; c.shadowBlur = 8 * S; c.beginPath(); c.arc(cx, y, r * 0.8, Math.PI * 0.75, Math.PI * (0.75 + 1.5 * clamp(sp, 0, 1))); c.stroke(); c.shadowBlur = 0;
+      c.fillStyle = '#e6f2ff'; c.font = '900 ' + Math.round(r * 0.62) + 'px monospace'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(Math.round(speed)), cx, y - r * 0.05);
+      c.fillStyle = 'rgba(160,190,230,.7)'; c.font = '700 ' + Math.round(r * 0.2) + 'px monospace'; c.fillText('KM/H', cx, y + r * 0.45);
+    }
+    vignette(c, W, H);
+  }
+  function overlay(c, W, H, S, lean) {
+    const id = CAMS[ci].id, ty = selectedType, moto = ty === 'moto' || ty === 'bolt', neon = isNitroActive ? '#ff2d75' : '#00f5ff';
+    const sp = clamp(speed / Math.max(maxSpeed, 1), 0, 1.25), col = vehicleColor || '#ff0055';
+    c.save(); c.shadowBlur = 0; c.globalAlpha = 1; c.lineCap = 'butt';
+    if (moto) { c.translate(0, -50 * S); motoView(c, W, H, S, lean, neon, sp, col, id === 'cockpit'); }
+    else if (id === 'cockpit') carCockpit(c, W, H, S, lean, neon, sp, col);
+    else carHood(c, W, H, S, lean, neon, sp, col);
+    c.restore();
+  }
+  window.CRCAM = { cur: () => CAMS[ci], list: CAMS, index: () => ci, set: setCam, next: () => setCam(ci + 1), overlay };
+
+  /* ---------- Bouton kamera nan HUD ---------- */
+  const camBtn = document.createElement('button'); camBtn.id = 'cam-btn'; camBtn.setAttribute('aria-label', 'Chanje kamera');
+  camBtn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+  camBtn.onclick = () => CRCAM.next();
+  gc.appendChild(camBtn);
+  addEventListener('keydown', e => { if ((e.key === 'c' || e.key === 'C') && !e.ctrlKey && !e.metaKey && gameState === 'PLAYING') CRCAM.next(); });
+
+  /* ====================================================================
+     2. KONTWÒL: flèch (bouton) / volan sou ekran / enklinezon (vire telefòn)
+     ==================================================================== */
+  let mode = LS.get('cyber_ctrl', LS.get('cyber_tilt', '0') === '1' ? 'tilt' : 'arrows');
+  if (!['arrows', 'wheel', 'tilt'].includes(mode)) mode = 'arrows';
+  const ctlSelects = [];
+  let lastAna = 0;
+
+  /* -- Volan sou ekran -- */
+  const wheelEl = document.createElement('div'); wheelEl.id = 'wheel-ctl'; wheelEl.setAttribute('aria-label', 'Volan');
+  wheelEl.innerHTML = '<svg viewBox="0 0 100 100"><g id="wheel-rot"><circle cx="50" cy="50" r="42" fill="none" stroke="#0b0f19" stroke-width="12"/><circle cx="50" cy="50" r="42" fill="none" stroke="#4a5a7c" stroke-width="1.5" stroke-dasharray="3 3" opacity=".6"/>' +
+    '<rect x="47" y="3" width="6" height="11" rx="2" fill="#00f5ff"/><path d="M10 47h24v6H10zM66 47h24v6H66zM47 66h6v24h-6z" fill="#2a3552"/><circle cx="50" cy="50" r="14" fill="#141b2e" stroke="#51628a" stroke-width="2"/>' +
+    '<text x="50" y="54" text-anchor="middle" font-family="monospace" font-weight="900" font-size="11" fill="#00f5ff">CR</text></g></svg>';
+  const ctrls = document.getElementById('controls'); if (ctrls) ctrls.appendChild(wheelEl);
+  const wrot = wheelEl.querySelector('#wheel-rot');
+  const MAXR = 100 * Math.PI / 180;
+  let wRot = 0, wDrag = false, wA0 = 0, wR0 = 0, wRaf = 0;
+  const paintWheel = () => { wrot.style.transformOrigin = '50% 50%'; wrot.style.transformBox = 'fill-box'; wrot.style.transform = 'rotate(' + (wRot * 180 / Math.PI).toFixed(1) + 'deg)'; };
+  const ang = e => { const r = wheelEl.getBoundingClientRect(); return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)); };
+  function spring() { wRaf = 0; if (wDrag) return; wRot *= 0.8; if (Math.abs(wRot) < 0.004) wRot = 0; else wRaf = requestAnimationFrame(spring); paintWheel(); }
+  wheelEl.addEventListener('pointerdown', e => { e.preventDefault(); wDrag = true; wA0 = ang(e); wR0 = wRot; try { wheelEl.setPointerCapture(e.pointerId); } catch (_) {} });
+  wheelEl.addEventListener('pointermove', e => {
+    if (!wDrag) return; let d = ang(e) - wA0; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU;
+    wRot = clamp(wR0 + d, -MAXR, MAXR); paintWheel();
+  });
+  const wUp = () => { wDrag = false; if (!wRaf) wRaf = requestAnimationFrame(spring); };
+  wheelEl.addEventListener('pointerup', wUp); wheelEl.addEventListener('pointercancel', wUp); wheelEl.addEventListener('lostpointercapture', wUp);
+  wheelEl.addEventListener('contextmenu', e => e.preventDefault());
+
+  /* -- Enklinezon: vire telefòn lan tankou yon volan (gravite nan plan ekran an) -- */
+  let tZero = null, tSm = 0, tHas = false, tFlip = /iPhone|iPad|iPod/.test(navigator.userAgent), tRaw = null, tGranted = false;
+  const screenAngle = () => { const a = screen.orientation && typeof screen.orientation.angle === 'number' ? screen.orientation.angle : (typeof window.orientation === 'number' ? window.orientation : 0); return ((a % 360) + 360) % 360; };
+  function planeAngle(g, flip) {
+    let gx = flip ? -g.x : g.x, gy = flip ? -g.y : g.y;
+    const a = screenAngle(); let sx, sy;
+    if (a === 90) { sx = -gy; sy = gx; } else if (a === 270) { sx = gy; sy = -gx; } else if (a === 180) { sx = -gx; sy = -gy; } else { sx = gx; sy = gy; }
+    return { th: Math.atan2(-sx, sy) * 180 / Math.PI, up: sy };
+  }
+  function onMotion(e) {
+    const g = e.accelerationIncludingGravity; if (!g || g.x == null || g.y == null) return;
+    tHas = true; tRaw = { x: g.x, y: g.y };
+  }
+  let tListening = false;
+  function listenTilt() { if (!tListening) { tListening = true; addEventListener('devicemotion', onMotion); } }
+  async function askTiltPermission() {
+    const R = window.DeviceMotionEvent && DeviceMotionEvent.requestPermission;
+    if (R) { try { const r = await R.call(DeviceMotionEvent); tGranted = r === 'granted'; } catch (e) { tGranted = false; } }
+    else tGranted = true;
+    return tGranted;
+  }
+  function zero() {
+    tZero = null; tSm = 0;
+    if (tRaw) {                                                                                // sans gravite: fè l konsa "anwo" toujou pozitif
+      const f = planeAngle(tRaw, false); tFlip = f.up < 0;
+      tZero = planeAngle(tRaw, tFlip).th;
+    }
+  }
+  function readTilt() {
+    if (!tRaw) return 0;
+    const p = planeAngle(tRaw, tFlip);
+    if (tZero == null) { tZero = p.th; }
+    let d = p.th - tZero; while (d > 180) d -= 360; while (d < -180) d += 360;
+    tSm += (d - tSm) * 0.35;
+    const n = clamp(tSm / 28, -1, 1), dz = 0.07;
+    if (Math.abs(n) < dz) return 0;
+    return Math.sign(n) * Math.pow((Math.abs(n) - dz) / (1 - dz), 1.15);
+  }
+
+  function read() {
+    if (mode === 'wheel') { const n = clamp(wRot / MAXR * 1.08, -1, 1); lastAna = Math.abs(n) < 0.04 ? 0 : n; return lastAna; }
+    if (mode === 'tilt') { lastAna = readTilt(); return lastAna; }
+    lastAna = 0; return null;
+  }
+  Object.defineProperty(window, 'CRSTEER', { configurable: true, get() { return mode !== 'arrows' && !keys.left && !keys.right ? lastAna : null; } });
+  window.CRCTRL = { read, zero, mode: () => mode };
+
+  async function setMode(m, quiet) {
+    if (m === 'tilt') {
+      listenTilt();
+      if (!(await askTiltPermission())) { say('PÈMISYON REFIZE'); m = 'arrows'; }
+      else {
+        tHas = false; tRaw = null;
+        setTimeout(() => { if (mode === 'tilt' && !tHas) { say('PA GEN KAPTÈ ENKLINEZON: FLÈCH YO REVINI'); setMode('arrows', true); } }, 1600);
+      }
+    }
+    mode = m; LS.set('cyber_ctrl', mode); LS.set('cyber_tilt', mode === 'tilt' ? '1' : '0');
+    document.body.classList.toggle('ctl-wheel', mode === 'wheel'); document.body.classList.toggle('ctl-tilt', mode === 'tilt');
+    ctlSelects.forEach(s => { s.value = mode; });
+    wRot = 0; paintWheel(); zero();
+    if (!quiet) say('KONTWÒL: ' + ({ arrows: 'FLÈCH', wheel: 'VOLAN', tilt: 'VIRE TELEFÒN' })[mode]);
+  }
+  document.addEventListener('pointerdown', () => { if (mode === 'tilt' && !tGranted) askTiltPermission(); }, true);     // iOS: pèmisyon sou yon jès itilizatè
+  if (mode === 'tilt') {                                                                          // mòd sere: pèmisyon iOS mande nan premye tape a
+    listenTilt();
+    setTimeout(() => { if (mode === 'tilt' && !tHas && !(window.DeviceMotionEvent && DeviceMotionEvent.requestPermission)) { mode = 'arrows'; LS.set('cyber_ctrl', 'arrows'); document.body.classList.remove('ctl-tilt'); ctlSelects.forEach(x => { x.value = 'arrows'; }); } }, 2500);
+  }
+  document.body.classList.toggle('ctl-wheel', mode === 'wheel'); document.body.classList.toggle('ctl-tilt', mode === 'tilt');
+
+  /* ====================================================================
+     3. Opsyon nan Paramèt ak nan meni Pòz
+     ==================================================================== */
+  function selectBox(label, opts, get, set, bag) {
+    const b = document.createElement('div'); b.className = 'option-box';
+    const sp = document.createElement('span'); sp.textContent = label;
+    const sel = document.createElement('select'); sel.setAttribute('aria-label', label);
+    opts.forEach(([v, n]) => { const o = document.createElement('option'); o.value = v; o.textContent = n; sel.appendChild(o); });
+    sel.value = get(); sel.onchange = () => set(sel.value);
+    b.append(sp, sel); bag.push(sel); return b;
+  }
+  const camOpts = CAMS.map(c => [c.id, c.name]);
+  const ctlOpts = [['arrows', 'Bouton flèch'], ['wheel', 'Volan sou ekran'], ['tilt', 'Vire telefòn']];
+  const ss = document.getElementById('settings-screen'), sback = ss && ss.querySelector('.ss-back'), ps = document.getElementById('pause-screen'), presume = ps && ps.querySelector('.btn');
+  const mk = () => [
+    selectBox('Ang kamera:', camOpts, () => CAMS[ci].id, v => setCam(CAMS.findIndex(c => c.id === v)), camSelects),
+    selectBox('Kontwòl:', ctlOpts, () => mode, v => setMode(v), ctlSelects)
+  ];
+  if (ss && sback) mk().forEach(b => ss.insertBefore(b, sback));
+  if (ps && presume) mk().forEach(b => ps.insertBefore(b, presume));
+  paintWheel();
 })();
 
 </script>

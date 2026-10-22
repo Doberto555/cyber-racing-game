@@ -420,16 +420,17 @@
     const W = canvas.width, H = canvas.height, e = ENV[currentEnv] || ENV.cyberpunk;
     ctx.fillStyle = '#05050f'; ctx.fillRect(0, 0, W, H); sky(W, H, e);
     if (!segments.length || (gameState !== 'PLAYING' && gameState !== 'PAUSED' && gameState !== 'GAMEOVER')) return;
-    const pz = distance % (600 * segLength), base = Math.floor(pz / segLength), bp = (pz % segLength) / segLength;
+    const LAPD = 600 * segLength, CM = (window.CRCAM && CRCAM.cur()) || { h: 1, x: 0, back: 0, car: true };
+    const pz = (((distance - (CM.back || 0)) % LAPD) + LAPD) % LAPD, base = Math.floor(pz / segLength), bp = (pz % segLength) / segLength;   // kamera ka rekile (back>0) oswa avanse (back<0)
     if (gameState === 'PLAYING') {
       bg += segments[base % 600].curve * speed * 0.004 * rdt;
-      lean += (((keys.right ? 1 : 0) - (keys.left ? 1 : 0)) - lean) * (1 - Math.pow(0.8, rdt));
+      lean += (((window.CRSTEER != null ? CRSTEER : (keys.right ? 1 : 0) - (keys.left ? 1 : 0))) - lean) * (1 - Math.pow(0.8, rdt));
     }
-    const camH = 1250 + hill(pz / segLength), pr = [];
+    const cpx = playerX + CM.x, camH = 1250 * CM.h + hill(pz / segLength), pr = [];   // kamera: wotè, desantre, ak machin vizib oswa pa
     let x = 0, dx = -segments[base % 600].curve * bp, maxY = H;
     for (let n = 0; n <= N; n++) {
       const idx = base + n, z = idx * segLength - pz, k = z > CD ? CD / z : 0;
-      pr.push({ k, ok: k > 0, idx, z, x: W / 2 + k * (-playerX * roadWidth - x) * W / 2, y: H / 2 + k * (camH - hill(idx)) * H / 2, w: k * roadWidth * W / 2, clip: H, vis: false });
+      pr.push({ k, ok: k > 0, idx, z, x: W / 2 + k * (-cpx * roadWidth - x) * W / 2, y: H / 2 + k * (camH - hill(idx)) * H / 2, w: k * roadWidth * W / 2, clip: H, vis: false });
       x += dx; dx += segments[idx % 600].curve;
     }
     for (let n = 0; n < N; n++) {
@@ -537,8 +538,9 @@
       ctx.beginPath(); ctx.arc(p.x, p.y, p.size * S, 0, TAU); ctx.fill(); ctx.restore();
     }
     const mo = selectedType === 'moto' || selectedType === 'bolt', pw = mo ? 60 * S : W * (selectedType === 'truck' ? 0.31 : selectedType === 'phantom' ? 0.29 : selectedType === 'buggy' ? 0.3 : 0.27), ph = mo ? 88 * S : pw * (selectedType === 'truck' ? 0.8 : selectedType === 'phantom' ? 0.55 : selectedType === 'buggy' ? 0.7 : 0.66);
-    const px = W / 2, py = H - ph - 58 * S;
-    ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(px, py + ph / 2, pw * 0.62, ph * 0.14, 0, 0, TAU); ctx.fill();
+    const cs = 1 / Math.max(1, CM.h), px = W / 2 + (playerX - cpx) * W * 0.79 * cs, py = H - ph - 58 * S;
+    if (!CM.car) { if (window.CRCAM && CRCAM.overlay) CRCAM.overlay(ctx, W, H, S, lean); return; }       // kamera andedan / kapo: pa dessinen machin nan
+    ctx.save(); ctx.translate(px, py + ph); ctx.scale(cs, cs); ctx.translate(-px, -(py + ph)); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(px, py + ph / 2, pw * 0.62, ph * 0.14, 0, 0, TAU); ctx.fill();
     ctx.translate(px, py + ph / 2); ctx.rotate(lean * (mo ? 0.2 : 0.06)); ctx.translate(-px, -(py + ph / 2));
     vehicle(ctx, px, py, pw, ph, selectedType, vehicleColor, true); ctx.restore();
   };

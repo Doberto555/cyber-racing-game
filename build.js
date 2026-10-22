@@ -5,7 +5,7 @@ const fs = require('fs'), path = require('path');
 const rd = f => fs.readFileSync(path.join(__dirname, f), 'utf8');
 const out = path.join(__dirname, 'dist');
 let h = rd('index.old.html');
-const js = (rd('gfx.js') + '\n' + rd('pro.js') + '\n' + rd('menu.js')).replace(/<\/script/gi, '<\\/script');
+const js = (rd('gfx.js') + '\n' + rd('pro.js') + '\n' + rd('menu.js') + '\n' + rd('drive.js')).replace(/<\/script/gi, '<\\/script');
 
 const fixes = [
   ['let cameraX = playerX * roadWidth - x;', 'let cameraX = -playerX * roadWidth - x;'],
@@ -34,4 +34,4 @@ h.split('\n').forEach((l, i) => {
   if (m.length) { bad++; console.warn('EMOJI liy ' + (i + 1) + ': ' + m.join(' ') + '  | ' + l.trim().slice(0, 70)); }
 });
 console.log('Build OK -> dist/index.html (' + (h.length / 1024).toFixed(1) + ' KB)' + (bad ? ' | ' + bad + ' liy ak emoji' : ' | pa gen emoji'));
-if (bad && process.argv.includes('--strict')) process.exit(1);
+if (bad && process.argv.includes('--strict')) process.exit(1);

@@ -535,18 +535,23 @@
         skyline.push({ x: i * 80 - 400, w: 50 + Math.random() * 50, h: 80 + Math.random() * 120, tw: Math.random() });
     }
 
+    // Anplitid viraj la: dou nan kòmansman, monte piti piti, epi li rete nan yon limit (pa gen viraj brital)
+    const ampFor = lv => Math.min(1.5 + lv * 0.3, 3.6);
+    window.CRAMP = ampFor(1);
     function resetRoad() {
         segments = [];
+        window.CRAMP = ampFor(gameLevel);
         for (let i = 0; i < 600; i++) {
             // Viraj dou: antre piti piti, plato, soti piti piti (pa gen okenn kasè brital)
             let curve = 0;
-            const amp = Math.min(2.2 + gameLevel * 0.5, 6.2);
+            const amp = ampFor(gameLevel);
             for (const [cs, ce, cd, ck] of [[35, 140, 1, 1], [175, 250, -1, 0.9], [285, 395, 1, 1.05], [430, 500, -1, 0.8], [525, 585, 1, 0.9]]) {
                 if (i > cs && i < ce) {
                     const t = (i - cs) / (ce - cs), u = Math.min(1, t / 0.3, (1 - t) / 0.3);
-                    curve += cd * ck * amp * u * u * (3 - 2 * u);
+                    curve += cd * ck * u * u * (3 - 2 * u);
                 }
             }
+            const unit = curve; curve = unit * amp;
             
             let roadColor = '#15152b', grassColor = '#04040f', rumbleColor = '#00ffff';
             if (currentEnv === 'desert') {
@@ -558,7 +563,7 @@
             }
 
             segments.push({
-                index: i,
+                index: i, u: unit,
                 p1: { world: { x: 0, y: 0, z: i * segLength } },
                 p2: { world: { x: 0, y: 0, z: (i + 1) * segLength } },
                 curve: curve,
@@ -737,8 +742,8 @@
     function update() {
         if (gameState !== 'PLAYING') return;
 
-        let newLevel = Math.floor(distance / 1000) + 1;
-        if (newLevel !== gameLevel) { gameLevel = newLevel; resetRoad(); }
+        let newLevel = Math.floor(distance / 4000) + 1;
+        if (newLevel !== gameLevel) { gameLevel = newLevel; }
 
         isNitroActive = keys.nitro && nitro > 0;
         let nitroMultiplier = 1.5 + (nitroLevel * 0.1);
@@ -761,7 +766,7 @@
             }
         } else if (nitro < 100) { nitro += 0.09; }
 
-        if (keys.gas) speed += acceleration;
+        if (keys.gas) speed += acceleration * (0.62 + 0.38 * Math.min(1, speed / 220));
         else if (keys.brake) {
             speed -= braking;
             if (speed > 50) {
