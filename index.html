@@ -655,7 +655,8 @@
     let gameState = 'MENU', selectedType = 'moto', distance = 0, sessionCoins = 0, speed = 0, gameLevel = 1, hasShield = false;
     let maxSpeed = 320 + (speedLevel * 15);
     let acceleration = 0.75, braking = 2.0, nitro = 100, isNitroActive = false;
-    let playerX = 0, roadWidth = 2200, segLength = 200, drawDistance = 300;
+    const CYBER_MOBILE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (window.matchMedia && window.matchMedia('(max-width: 800px)').matches);
+    let playerX = 0, roadWidth = 2200, segLength = 200, drawDistance = CYBER_MOBILE ? 210 : 300;
     let segments = [], cars = [], gameCoins = [], powerups = [], skyline = [], particles = [];
 
     for(let i=0; i<30; i++) {
@@ -1183,16 +1184,17 @@
   /* Kalite grafik: ba / mwayen / wo -> redui shadowBlur (pi lou sou telefòn fèb) */
   (function () {
     const SH = [0, 0.5, 1];
-    const weak = /Android/i.test(navigator.userAgent) && ((navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3);
-    let lvl = +(localStorage.getItem('cyber_q') ?? (weak ? 1 : 2));   // Wo pa defo sou tout aparèy (itilizatè a ka bese l nan Paramèt)
+    const weak = /Android/i.test(navigator.userAgent) && ((navigator.hardwareConcurrency || 8) <= 6 || (navigator.deviceMemory || 8) <= 4);
+    let lvl = +(localStorage.getItem('cyber_q') ?? (weak ? 1 : 2));
     if (!(lvl >= 0 && lvl <= 2)) lvl = 2;
-    const CAP = [1, 1.5, 2], BUD = [0.45e6, 0.8e6, 1.25e6];      // plafon rezolisyon + bidjè pixel (mwens pixel = pi fliyid sou Android)
+    const MOBILE_RENDER = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (window.matchMedia && window.matchMedia('(max-width: 800px)').matches);
+    const CAP = MOBILE_RENDER ? [0.9, 1.1, 1.25] : [1, 1.5, 2], BUD = MOBILE_RENDER ? [0.32e6, 0.48e6, 0.62e6] : [0.45e6, 0.8e6, 1.25e6];
     const dpr = () => {
       const cw = canvas.clientWidth || window.innerWidth, ch = canvas.clientHeight || window.innerHeight;
       const s = Math.min(window.devicePixelRatio || 1, CAP[Q.lvl], Math.sqrt(BUD[Q.lvl] / Math.max(1, cw * ch)));
       return Math.max(0.5, s * Q.dyn);
     };
-    const Q = window.CRQ = { lvl, shadow: SH[lvl], s: 1, dyn: Math.min(1, Math.max(0.55, parseFloat(localStorage.getItem('cyber_dyn')) || 1)), set(v) { Q.lvl = v; Q.shadow = SH[v]; Q.dyn = 1; try { localStorage.removeItem('cyber_dyn'); } catch (e) {} Q.s = dpr(); try { localStorage.setItem('cyber_q', v); } catch (e) {} if (typeof resize === 'function') resize(); } };
+    const Q = window.CRQ = { lvl, shadow: MOBILE_RENDER && lvl === 2 ? 0.68 : SH[lvl], mobile: MOBILE_RENDER, s: 1, dyn: Math.min(1, Math.max(0.55, parseFloat(localStorage.getItem('cyber_dyn')) || 1)), set(v) { Q.lvl = v; Q.shadow = MOBILE_RENDER && v === 2 ? 0.68 : SH[v]; Q.dyn = 1; try { localStorage.removeItem('cyber_dyn'); } catch (e) {} Q.s = dpr(); try { localStorage.setItem('cyber_q', v); } catch (e) {} if (typeof resize === 'function') resize(); } };
     Q.s = dpr();
     const d = typeof CanvasRenderingContext2D !== 'undefined' && Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'shadowBlur');
     if (d && d.set) Object.defineProperty(CanvasRenderingContext2D.prototype, 'shadowBlur', { configurable: true, enumerable: d.enumerable, get: d.get, set(v) { d.set.call(this, v * Q.shadow * Q.s); } });
@@ -1680,8 +1682,8 @@
       if (!a.ok || !b.ok || b.y >= a.y || b.y >= maxY) continue;
       a.vis = true; maxY = a.y;
     }
-    const S = Q.s, cyb = currentEnv === 'cyberpunk', GK = !cyb ? [] : Q.lvl === 2 ? [-9, -6, -4, -2.7, -1.9, 1.9, 2.7, 4, 6, 9] : Q.lvl === 1 ? [-4.5, -2.4, 2.4, 4.5] : [];
-    const gl = [], trk = [], wet = [], hq = Q.lvl >= 1, sd0 = Q.lvl === 2, wetRoad = currentEnv === 'rain' || cyb, SHD = { desert: '#a47a4c', snow: '#dfe9f4', rain: '#27333d' }[currentEnv] || '#3a3a44';
+    const S = Q.s, cyb = currentEnv === 'cyberpunk', GK = !cyb ? [] : Q.lvl === 2 && !Q.mobile ? [-9, -6, -4, -2.7, -1.9, 1.9, 2.7, 4, 6, 9] : Q.lvl >= 1 ? [-4.5, -2.4, 2.4, 4.5] : [];
+    const gl = [], trk = [], wet = [], hq = Q.lvl >= 1, sd0 = Q.lvl === 2 && !Q.mobile, wetRoad = currentEnv === 'rain' || cyb, SHD = { desert: '#a47a4c', snow: '#dfe9f4', rain: '#27333d' }[currentEnv] || '#3a3a44';
     for (let n = N - 1; n >= 0; n--) {
       const a = pr[n], b = pr[n + 1]; if (!a.vis) continue;
       const s = segments[a.idx % 600].color;
