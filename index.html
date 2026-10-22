@@ -9,7 +9,7 @@
     <title>Cyber Run Pro — Retro 3D Racing</title>
     <style>
         * { box-sizing: border-box; user-select: none; touch-action: none; }
-        body, html { margin: 0; padding: 0; background: #05050f; color: #fff; font-family: monospace; width: 100%; height: 100%; overflow: hidden; display: flex; justify-content: center; align-items: center; }
+        body, html { margin: 0; padding: 0; background: #030711; color: #f4f7ff; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; width: 100%; height: 100%; overflow: hidden; display: flex; justify-content: center; align-items: center; }
         #game-container { position: relative; width: 100%; max-width: 480px; height: 100%; background: #0b0b1a; display: flex; flex-direction: column; }
         canvas { flex: 1; background: #070714; display: block; width: 100%; height: 100%; }
         .screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(5, 5, 15, 0.96); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 10; padding: 20px; text-align: center; }
@@ -1364,7 +1364,7 @@
 
   function sky(W, H, e) {
     const S = Q.s, g = ctx.createLinearGradient(0, 0, 0, H / 2);
-    g.addColorStop(0, e.sky[0]); g.addColorStop(1, e.sky[1]);
+    g.addColorStop(0, e.sky[0]); g.addColorStop(0.72, e.sky[1]); g.addColorStop(1, 'rgba(8,12,28,0.98)');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H / 2 + 2);
     if (currentEnv !== 'desert' && currentEnv !== 'rain' && Q.lvl > 0) {
       const t = performance.now() / 700;
@@ -1373,11 +1373,13 @@
         const z = (i % 3 === 0 ? 1.8 : 1) * S; ctx.fillRect(((i * 97) % 100) / 100 * W, ((i * 53) % 100) / 100 * H * 0.3, z, z);
       }
     }
-    const cx = W * 0.5, cy = H * 0.2, r = 46 * S, sg = ctx.createLinearGradient(0, cy - r, 0, cy + r);
-    sg.addColorStop(0, e.sun); sg.addColorStop(1, e.sky[1]);
-    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.clip(); ctx.fillStyle = sg; ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
-    ctx.fillStyle = g; for (let j = 0; j < 5; j++) ctx.fillRect(cx - r, cy + r * (0.05 + 0.19 * j), r * 2, (1 + j * 1.1) * S);
-    ctx.restore();
+    const cx = W * 0.5, cy = H * 0.2, r = 46 * S;
+    const halo = ctx.createRadialGradient(cx, cy, r * 0.12, cx, cy, r * 2.8);
+    halo.addColorStop(0, e.sun + '66'); halo.addColorStop(0.42, e.sun + '20'); halo.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = halo; ctx.fillRect(cx - r * 3, cy - r * 3, r * 6, r * 6);
+    const sg = ctx.createLinearGradient(0, cy - r, 0, cy + r);
+    sg.addColorStop(0, '#ffffff'); sg.addColorStop(0.24, e.sun); sg.addColorStop(1, e.sky[1]);
+    ctx.save(); ctx.shadowColor = e.sun; ctx.shadowBlur = 22 * S; ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(cx, cy, r * 0.72, 0, TAU); ctx.fill(); ctx.restore();
     ridge(e.m2, 20 * S, 22 * S, 0.011 / S, (bg * 0.5 + playerX * 20) * S, H);
     if (currentEnv === 'cyberpunk') drawCity(W, H, S);
     else drawScn(W, H, S, e);
