@@ -21,8 +21,9 @@ if (!h.includes('manifest.webmanifest')) {
   const i = h.indexOf('</head>'); if (i < 0) throw new Error('</head> manke');
   h = h.slice(0, i) + PWA + h.slice(i);
 }
+h = h.replace('</head>', () => '<script>\n' + rd('i18n.js').replace(/<\/script/gi, '<\\/script') + '\n<\/script>\n</head>');   // i18n chaje anvan tout lòt kòd
 const j = h.lastIndexOf('</body>'); if (j < 0) throw new Error('</body> manke');
-h = h.slice(0, j) + '<script>\n' + js + '\n<\/script>\n' + h.slice(j);
+h = h.slice(0, j) + '<script>\n' + js + '\nCRLANG.init();\n<\/script>\n' + h.slice(j);
 
 fs.mkdirSync(out, { recursive: true });
 fs.writeFileSync(path.join(out, 'index.html'), h);
@@ -35,4 +36,4 @@ h.split('\n').forEach((l, i) => {
   if (m.length) { bad++; console.warn('EMOJI liy ' + (i + 1) + ': ' + m.join(' ') + '  | ' + l.trim().slice(0, 70)); }
 });
 console.log('Build OK -> dist/index.html (' + (h.length / 1024).toFixed(1) + ' KB)' + (bad ? ' | ' + bad + ' liy ak emoji' : ' | pa gen emoji'));
-if (bad && process.argv.includes('--strict')) process.exit(1);
+if (bad && process.argv.includes('--strict')) process.exit(1);

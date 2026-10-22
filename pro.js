@@ -170,7 +170,7 @@
     const b = document.createElement('div'); b.className = 'option-box';
     b.innerHTML = '<span>' + label + '</span><button class="pro-t"></button>';
     const bt = b.querySelector('button');
-    const paint = () => { bt.textContent = get() ? 'WI' : 'NON'; bt.classList.toggle('off', !get()); };
+    const paint = () => { bt.textContent = get() ? T('WI') : T('NON'); bt.classList.toggle('off', !get()); }; CRLANG.onChange(paint);
     bt.onclick = async () => { await set(!get()); localStorage.setItem(key, get() ? '1' : '0'); paint(); };
     paint(); addSetting(b);
   }
@@ -232,7 +232,7 @@
   gameOver = function () {
     if (gameState === 'PLAYING') sessionCoins = Math.round(sessionCoins * MUL[diff]);
     _go();
-    if (timeUp) setTimeout(() => { const m = document.getElementById('high-score-msg'); if (m && !m.textContent.trim()) m.textContent = 'TAN FINI!'; }, 700);
+    if (timeUp) setTimeout(() => { const m = document.getElementById('high-score-msg'); if (m && !m.textContent.trim()) m.textContent = T('TAN FINI!'); }, 700);
   };
   const dbox = document.createElement('div'); dbox.className = 'option-box';
   dbox.innerHTML = '<span>Difikilte:</span><select>' + NAMES.map((n, i) => '<option value="' + i + '">' + n + '</option>').join('') + '</select>';
@@ -258,12 +258,13 @@
   function modeStep() {
     if (mode !== 1) return;
     timeLeft -= 1 / 60;
-    if (distance >= nextCp) { nextCp += CPD; timeLeft += CPB; toast('CHEKPWEN +' + CPB + 's'); tone(880, 0.12, 'square', 0.06, 1320); }
+    if (distance >= nextCp) { nextCp += CPD; timeLeft += CPB; toast(T('CHEKPWEN +{n}s', { n: CPB })); tone(880, 0.12, 'square', 0.06, 1320); }
     if (timeLeft <= 0) { timeLeft = 0; timeUp = true; renderTime(); gameOver(); return; }
     renderTime();
   }
   const modeBtn = document.createElement('button'); modeBtn.className = 'btn btn-secondary';
-  const paintMode = () => { modeBtn.textContent = mode === 1 ? 'MÒD: KONT LA MONT' : 'MÒD: KLASIK'; };
+  const paintMode = () => { modeBtn.textContent = T(mode === 1 ? 'MÒD: KONT LA MONT' : 'MÒD: KLASIK'); };
+  CRLANG.onChange(() => paintMode());
   modeBtn.onclick = () => { mode = mode === 1 ? 0 : 1; localStorage.setItem('cyber_mode', mode === 1 ? 'time' : 'classic'); paintMode(); };
   paintMode();
   { const slot = document.getElementById('mode-slot'), sb = menu.querySelector('.btn[onclick="startGame()"]'); if (slot) slot.appendChild(modeBtn); else if (sb) menu.insertBefore(modeBtn, sb); }
@@ -281,6 +282,7 @@
     { k: 'lvl', t: 'Rive nivo {g}', g: [3, 5, 8], r: [8, 14, 22] },
     { k: 'nitro', t: 'Sèvi ak nitro pandan {g} segonn', g: [8, 15, 25], r: [8, 14, 22] }
   ];
+  const mText = m => { const q = POOL.find(x => x.k === m.k); return q ? T(q.t, { g: m.goal }) : m.text; };
   let M = ld('cyber_missions', null);
   function newMissions() {
     const d = today(); let h = 0; for (const ch of d) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
@@ -292,7 +294,7 @@
     M = { date: d, list }; sv('cyber_missions', M);
   }
   if (!M || M.date !== today() || !Array.isArray(M.list)) newMissions();
-  window.nearMiss = n => toast('NEAR MISS +' + n);
+  window.nearMiss = n => toast(T('NEAR MISS +{n}', { n }));
   function toast(t) {
     const d = document.createElement('div'); d.innerHTML = icon('check', 14) + ' ';  d.appendChild(document.createTextNode(t));
     d.style.cssText = 'position:absolute;top:48px;left:50%;transform:translateX(-50%);z-index:30;background:rgba(5,8,24,.92);border:1px solid #00f5ff;color:#00f5ff;padding:8px 12px;border-radius:10px;font:700 .72rem monospace;max-width:90%;text-align:center;pointer-events:none';
@@ -301,21 +303,21 @@
   function bump(k, v, mode) {
     for (const m of M.list) if (m.k === k && m.prog < m.goal) {
       m.prog = Math.min(m.goal, mode === 'max' ? Math.max(m.prog, v) : m.prog + v);
-      if (m.prog >= m.goal) { toast('Misyon fini: ' + m.text); sv('cyber_missions', M); refreshBadge(); }
+      if (m.prog >= m.goal) { toast(T('Misyon fini: {t}', { t: mText(m) })); sv('cyber_missions', M); refreshBadge(); }
     }
   }
   const ms = document.createElement('div'); ms.id = 'missions-screen'; ms.className = 'screen hidden'; gc.appendChild(ms);
   function renderMissions() {
-    ms.innerHTML = '<h1>MISYON JODI A</h1><p style="color:#ffcc00">Pyès: <b>' + totalCoins + '</b></p><div class="ms-list" style="width:100%;max-width:360px"></div><button class="btn btn-secondary ms-back">Tounen nan Meni</button>';
+    ms.innerHTML = '<h1>' + T('MISYON JODI A') + '</h1><p style="color:#ffcc00">' + T('Pyès:') + ' <b>' + totalCoins + '</b></p><div class="ms-list" style="width:100%;max-width:360px"></div><button class="btn btn-secondary ms-back">' + T('Tounen nan Meni') + '</button>';
     const L = ms.querySelector('.ms-list');
     M.list.forEach(m => {
       const done = m.prog >= m.goal, row = document.createElement('div');
       row.className = 'option-box'; row.style.cssText = 'flex-direction:column;align-items:stretch;gap:6px;width:100%';
-      row.innerHTML = '<div style="text-align:left;font-size:.8rem">' + m.text + '</div><div style="height:6px;background:#1a2140;border-radius:6px;overflow:hidden"><div style="height:100%;width:' + Math.floor(100 * m.prog / m.goal) + '%;background:linear-gradient(90deg,#00f5ff,#ff2d75)"></div></div><div class="ms-r" style="display:flex;justify-content:space-between;align-items:center;font-size:.7rem"><span>' + Math.floor(m.prog) + ' / ' + m.goal + '</span></div>';
+      row.innerHTML = '<div style="text-align:left;font-size:.8rem">' + mText(m) + '</div><div style="height:6px;background:#1a2140;border-radius:6px;overflow:hidden"><div style="height:100%;width:' + Math.floor(100 * m.prog / m.goal) + '%;background:linear-gradient(90deg,#00f5ff,#ff2d75)"></div></div><div class="ms-r" style="display:flex;justify-content:space-between;align-items:center;font-size:.7rem"><span>' + Math.floor(m.prog) + ' / ' + m.goal + '</span></div>';
       const r = row.querySelector('.ms-r');
       if (m.claimed) r.insertAdjacentHTML('beforeend', '<span style="color:#00ff66">' + icon('check', 13) + ' Rekòlte</span>');
       else if (done) {
-        const b = document.createElement('button'); b.className = 'btn'; b.style.cssText = 'padding:4px 10px;font-size:.7rem;min-height:0'; b.textContent = 'Rekòlte +' + m.reward;
+        const b = document.createElement('button'); b.className = 'btn'; b.style.cssText = 'padding:4px 10px;font-size:.7rem;min-height:0'; b.textContent = T('Rekòlte +{n}', { n: m.reward });
         b.onclick = () => { totalCoins += m.reward; localStorage.setItem('cyber_total_coins', totalCoins); m.claimed = true; sv('cyber_missions', M); updateMenuCoins(); refreshBadge(); renderMissions(); };
         r.appendChild(b);
       } else r.insertAdjacentHTML('beforeend', '<span style="color:#ffd166">+' + m.reward + ' pyès</span>');
@@ -326,7 +328,8 @@
   const mb = document.createElement('button'); mb.className = 'btn'; mb.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:8px;'; mb.style.background = 'linear-gradient(135deg,#ffd166,#ff9f1c)';
   mb.onclick = () => { renderMissions(); menu.classList.add('hidden'); ms.classList.remove('hidden'); };
   { const row = document.getElementById('menu-row'); row.insertBefore(mb, row.firstChild); }
-  function refreshBadge() { const n = M.list.filter(m => m.prog >= m.goal && !m.claimed).length; mb.innerHTML = icon('target', 18) + ' MISYON' + (n ? ' (' + n + ' pare)' : ''); }
+  CRLANG.onChange(() => refreshBadge());
+  function refreshBadge() { const n = M.list.filter(m => m.prog >= m.goal && !m.claimed).length; mb.innerHTML = icon('target', 18) + ' ' + T('MISYON') + (n ? ' (' + T('{n} pare', { n }) + ')' : ''); }
   refreshBadge();
   document.addEventListener('visibilitychange', () => { if (document.hidden) sv('cyber_missions', M); });
 
@@ -335,7 +338,7 @@
     const d = today(), st = ld('cyber_daily', { last: '', streak: 0 }); if (st.last === d) return;
     const y = new Date(Date.now() - 864e5).toLocaleDateString('en-CA'), streak = st.last === y ? Math.min(7, st.streak + 1) : 1, r = [5, 10, 15, 20, 30, 40, 60][streak - 1];
     const box = document.createElement('div'); box.className = 'screen'; box.style.zIndex = 20;
-    box.innerHTML = '<div class="brand-kicker">REKONPANS CHAK JOU</div><h1>JOU ' + streak + ' / 7</h1><p style="font-size:1.4rem;color:#ffd166">+' + r + ' pyès</p><p>Tounen chak jou pou plis. Si w sote yon jou, ou rekòmanse nan jou 1.</p><button class="btn">REKÒLTE</button>';
+    box.innerHTML = '<div class="brand-kicker">' + T('REKONPANS CHAK JOU') + '</div><h1>' + T('JOU {n} / 7', { n: streak }) + '</h1><p style="font-size:1.4rem;color:#ffd166">' + T('+{n} pyès', { n: r }) + '</p><p>' + T('Tounen chak jou pou plis. Si w sote yon jou, ou rekòmanse nan jou 1.') + '</p><button class="btn">' + T('REKÒLTE') + '</button>';
     gc.appendChild(box);
     box.querySelector('.btn').onclick = () => { totalCoins += r; localStorage.setItem('cyber_total_coins', totalCoins); sv('cyber_daily', { last: d, streak }); updateMenuCoins(); box.remove(); };
   })();
@@ -353,8 +356,8 @@
     c.innerHTML = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="' + v.col + '" stroke-width="2">' + v.svg + '</svg><h3 style="margin:2px 0;font-size:.7rem">' + v.name + '</h3><small></small>';
     c.onclick = async () => {
       if (!unlocked.includes(v.id)) {
-        if (totalCoins < v.price) { await ask('Pa gen ase pyès', v.name + ' koute ' + v.price + ' pyès. Ou genyen ' + totalCoins + '.', 'OK'); return; }
-        if (!(await ask('Achte ' + v.name, 'Peye ' + v.price + ' pyès pou debloke veyikil sa a?', 'ACHTE', 'ANILE'))) return;
+        if (totalCoins < v.price) { await ask(T('Pa gen ase pyès'), T('{v} koute {p} pyès. Ou genyen {c}.', { v: v.name, p: v.price, c: totalCoins }), 'OK'); return; }
+        if (!(await ask(T('Achte {v}', { v: v.name }), T('Peye {p} pyès pou debloke veyikil sa a?', { p: v.price }), T('ACHTE'), T('ANILE')))) return;
         totalCoins -= v.price; localStorage.setItem('cyber_total_coins', totalCoins); unlocked.push(v.id); sv('cyber_unlocked', unlocked); updateMenuCoins();
       }
       selectVehicle(v.id);
@@ -383,7 +386,7 @@
   function showTutorial() {
     try { if (localStorage.getItem('cyber_tut')) return; localStorage.setItem('cyber_tut', '1'); } catch (e) { return; }
     const ic = id => { const s = document.querySelector('#' + id + ' svg'); return s ? s.outerHTML.replace(/width="\d+" height="\d+"/, 'width="22" height="22"') : ''; };
-    const rows = [[ic('btn-left') + ic('btn-right'), 'Goch / Dwat: chwazi liy ou', '#00f5ff'], [ic('btn-gas'), 'Gaz: akselere', '#55ff55'], [ic('btn-brake'), 'Fren: ralanti', '#ff5555'], [ic('nitro-btn'), 'Nitro: vitès ekstra', '#ff2d75']];
+    const rows = [[ic('btn-left') + ic('btn-right'), T('Goch / Dwat: chwazi liy ou'), '#00f5ff'], [ic('btn-gas'), T('Gaz: akselere'), '#55ff55'], [ic('btn-brake'), T('Fren: ralanti'), '#ff5555'], [ic('nitro-btn'), T('Nitro: vitès ekstra'), '#ff2d75']];
     const box = document.createElement('div');
     box.style.cssText = 'position:absolute;left:50%;top:32%;transform:translateX(-50%);z-index:15;pointer-events:none;background:rgba(5,5,15,.82);border:1px solid rgba(0,245,255,.35);border-radius:14px;padding:12px 16px;display:flex;flex-direction:column;gap:8px;transition:opacity .6s;font:600 .78rem monospace;color:#e8f0ff;box-shadow:0 0 24px rgba(0,245,255,.2)';
     box.innerHTML = rows.map(r => '<div style="display:flex;align-items:center;gap:10px;color:' + r[2] + '"><span style="display:flex;gap:4px;min-width:52px">' + r[0] + '</span><span style="color:#e8f0ff">' + r[1] + '</span></div>').join('');

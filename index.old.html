@@ -410,8 +410,8 @@
     function updateMenuCoins() {
         document.getElementById('total-coins-menu').innerText = totalCoins;
         document.getElementById('garage-coins').innerText = totalCoins;
-        document.getElementById('speed-lvl').innerText = `Nivo: ${speedLevel}`;
-        document.getElementById('nitro-lvl').innerText = `Nivo: ${nitroLevel}`;
+        document.getElementById('speed-lvl').innerText = T('Nivo: {n}', { n: speedLevel });
+        document.getElementById('nitro-lvl').innerText = T('Nivo: {n}', { n: nitroLevel });
         document.getElementById('menu-high-score').innerText = highScore;
     }
     updateMenuCoins();
@@ -455,7 +455,7 @@
             localStorage.setItem('cyber_total_coins', totalCoins);
             localStorage.setItem('cyber_speed_lvl', speedLevel);
             updateMenuCoins();
-        } else { alert("Ou pa gen ase pyès monnen!"); }
+        } else { alert(T("Ou pa gen ase pyès monnen!")); }
     }
 
     function upgradeNitroPower() {
@@ -465,7 +465,7 @@
             localStorage.setItem('cyber_total_coins', totalCoins);
             localStorage.setItem('cyber_nitro_lvl', nitroLevel);
             updateMenuCoins();
-        } else { alert("Ou pa gen ase pyès monnen!"); }
+        } else { alert(T("Ou pa gen ase pyès monnen!")); }
     }
 
     let audioCtx = null, engineOsc = null, engineGain = null, musicInterval = null;
@@ -674,7 +674,7 @@
             if (finalDist > highScore) {
                 highScore = finalDist;
                 localStorage.setItem('cyber_high_score', highScore);
-                document.getElementById('high-score-msg').innerHTML = '<svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 01-8 0z"/><path d="M8 6H5v1a3 3 0 003 3M16 6h3v1a3 3 0 01-3 3M12 13v4M8.5 20h7M10 17h4"/></svg> NOUVO REKÒ PI BON SKÒ!';
+                document.getElementById('high-score-msg').innerHTML = '<svg class="ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 01-8 0z"/><path d="M8 6H5v1a3 3 0 003 3M16 6h3v1a3 3 0 01-3 3M12 13v4M8.5 20h7M10 17h4"/></svg> ' + T('NOUVO REKÒ PI BON SKÒ!');
             } else {
                 document.getElementById('high-score-msg').innerText = "";
             }
@@ -848,8 +848,8 @@
             if (p.life <= 0) particles.splice(i, 1);
         }
 
-        document.getElementById('hud-score').innerText = `SKÒ: ${Math.floor(distance)}m`;
-        document.getElementById('hud-level').innerText = `NIVO: ${gameLevel}`;
+        document.getElementById('hud-score').innerText = T('SKÒ: {n}m', { n: Math.floor(distance) });
+        document.getElementById('hud-level').innerText = T('NIVO: {n}', { n: gameLevel });
         document.getElementById('hud-coins-val').innerText = sessionCoins;
         document.getElementById('hud-speed').innerText = `${Math.floor(speed)} KM/H`;
         const nitroPercent = Math.max(0, Math.min(100, nitro));

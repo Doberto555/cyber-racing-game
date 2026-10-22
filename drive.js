@@ -45,7 +45,7 @@
   function setCam(i, quiet) {
     ci = (i + CAMS.length) % CAMS.length; LS.set('cyber_camera_mode', CAMS[ci].id);
     camSelects.forEach(s => { s.value = CAMS[ci].id; });
-    if (!quiet) say('KAMERA: ' + CAMS[ci].name.toUpperCase());
+    if (!quiet) say(T('KAMERA: {n}', { n: T(CAMS[ci].name).toUpperCase() }));
   }
 
   /* ---------- Entèryè machin / moto (dessine sou kanvas la) ---------- */
@@ -449,17 +449,17 @@
   async function setMode(m, quiet) {
     if (m === 'tilt') {
       listenTilt();
-      if (!(await askTiltPermission())) { say('PÈMISYON REFIZE'); m = 'arrows'; }
+      if (!(await askTiltPermission())) { say(T('PÈMISYON REFIZE')); m = 'arrows'; }
       else {
         tHas = false; tRaw = null;
-        setTimeout(() => { if (mode === 'tilt' && !tHas) { say('PA GEN KAPTÈ ENKLINEZON: FLÈCH YO REVINI'); setMode('arrows', true); } }, 1600);
+        setTimeout(() => { if (mode === 'tilt' && !tHas) { say(T('PA GEN KAPTÈ ENKLINEZON: FLÈCH YO REVINI')); setMode('arrows', true); } }, 1600);
       }
     }
     mode = m; LS.set('cyber_ctrl', mode); LS.set('cyber_tilt', mode === 'tilt' ? '1' : '0');
     document.body.classList.toggle('ctl-wheel', mode === 'wheel'); document.body.classList.toggle('ctl-tilt', mode === 'tilt');
     ctlSelects.forEach(s => { s.value = mode; });
     wRot = 0; paintWheel(); zero();
-    if (!quiet) say('KONTWÒL: ' + ({ arrows: 'FLÈCH', wheel: 'VOLAN', tilt: 'VIRE TELEFÒN' })[mode]);
+    if (!quiet) say(T('KONTWÒL: {m}', { m: T(({ arrows: 'FLÈCH', wheel: 'VOLAN', tilt: 'VIRE TELEFÒN' })[mode]) }));
   }
   document.addEventListener('pointerdown', () => { if (mode === 'tilt' && !tGranted) askTiltPermission(); }, true);     // iOS: pèmisyon sou yon jès itilizatè
   if (mode === 'tilt') {                                                                          // mòd sere: pèmisyon iOS mande nan premye tape a
@@ -482,9 +482,11 @@
   const camOpts = CAMS.map(c => [c.id, c.name]);
   const ctlOpts = [['arrows', 'Bouton flèch'], ['wheel', 'Volan sou ekran'], ['tilt', 'Vire telefòn']];
   const ss = document.getElementById('settings-screen'), sback = ss && ss.querySelector('.ss-back'), ps = document.getElementById('pause-screen'), presume = ps && ps.querySelector('.btn');
+  const langSelects = []; CRLANG.onChange(l => langSelects.forEach(s => { s.value = l; }));
   const mk = () => [
     selectBox('Ang kamera:', camOpts, () => CAMS[ci].id, v => setCam(CAMS.findIndex(c => c.id === v)), camSelects),
-    selectBox('Kontwòl:', ctlOpts, () => mode, v => setMode(v), ctlSelects)
+    selectBox('Kontwòl:', ctlOpts, () => mode, v => setMode(v), ctlSelects),
+    selectBox('Lang:', CRLANG.list, () => CRLANG.get(), v => CRLANG.set(v), langSelects)
   ];
   if (ss && sback) mk().forEach(b => ss.insertBefore(b, sback));
   if (ps && presume) mk().forEach(b => ps.insertBefore(b, presume));
