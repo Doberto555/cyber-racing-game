@@ -19,7 +19,7 @@
     .control:active,.action:active,.action.active{background:#087b8dcc;border-color:var(--cyan)}.actions{display:flex;gap:8px;pointer-events:auto}.action{width:auto;min-width:66px;padding:0 14px;font-size:.75rem;letter-spacing:.06em}.action.nitro{border-color:#ff367d99;color:#ff9cbd}
     .help{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,calc(100% - 36px));text-align:center;pointer-events:auto}
     .help h1{font-size:1.35rem;margin:0 0 8px;color:var(--cyan)}.help p{font-size:.88rem;color:#c4cee2;line-height:1.5}.primary{background:linear-gradient(110deg,var(--cyan),#4c8dff);border:0;border-radius:999px;padding:12px 22px;color:#05101a;font-weight:900;cursor:pointer}
-    #toast{position:fixed;top:92px;left:50%;transform:translateX(-50%);background:#071426dd;border:1px solid #48f7ff66;border-radius:999px;padding:7px 12px;font-size:.75rem;opacity:0;transition:opacity .2s;pointer-events:none}
+    #impact-flash{position:fixed;inset:0;z-index:4;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,#ff174d99 100%);opacity:0;transition:opacity .08s}#impact-flash.active{opacity:1}#toast{position:fixed;top:92px;left:50%;transform:translateX(-50%);background:#071426dd;border:1px solid #48f7ff66;border-radius:999px;padding:7px 12px;font-size:.75rem;opacity:0;transition:opacity .2s;pointer-events:none}
     @media(min-width:800px){.bottom{left:24px;right:24px;bottom:24px}.top{left:24px;right:24px}.help{width:370px}}
     @media(orientation:landscape) and (max-height:500px){.control{width:54px;height:54px}.action{height:48px}.help{top:47%;padding:14px}.help p{margin:6px 0}}
   </style>
@@ -31,7 +31,7 @@
   <div id="stage" aria-label="3D racing game scene"></div>
   <header class="top">
     <div class="brand"><strong>CYBER RUN PRO</strong><span>THREE.JS · 3D LAB</span></div>
-    <div class="stats"><div class="speed"><span id="speed">000</span> <small>KM/H</small></div><div class="label" id="status">READY TO RACE</div><div class="metrics"><span>DIST <b id="distance">0</b> m</span><span>NITRO <b id="nitro-value">100</b>%</span></div><div class="nitro-track" aria-label="Nitro remaining"><div class="nitro-fill" id="nitro-fill"></div></div></div>
+    <div class="stats"><div class="speed"><span id="speed">000</span> <small>KM/H</small></div><div class="label" id="status">READY TO RACE</div><div class="metrics"><span>DIST <b id="distance">0</b> m</span><span>BEST <b id="best-distance">0</b> m</span><span>NITRO <b id="nitro-value">100</b>%</span></div><div class="nitro-track" aria-label="Nitro remaining"><div class="nitro-fill" id="nitro-fill"></div></div></div>
   </header>
   <section class="help" id="intro">
     <h1>3D RACING LAB</h1>
@@ -39,7 +39,8 @@
     <p><small>Òdinatè: ← → oswa A/D pou vire · W/↑ pou akselere · S/↓ pou fren · Space pou nitro</small></p>
     <button class="primary" id="start">KÒMANSE KOUS LA</button>
   </section>
-  <div id="toast">NITRO ACTIVE</div>
+  <div id="impact-flash" aria-hidden="true"></div>
+  <div id="toast" role="status" aria-live="polite">NITRO ACTIVE</div>
   <footer class="bottom">
     <div class="pad">
       <button class="control" id="left" aria-label="Vire agoch">◀</button>
