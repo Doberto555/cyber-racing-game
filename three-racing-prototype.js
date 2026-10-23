@@ -4,6 +4,8 @@ const stage = document.querySelector('#stage');
 const speedEl = document.querySelector('#speed');
 const statusEl = document.querySelector('#status');
 const distanceEl = document.querySelector('#distance');
+const bestDistanceEl = document.querySelector('#best-distance');
+const impactFlash = document.querySelector('#impact-flash');
 const nitroValueEl = document.querySelector('#nitro-value');
 const nitroFillEl = document.querySelector('#nitro-fill');
 const intro = document.querySelector('#intro');
@@ -121,7 +123,29 @@ for (let i = 0; i < 5; i++) {
   traffic.push(vehicle);
 }
 
-const state = { running: false, steer: 0, speed: 0, nitro: 100, distance: 0, gas: false, brake: false, nitroOn: false, crashCooldown: 0 };
+const BEST_DISTANCE_KEY = 'cyberRunPro.bestDistance.v1';
+function readBestDistance() {
+  try {
+    const saved = Number(window.localStorage.getItem(BEST_DISTANCE_KEY));
+    return Number.isFinite(saved) && saved > 0 ? Math.floor(saved) : 0;
+  } catch {
+    return 0;
+  }
+}
+function saveBestDistance(value) {
+  try { window.localStorage.setItem(BEST_DISTANCE_KEY, String(Math.floor(value))); } catch { /* Storage can be disabled; gameplay must continue. */ }
+}
+const state = { running: false, steer: 0, speed: 0, nitro: 100, distance: 0, bestDistance: readBestDistance(), gas: false, brake: false, nitroOn: false, crashCooldown: 0 };
+bestDistanceEl.textContent = String(state.bestDistance);
+let impactTimer = null;
+function flashImpact() {
+  impactFlash.classList.add('active');
+  if (impactTimer !== null) window.clearTimeout(impactTimer);
+  impactTimer = window.setTimeout(() => {
+    impactFlash.classList.remove('active');
+    impactTimer = null;
+  }, 140);
+}
 const keys = new Set();
 let toastTimer = null;
 let toastVisible = false;
@@ -238,6 +262,7 @@ renderer.setAnimationLoop(() => {
           Math.abs(v.position.x - car.position.x) < 1.45) {
         state.speed = Math.min(state.speed, .18);
         state.distance = Math.max(0, state.distance - 25);
+        flashImpact();
         state.crashCooldown = 1.2;
         v.position.z = -100 - i * 17;
         v.position.x = [-3.1, 3.1, -1.5, 1.5, 0][i];
@@ -250,6 +275,11 @@ renderer.setAnimationLoop(() => {
     if (boost) showToast('NITRO ACTIVE');
     speedEl.textContent = String(Math.round(state.speed * 245)).padStart(3, '0');
     distanceEl.textContent = String(Math.floor(state.distance));
+    if (state.distance > state.bestDistance) {
+      state.bestDistance = Math.floor(state.distance);
+      bestDistanceEl.textContent = String(state.bestDistance);
+      saveBestDistance(state.bestDistance);
+    }
     nitroValueEl.textContent = String(Math.round(state.nitro));
     nitroFillEl.style.width = state.nitro + '%';
   }
