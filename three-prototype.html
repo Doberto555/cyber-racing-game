@@ -13,7 +13,7 @@
     .top{position:fixed;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}
     .brand,.stats,.help{background:var(--panel);border:1px solid #48f7ff55;border-radius:14px;backdrop-filter:blur(12px);padding:10px 13px;box-shadow:0 0 22px #00eaff12}
     .brand strong{display:block;letter-spacing:.12em;color:var(--cyan);font-size:.8rem}.brand span{font-size:.72rem;color:#c5cee4}
-    .stats{text-align:right;min-width:112px}.speed{font-size:1.6rem;font-weight:900;line-height:1.1}.speed small{font-size:.65rem;color:#b6c6db}.label{font-size:.65rem;color:var(--cyan);letter-spacing:.12em}
+    .stats{text-align:right;min-width:150px}.speed{font-size:1.6rem;font-weight:900;line-height:1.1}.speed small{font-size:.65rem;color:#b6c6db}.label{font-size:.65rem;color:var(--cyan);letter-spacing:.12em}.metrics{display:flex;justify-content:flex-end;gap:10px;margin-top:6px;font-size:.68rem;color:#d7e5ff}.nitro-track{height:5px;width:100%;background:#ffffff20;border-radius:99px;overflow:hidden;margin-top:5px}.nitro-fill{height:100%;width:100%;background:linear-gradient(90deg,var(--pink),var(--cyan));transition:width .12s}
     .bottom{position:fixed;left:12px;right:12px;bottom:max(14px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:end;gap:12px;pointer-events:none}
     .pad{display:flex;gap:9px;pointer-events:auto}.control,.action{width:clamp(54px,12vw,72px);height:clamp(54px,12vw,72px);border-radius:18px;border:1px solid #48f7ff88;background:#071426cc;color:white;font-size:1.3rem;font-weight:800;touch-action:none;user-select:none;box-shadow:inset 0 0 18px #48f7ff10}
     .control:active,.action:active,.action.active{background:#087b8dcc;border-color:var(--cyan)}.actions{display:flex;gap:8px;pointer-events:auto}.action{width:auto;min-width:66px;padding:0 14px;font-size:.75rem;letter-spacing:.06em}.action.nitro{border-color:#ff367d99;color:#ff9cbd}
@@ -31,7 +31,7 @@
   <div id="stage" aria-label="3D racing game scene"></div>
   <header class="top">
     <div class="brand"><strong>CYBER RUN PRO</strong><span>THREE.JS · 3D LAB</span></div>
-    <div class="stats"><div class="speed"><span id="speed">000</span> <small>KM/H</small></div><div class="label" id="status">READY TO RACE</div></div>
+    <div class="stats"><div class="speed"><span id="speed">000</span> <small>KM/H</small></div><div class="label" id="status">READY TO RACE</div><div class="metrics"><span>DIST <b id="distance">0</b> m</span><span>NITRO <b id="nitro-value">100</b>%</span></div><div class="nitro-track" aria-label="Nitro remaining"><div class="nitro-fill" id="nitro-fill"></div></div></div>
   </header>
   <section class="help" id="intro">
     <h1>3D RACING LAB</h1>

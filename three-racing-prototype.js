@@ -3,6 +3,9 @@ import * as THREE from 'three';
 const stage = document.querySelector('#stage');
 const speedEl = document.querySelector('#speed');
 const statusEl = document.querySelector('#status');
+const distanceEl = document.querySelector('#distance');
+const nitroValueEl = document.querySelector('#nitro-value');
+const nitroFillEl = document.querySelector('#nitro-fill');
 const intro = document.querySelector('#intro');
 const toast = document.querySelector('#toast');
 
@@ -118,7 +121,7 @@ for (let i = 0; i < 5; i++) {
   traffic.push(vehicle);
 }
 
-const state = { running: false, steer: 0, speed: 0, nitro: 100, gas: false, brake: false, nitroOn: false };
+const state = { running: false, steer: 0, speed: 0, nitro: 100, distance: 0, gas: false, brake: false, nitroOn: false, crashCooldown: 0 };
 const keys = new Set();
 let toastTimer = null;
 let toastVisible = false;
@@ -207,6 +210,8 @@ renderer.setAnimationLoop(() => {
     else state.nitro = Math.min(100, state.nitro + 5 * dt);
     const boost = state.nitroOn && state.gas && state.nitro > 0;
     const travel = (12 + state.speed * 48 + (boost ? 23 : 0)) * dt;
+    state.distance += travel * 1.8;
+    state.crashCooldown = Math.max(0, state.crashCooldown - dt);
     for (const seg of segments) {
       seg.slab.position.z += travel;
       if (seg.slab.position.z > 12) seg.slab.position.z -= segmentLength * segmentCount;
@@ -224,13 +229,29 @@ renderer.setAnimationLoop(() => {
     car.rotation.y = THREE.MathUtils.damp(car.rotation.y, -state.steer * .035, 5, dt);
     traffic.forEach((v, i) => {
       v.position.z += travel * (.65 + (i % 3) * .12);
-      if (v.position.z > 9) { v.position.z = -120 - i * 19; v.position.x = [-3.1, 3.1, -1.5, 1.5, 0][i]; }
+      if (v.position.z > 9) {
+        v.position.z = -120 - i * 19;
+        v.position.x = [-3.1, 3.1, -1.5, 1.5, 0][i];
+      }
+      // Lightweight arcade collision: reset traffic and briefly reduce speed.
+      if (state.crashCooldown === 0 && Math.abs(v.position.z - car.position.z) < 2.15 &&
+          Math.abs(v.position.x - car.position.x) < 1.45) {
+        state.speed = Math.min(state.speed, .18);
+        state.distance = Math.max(0, state.distance - 25);
+        state.crashCooldown = 1.2;
+        v.position.z = -100 - i * 17;
+        v.position.x = [-3.1, 3.1, -1.5, 1.5, 0][i];
+        showToast('COLLISION! SLOW DOWN');
+      }
     });
     camera.position.x = THREE.MathUtils.damp(camera.position.x, car.position.x * .38, 3, dt);
     camera.position.y = THREE.MathUtils.damp(camera.position.y, 5.1 + state.speed * .25, 2, dt);
     camera.lookAt(car.position.x * .24, .7, -7);
     if (boost) showToast('NITRO ACTIVE');
     speedEl.textContent = String(Math.round(state.speed * 245)).padStart(3, '0');
+    distanceEl.textContent = String(Math.floor(state.distance));
+    nitroValueEl.textContent = String(Math.round(state.nitro));
+    nitroFillEl.style.width = state.nitro + '%';
   }
   renderer.render(scene, camera);
 });
