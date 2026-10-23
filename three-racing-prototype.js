@@ -120,10 +120,12 @@ for (let i = 0; i < 5; i++) {
 
 const state = { running: false, steer: 0, speed: 0, nitro: 100, gas: false, brake: false, nitroOn: false };
 const keys = new Set();
+let toastTimer = null;
+let toastVisible = false;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 function bindHold(id, down, up = () => {}) {
   const el = document.getElementById(id);
-  const start = e => { e.preventDefault(); down(); el.classList.add('active'); };
+  const start = e => { e.preventDefault(); if (el.setPointerCapture && e.pointerId !== undefined) el.setPointerCapture(e.pointerId); down(); el.classList.add('active'); };
   const end = e => { if (e) e.preventDefault(); up(); el.classList.remove('active'); };
   el.addEventListener('pointerdown', start);
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(type => el.addEventListener(type, end));
@@ -162,12 +164,30 @@ document.getElementById('pause').addEventListener('click', () => {
   statusEl.textContent = state.running ? 'RACING' : 'PAUSED';
   document.getElementById('pause').textContent = state.running ? 'PAZ' : 'REPRANN';
 });
-let toastTimer;
 function showToast(text) {
-  toast.textContent = text; toast.style.opacity = '1';
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.style.opacity = '0', 900);
+  if (toastVisible) return;
+  toastVisible = true;
+  toast.textContent = text;
+  toast.style.opacity = '1';
+  toastTimer = window.setTimeout(() => {
+    toast.style.opacity = '0';
+    toastVisible = false;
+    toastTimer = null;
+  }, 900);
 }
-window.addEventListener('blur', () => { state.running = false; statusEl.textContent = 'PAUSED'; });
+function pauseSafely() {
+  state.running = false;
+  state.gas = false;
+  state.brake = false;
+  state.nitroOn = false;
+  state.steer = 0;
+  keys.clear();
+  statusEl.textContent = 'PAUSED';
+}
+window.addEventListener('blur', pauseSafely);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) pauseSafely();
+});
 
 function resize() {
   const w = Math.max(1, stage.clientWidth), h = Math.max(1, stage.clientHeight);
@@ -192,7 +212,6 @@ renderer.setAnimationLoop(() => {
       if (seg.slab.position.z > 12) seg.slab.position.z -= segmentLength * segmentCount;
     }
     // Keep road edge and lane marks in sync with their segment positions.
-    let dashIndex = 0;
     road.children.forEach((obj, idx) => {
       const segIndex = Math.floor(idx / 4);
       if (idx % 4 === 1 || idx % 4 === 2 || idx % 4 === 3) {
