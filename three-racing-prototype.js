@@ -88,6 +88,7 @@ for (let side of [-1, 1]) {
 
 function makeCar() {
   const car = new THREE.Group();
+  const wheels = [];
   const body = new THREE.Mesh(new THREE.BoxGeometry(1.65, .48, 3.2), mat('#d91568', { metalness: .72, roughness: .24 }));
   body.position.y = .72; car.add(body);
   const nose = new THREE.Mesh(new THREE.BoxGeometry(1.45, .22, .8), mat('#ff4b96', { metalness: .65 }));
@@ -99,7 +100,7 @@ function makeCar() {
   for (const x of [-.64, .64]) {
     for (const z of [-1.03, 1.05]) {
       const wheel = new THREE.Mesh(new THREE.CylinderGeometry(.34, .34, .2, 12), darkMat);
-      wheel.rotation.z = Math.PI / 2; wheel.position.set(x, .42, z); car.add(wheel);
+      wheel.rotation.z = Math.PI / 2; wheel.position.set(x, .42, z); car.add(wheel); wheels.push(wheel);
     }
     const lamp = new THREE.Mesh(new THREE.BoxGeometry(.34, .12, .045), whiteMat);
     lamp.position.set(x * .78, .72, -1.62); car.add(lamp);
@@ -108,6 +109,7 @@ function makeCar() {
   }
   const glow = new THREE.PointLight(0x00dfff, 3.2, 8);
   glow.position.set(0, .3, .2); car.add(glow);
+  car.userData.wheels = wheels;
   return car;
 }
 const car = makeCar();
@@ -251,6 +253,8 @@ renderer.setAnimationLoop(() => {
     car.position.x = clamp(car.position.x + state.steer * (4.2 + state.speed * 1.3) * dt, -4.25, 4.25);
     car.rotation.z = THREE.MathUtils.damp(car.rotation.z, -state.steer * .12, 7, dt);
     car.rotation.y = THREE.MathUtils.damp(car.rotation.y, -state.steer * .035, 5, dt);
+    // Rotate the wheel meshes with forward travel to make motion feel less static.
+    for (const wheel of car.userData.wheels) wheel.rotation.x -= travel * .7;
     traffic.forEach((v, i) => {
       v.position.z += travel * (.65 + (i % 3) * .12);
       if (v.position.z > 9) {
