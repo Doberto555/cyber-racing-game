@@ -142,7 +142,7 @@ function readBestDistance() {
 function saveBestDistance(value) {
   try { window.localStorage.setItem(BEST_DISTANCE_KEY, String(Math.floor(value))); } catch { /* Storage can be disabled; gameplay must continue. */ }
 }
-const state = { running: false, steer: 0, speed: 0, nitro: 100, distance: 0, bestDistance: readBestDistance(), gas: false, brake: false, nitroOn: false, crashCooldown: 0 };
+const state = { running: false, steer: 0, lateralVelocity: 0, speed: 0, nitro: 100, distance: 0, bestDistance: readBestDistance(), gas: false, brake: false, nitroOn: false, crashCooldown: 0 };
 bestDistanceEl.textContent = String(state.bestDistance);
 let impactTimer = null;
 function flashImpact() {
@@ -215,6 +215,7 @@ function pauseSafely() {
   state.brake = false;
   state.nitroOn = false;
   state.steer = 0;
+  state.lateralVelocity = 0;
   keys.clear();
   statusEl.textContent = 'PAUSED';
 }
@@ -259,9 +260,19 @@ renderer.setAnimationLoop(() => {
         if (base) obj.position.z = base.slab.position.z;
       }
     });
-    car.position.x = clamp(car.position.x + state.steer * (4.2 + state.speed * 1.3) * dt, -4.25, 4.25);
-    car.rotation.z = THREE.MathUtils.damp(car.rotation.z, -state.steer * .12, 7, dt);
-    car.rotation.y = THREE.MathUtils.damp(car.rotation.y, -state.steer * .035, 5, dt);
+    // Smooth lateral acceleration gives steering a little weight instead of instant side-sliding.
+    const steeringTarget = state.steer * (2.2 + state.speed * 3.2);
+    state.lateralVelocity = THREE.MathUtils.damp(state.lateralVelocity, steeringTarget, state.steer === 0 ? 4.8 : 6.5, dt);
+    car.position.x = clamp(car.position.x + state.lateralVelocity * dt, -4.25, 4.25);
+    if (Math.abs(car.position.x) >= 4.24) state.lateralVelocity = 0;
+    // Bank and yaw follow actual lateral movement for more convincing turns.
+    const turnAmount = clamp(state.lateralVelocity / 6.5, -1, 1);
+    car.rotation.z = THREE.MathUtils.damp(car.rotation.z, -turnAmount * .18, 5.5, dt);
+    car.rotation.y = THREE.MathUtils.damp(car.rotation.y, -turnAmount * .07, 4.5, dt);
+    // The road edge is slower and less forgiving than the center lane.
+    if (Math.abs(car.position.x) > 3.55) {
+      state.speed = Math.min(state.speed, .38);
+    }
     // Rotate the wheel meshes with forward travel to make motion feel less static.
     for (const wheel of car.userData.wheels) wheel.rotation.x -= travel * .7;
     traffic.forEach((v, i) => {
