@@ -31,7 +31,7 @@
   }
 
   let autoOn = (localStorage.getItem('cyber_auto') ?? ('ontouchstart' in window ? '1' : '0')) === '1';
-  let lean = 0, shakeAmt = 0;
+  let lean = 0, shakeAmt = 0, sdir = 0;
   let fr = 0, eng2 = null, eng2g = null, flt = null;
   let diff = +(localStorage.getItem('cyber_diff') ?? 1);
   let prev = { playing: false, coins: 0, shield: false, nitro: 100, lvl: 1, nit: false, speed: 0 };
@@ -247,7 +247,7 @@
   addSetting(qbox);
   /* ---------- Mòd jwèt: Klasik / Kont la Mont (chwonomèt + chekpwen) ---------- */
   let mode = localStorage.getItem('cyber_mode') === 'time' ? 1 : 0;
-  const T0 = [30, 25, 20], CPD = 20000, CPB = 8;          // tan depa pa difikilte, distans chekpwen, segonn bonis (distans la kouri vit: ~2400/s a vitès maksimòm)
+  const T0 = [30, 25, 20], CPD = 14000, CPB = 8;          // tan depa pa difikilte, distans chekpwen, segonn bonis (distans la kouri vit: ~2400/s a vitès maksimòm)
   let timeLeft = 0, nextCp = CPD, timeUp = false, lastTxt = '';
   const hudT = document.createElement('div'); hudT.className = 'hud-item'; hudT.id = 'hud-time'; hudT.style.cssText = 'color:#ffd166;display:none';
   document.getElementById('hud-level').after(hudT);
@@ -388,7 +388,7 @@
     const ic = id => { const s = document.querySelector('#' + id + ' svg'); return s ? s.outerHTML.replace(/width="\d+" height="\d+"/, 'width="22" height="22"') : ''; };
     const rows = [[ic('btn-left') + ic('btn-right'), T('Goch / Dwat: chwazi liy ou'), '#00f5ff'], [ic('btn-gas'), T('Gaz: akselere'), '#55ff55'], [ic('btn-brake'), T('Fren: ralanti'), '#ff5555'], [ic('nitro-btn'), T('Nitro: vitès ekstra'), '#ff2d75']];
     const box = document.createElement('div');
-    box.style.cssText = 'position:absolute;left:50%;top:32%;transform:translateX(-50%);z-index:15;pointer-events:none;background:rgba(5,5,15,.82);border:1px solid rgba(0,245,255,.35);border-radius:14px;padding:12px 16px;display:flex;flex-direction:column;gap:8px;transition:opacity .6s;font:600 .78rem monospace;color:#e8f0ff;box-shadow:0 0 24px rgba(0,245,255,.2)';
+    box.style.cssText = 'position:absolute;left:50%;top:32%;width:max-content;max-width:88%;transform:translateX(-50%);z-index:15;pointer-events:none;background:rgba(5,5,15,.82);border:1px solid rgba(0,245,255,.35);border-radius:14px;padding:12px 16px;display:flex;flex-direction:column;gap:8px;transition:opacity .6s;font:600 .78rem monospace;color:#e8f0ff;box-shadow:0 0 24px rgba(0,245,255,.2)';
     box.innerHTML = rows.map(r => '<div style="display:flex;align-items:center;gap:10px;color:' + r[2] + '"><span style="display:flex;gap:4px;min-width:52px">' + r[0] + '</span><span style="color:#e8f0ff">' + r[1] + '</span></div>').join('');
     document.getElementById('game-container').appendChild(box);
     setTimeout(() => { box.style.opacity = 0; setTimeout(() => box.remove(), 700); }, 7000);
@@ -400,7 +400,9 @@
     cdLeft = 2.4; cdN = 0; if (window.CRCTRL) CRCTRL.zero();
     timeLeft = T0[diff]; nextCp = CPD; timeUp = false; lastTxt = ''; renderTime();
     hudT.style.display = mode === 1 ? 'flex' : 'none';
+    sdir = 0;
     if (selectedType === 'phantom') maxSpeed = 330 + speedLevel * 20; else if (selectedType === 'bolt') maxSpeed = 360 + speedLevel * 20; else if (selectedType === 'buggy') maxSpeed = 315 + speedLevel * 20;
+    maxSpeed = Math.round(maxSpeed * 0.74);                    // vitès maksimòm pi ba: machin nan rete kontwolab
     showTutorial();
   };
   refreshCards();
