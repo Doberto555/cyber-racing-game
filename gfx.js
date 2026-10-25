@@ -16,10 +16,11 @@
     const Q = window.CRQ = { lvl, shadow: SH[lvl], s: 1, dyn: Math.min(1, Math.max(0.55, parseFloat(localStorage.getItem('cyber_dyn')) || 1)), set(v) { Q.lvl = v; Q.shadow = SH[v]; Q.dyn = 1; try { localStorage.removeItem('cyber_dyn'); } catch (e) {} Q.s = dpr(); try { localStorage.setItem('cyber_q', v); } catch (e) {} if (typeof resize === 'function') resize(); } };
     Q.s = dpr();
     const d = typeof CanvasRenderingContext2D !== 'undefined' && Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'shadowBlur');
-    if (d && d.set) Object.defineProperty(CanvasRenderingContext2D.prototype, 'shadowBlur', { configurable: true, enumerable: d.enumerable, get: d.get, set(v) { d.set.call(this, v * Q.shadow * Q.s); } });
+    if (d && d.set) Object.defineProperty(CanvasRenderingContext2D.prototype, 'shadowBlur', { configurable: true, enumerable: d.enumerable, get: d.get, set(v) { d.set.call(this, v * Q.shadow * Math.min(Q.s, 1.25)); } });
     if (typeof resize === 'function') resize();
   })();
-  const Q = window.CRQ, TAU = Math.PI * 2, N = drawDistance, CD = 0.84;
+  const Q = window.CRQ, TAU = Math.PI * 2, CD = 0.84, DDN = [140, 190, 240];
+  let N = drawDistance, cut = 0;                       // N = distans desen: pi kout sou telefòn fèb (se li ki pi chè pou GPU/CPU)
   const hexA = h => { const n = parseInt(h.slice(1), 16); return a => 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; };
   const hill = i => Math.sin(i * TAU * 3 / 600) * 430 + Math.sin(i * TAU * 8 / 600) * 160;
   const ENV = {
@@ -465,7 +466,7 @@
 
 
   /* Rezolisyon dinamik: si jwèt la dèyè (< ~47 fps), li bese rezolisyon an otomatikman, epi li sonje l pou pwochen fwa */
-  let ema = 16.7, cool = 60;
+  let ema = 16.7, cool = 60, slowN = 0;
   function adaptRes(ms) {
     if (gameState !== 'PLAYING' || !(ms > 0) || ms > 200) return;
     ema += (ms - ema) * 0.06;
@@ -474,11 +475,14 @@
       Q.dyn = Math.max(0.55, Q.dyn * 0.88); try { localStorage.setItem('cyber_dyn', Q.dyn.toFixed(2)); } catch (e) {}
       Q.s = Math.min(window.devicePixelRatio || 1, [1, 1.5, 2][Q.lvl]) * Q.dyn; Q.s = Math.max(0.5, Math.min(Q.s, Math.sqrt([0.45e6, 0.8e6, 1.25e6][Q.lvl] / Math.max(1, canvas.clientWidth * canvas.clientHeight)) * Q.dyn));
       resize(); ema = 16.7; cool = 90;
-    }
+    } else if (ema > 24 && Q.dyn <= 0.56 && cut < 100) { if (++slowN > 90) { slowN = 0; cut += 20; ema = 17; cool = 60; } }   // rezolisyon an rive nan limit: koupe distans desen an
+    else slowN = 0;
   }
   window.CRVeh = vehicle; window.CRENV = ENV;
   render = function () {
-    const nowR = performance.now(), dtMs = nowR - lastR; rdt = Math.min(3, Math.max(0, dtMs / 16.667)); lastR = nowR;
+    const nowR = performance.now(), dtMs = nowR - lastR;
+    if (dtMs < 13 && gameState === 'PLAYING') return;      // pa desine pi vit pase ~75 fps (ekran 90/120 Hz): ekonomize batri ak chalè
+    N = Math.max(100, Math.min(drawDistance, DDN[Q.lvl] - cut)); rdt = Math.min(3, Math.max(0, dtMs / 16.667)); lastR = nowR;
     adaptRes(dtMs);
     const W = canvas.width, H = canvas.height, e = ENV[currentEnv] || ENV.cyberpunk;
     ctx.fillStyle = '#05050f'; ctx.fillRect(0, 0, W, H); sky(W, H, e);
