@@ -69,20 +69,25 @@ for (let i = 0; i < segmentCount; i++) {
   segments.push({ slab, z });
 }
 
-// Low-poly neon skyline; fixed meshes avoid allocating objects in the render loop.
+// Recycled skyline groups create a sense of forward movement without per-frame allocations.
 const buildingMats = [mat('#151337'), mat('#101d35'), mat('#24132e')];
-for (let side of [-1, 1]) {
+const scenery = [];
+for (const side of [-1, 1]) {
   for (let i = 0; i < 42; i++) {
     const h = 3 + ((i * 17) % 13);
     const w = 2.2 + ((i * 7) % 4) * .35;
+    const group = new THREE.Group();
+    group.position.set(side * (10 + ((i * 13) % 15)), 0, -i * 8 - 4);
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, 2.4), buildingMats[i % buildingMats.length]);
-    mesh.position.set(side * (10 + ((i * 13) % 15)), h / 2 - .1, -i * 8 - 4);
-    scene.add(mesh);
+    mesh.position.set(0, h / 2 - .1, 0);
+    group.add(mesh);
     if (i % 3 === 0) {
       const strip = new THREE.Mesh(new THREE.BoxGeometry(.055, h * .68, .035), i % 2 ? cyanMat : pinkMat);
-      strip.position.set(mesh.position.x - side * w * .28, h * .48, mesh.position.z + 1.22);
-      scene.add(strip);
+      strip.position.set(-side * w * .28, h * .48, 1.22);
+      group.add(strip);
     }
+    scene.add(group);
+    scenery.push(group);
   }
 }
 
@@ -237,6 +242,10 @@ renderer.setAnimationLoop(() => {
     const boost = state.nitroOn && state.gas && state.nitro > 0;
     const travel = (12 + state.speed * 48 + (boost ? 23 : 0)) * dt;
     state.distance += travel * 1.8;
+    for (const building of scenery) {
+      building.position.z += travel * .42;
+      if (building.position.z > 12) building.position.z -= 42 * 8;
+    }
     state.crashCooldown = Math.max(0, state.crashCooldown - dt);
     for (const seg of segments) {
       seg.slab.position.z += travel;
