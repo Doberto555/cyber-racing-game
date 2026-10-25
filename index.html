@@ -9,7 +9,7 @@
     <title>Cyber Run Pro — Retro 3D Racing</title>
     <style>
         * { box-sizing: border-box; user-select: none; touch-action: none; }
-        body, html { margin: 0; padding: 0; background: #05050f; color: #fff; font-family: monospace; width: 100%; height: 100%; overflow: hidden; display: flex; justify-content: center; align-items: center; }
+        body, html { margin: 0; padding: 0; background: #030711; color: #f4f7ff; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; width: 100%; height: 100%; overflow: hidden; display: flex; justify-content: center; align-items: center; }
         #game-container { position: relative; width: 100%; max-width: 480px; height: 100%; background: #0b0b1a; display: flex; flex-direction: column; }
         canvas { flex: 1; background: #070714; display: block; width: 100%; height: 100%; }
         .screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(5, 5, 15, 0.96); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 10; padding: 20px; text-align: center; }
@@ -332,6 +332,38 @@
 })();
 
 </script>
+
+    <style id="premium-visual-pass">
+      :root { --neon:#70e7ff; --pink:#ff4d72; --gold:#e9c77b; }
+      body, html { background:#05080e; color:#edf3fb; }
+      body { background:radial-gradient(ellipse at 50% 0%,#101c2d 0%,#05080e 68%); }
+      #game-container { max-width:560px; border-color:rgba(150,190,220,.12); box-shadow:0 24px 90px rgba(0,0,0,.55); }
+      #game-container::before { opacity:.035; background:repeating-linear-gradient(0deg,transparent 0 5px,rgba(255,255,255,.04) 6px); }
+      .screen { background:linear-gradient(180deg,rgba(8,14,24,.94),rgba(4,7,13,.985)); backdrop-filter:blur(16px); }
+      h1 { letter-spacing:.075em; filter:drop-shadow(0 3px 16px rgba(112,231,255,.18)); }
+      .brand-kicker { color:#9aaec4; letter-spacing:.22em; }
+      .brand-subtitle { color:#aab8c9; letter-spacing:.12em; }
+      .menu-stats { gap:10px; }
+      .stat-card { border-color:rgba(160,190,220,.15); border-radius:10px; background:linear-gradient(145deg,rgba(23,34,49,.92),rgba(9,14,23,.94)); box-shadow:inset 0 1px rgba(255,255,255,.035); }
+      .stat-label { color:#9aa9bb; letter-spacing:.1em; }
+      .stat-value { color:#a6edff; }
+      .btn { background:linear-gradient(135deg,#b8f2ff,#5cb6d4); color:#06121a; border-radius:9px; box-shadow:0 5px 18px rgba(70,170,205,.13); letter-spacing:.025em; }
+      .btn-secondary { background:linear-gradient(135deg,#d96b85,#8e304c); color:#fff; box-shadow:0 5px 18px rgba(180,50,85,.12); }
+      .btn:hover { box-shadow:0 8px 22px rgba(70,170,205,.2); }
+      .vehicle-card { border-color:rgba(155,185,215,.17); background:linear-gradient(145deg,#172231,#0b111b); box-shadow:inset 0 1px rgba(255,255,255,.035); }
+      .vehicle-card.selected { border-color:#83e8ff; background:linear-gradient(145deg,rgba(77,175,205,.17),rgba(10,18,30,.98)); box-shadow:0 0 0 1px rgba(131,232,255,.08); }
+      .option-box { border-color:rgba(155,185,215,.15); border-radius:9px; background:rgba(16,24,36,.92); }
+      select, input[type=range] { border-color:rgba(131,205,230,.5); color:#b5edff; }
+      #hud .hud-item { border-color:rgba(160,200,225,.2); background:rgba(5,11,19,.82); backdrop-filter:blur(8px); }
+      @media (max-width:600px) {
+        #game-container { max-width:none; border:0; }
+        .screen { padding-left:16px; padding-right:16px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { transition:none !important; animation:none !important; }
+      }
+    </style>
+
 </head>
 <body>
 
@@ -655,7 +687,8 @@
     let gameState = 'MENU', selectedType = 'moto', distance = 0, sessionCoins = 0, speed = 0, gameLevel = 1, hasShield = false;
     let maxSpeed = 320 + (speedLevel * 15);
     let acceleration = 0.75, braking = 2.0, nitro = 100, isNitroActive = false;
-    let playerX = 0, roadWidth = 2200, segLength = 200, drawDistance = 300;
+    const CYBER_MOBILE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (window.matchMedia && window.matchMedia('(max-width: 800px)').matches);
+    let playerX = 0, roadWidth = 2200, segLength = 200, drawDistance = CYBER_MOBILE ? 210 : 300;
     let segments = [], cars = [], gameCoins = [], powerups = [], skyline = [], particles = [];
 
     for(let i=0; i<30; i++) {
@@ -1183,16 +1216,17 @@
   /* Kalite grafik: ba / mwayen / wo -> redui shadowBlur (pi lou sou telefòn fèb) */
   (function () {
     const SH = [0, 0.5, 1];
-    const weak = /Android/i.test(navigator.userAgent) && ((navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3);
-    let lvl = +(localStorage.getItem('cyber_q') ?? (weak ? 1 : 2));   // Wo pa defo sou tout aparèy (itilizatè a ka bese l nan Paramèt)
+    const weak = /Android/i.test(navigator.userAgent) && ((navigator.hardwareConcurrency || 8) <= 6 || (navigator.deviceMemory || 8) <= 4);
+    let lvl = +(localStorage.getItem('cyber_q') ?? (weak ? 1 : 2));
     if (!(lvl >= 0 && lvl <= 2)) lvl = 2;
-    const CAP = [1, 1.5, 2], BUD = [0.45e6, 0.8e6, 1.25e6];      // plafon rezolisyon + bidjè pixel (mwens pixel = pi fliyid sou Android)
+    const MOBILE_RENDER = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (window.matchMedia && window.matchMedia('(max-width: 800px)').matches);
+    const CAP = MOBILE_RENDER ? [0.9, 1.1, 1.25] : [1, 1.5, 2], BUD = MOBILE_RENDER ? [0.32e6, 0.48e6, 0.62e6] : [0.45e6, 0.8e6, 1.25e6];
     const dpr = () => {
       const cw = canvas.clientWidth || window.innerWidth, ch = canvas.clientHeight || window.innerHeight;
       const s = Math.min(window.devicePixelRatio || 1, CAP[Q.lvl], Math.sqrt(BUD[Q.lvl] / Math.max(1, cw * ch)));
       return Math.max(0.5, s * Q.dyn);
     };
-    const Q = window.CRQ = { lvl, shadow: SH[lvl], s: 1, dyn: Math.min(1, Math.max(0.55, parseFloat(localStorage.getItem('cyber_dyn')) || 1)), set(v) { Q.lvl = v; Q.shadow = SH[v]; Q.dyn = 1; try { localStorage.removeItem('cyber_dyn'); } catch (e) {} Q.s = dpr(); try { localStorage.setItem('cyber_q', v); } catch (e) {} if (typeof resize === 'function') resize(); } };
+    const Q = window.CRQ = { lvl, shadow: MOBILE_RENDER && lvl === 2 ? 0.68 : SH[lvl], mobile: MOBILE_RENDER, s: 1, dyn: Math.min(1, Math.max(0.55, parseFloat(localStorage.getItem('cyber_dyn')) || 1)), set(v) { Q.lvl = v; Q.shadow = MOBILE_RENDER && v === 2 ? 0.68 : SH[v]; Q.dyn = 1; try { localStorage.removeItem('cyber_dyn'); } catch (e) {} Q.s = dpr(); try { localStorage.setItem('cyber_q', v); } catch (e) {} if (typeof resize === 'function') resize(); } };
     Q.s = dpr();
     const d = typeof CanvasRenderingContext2D !== 'undefined' && Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'shadowBlur');
     if (d && d.set) Object.defineProperty(CanvasRenderingContext2D.prototype, 'shadowBlur', { configurable: true, enumerable: d.enumerable, get: d.get, set(v) { d.set.call(this, v * Q.shadow * Q.s); } });
@@ -1362,7 +1396,7 @@
 
   function sky(W, H, e) {
     const S = Q.s, g = ctx.createLinearGradient(0, 0, 0, H / 2);
-    g.addColorStop(0, e.sky[0]); g.addColorStop(1, e.sky[1]);
+    g.addColorStop(0, e.sky[0]); g.addColorStop(0.72, e.sky[1]); g.addColorStop(1, 'rgba(8,12,28,0.98)');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H / 2 + 2);
     if (currentEnv !== 'desert' && currentEnv !== 'rain' && Q.lvl > 0) {
       const t = performance.now() / 700;
@@ -1371,11 +1405,13 @@
         const z = (i % 3 === 0 ? 1.8 : 1) * S; ctx.fillRect(((i * 97) % 100) / 100 * W, ((i * 53) % 100) / 100 * H * 0.3, z, z);
       }
     }
-    const cx = W * 0.5, cy = H * 0.2, r = 46 * S, sg = ctx.createLinearGradient(0, cy - r, 0, cy + r);
-    sg.addColorStop(0, e.sun); sg.addColorStop(1, e.sky[1]);
-    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.clip(); ctx.fillStyle = sg; ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
-    ctx.fillStyle = g; for (let j = 0; j < 5; j++) ctx.fillRect(cx - r, cy + r * (0.05 + 0.19 * j), r * 2, (1 + j * 1.1) * S);
-    ctx.restore();
+    const cx = W * 0.5, cy = H * 0.2, r = 46 * S;
+    const halo = ctx.createRadialGradient(cx, cy, r * 0.12, cx, cy, r * 2.8);
+    halo.addColorStop(0, e.sun + '66'); halo.addColorStop(0.42, e.sun + '20'); halo.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = halo; ctx.fillRect(cx - r * 3, cy - r * 3, r * 6, r * 6);
+    const sg = ctx.createLinearGradient(0, cy - r, 0, cy + r);
+    sg.addColorStop(0, '#ffffff'); sg.addColorStop(0.24, e.sun); sg.addColorStop(1, e.sky[1]);
+    ctx.save(); ctx.shadowColor = e.sun; ctx.shadowBlur = 22 * S; ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(cx, cy, r * 0.72, 0, TAU); ctx.fill(); ctx.restore();
     ridge(e.m2, 20 * S, 22 * S, 0.011 / S, (bg * 0.5 + playerX * 20) * S, H);
     if (currentEnv === 'cyberpunk') drawCity(W, H, S);
     else drawScn(W, H, S, e);
@@ -1556,7 +1592,7 @@
   function vehicle(c, x, y, w, h, type, color, isP, opt) {
     c.save(); c.translate(x, y);
     const glow = isP ? (isNitroActive ? '#ff2d75' : '#00f5ff') : color, brake = isP && keys.brake;
-    c.shadowColor = glow; c.shadowBlur = isP ? 16 : 0;
+    c.shadowColor = glow; c.shadowBlur = isP ? 8 : 0;
     if (isP) { c.fillStyle = glow; c.globalAlpha = 0.16; c.beginPath(); c.ellipse(0, h * 0.5, w * (type === 'moto' || type === 'bolt' ? 0.4 : 0.6), h * 0.08, 0, 0, TAU); c.fill(); c.globalAlpha = 1; }
     if (type === 'moto' || type === 'bolt') {
       if (opt && opt.front) motoFront(c, h, color); else motoRear(c, h, color, brake);
@@ -1680,8 +1716,8 @@
       if (!a.ok || !b.ok || b.y >= a.y || b.y >= maxY) continue;
       a.vis = true; maxY = a.y;
     }
-    const S = Q.s, cyb = currentEnv === 'cyberpunk', GK = !cyb ? [] : Q.lvl === 2 ? [-9, -6, -4, -2.7, -1.9, 1.9, 2.7, 4, 6, 9] : Q.lvl === 1 ? [-4.5, -2.4, 2.4, 4.5] : [];
-    const gl = [], trk = [], wet = [], hq = Q.lvl >= 1, sd0 = Q.lvl === 2, wetRoad = currentEnv === 'rain' || cyb, SHD = { desert: '#a47a4c', snow: '#dfe9f4', rain: '#27333d' }[currentEnv] || '#3a3a44';
+    const S = Q.s, cyb = currentEnv === 'cyberpunk', GK = !cyb ? [] : Q.lvl === 2 && !Q.mobile ? [-9, -6, -4, -2.7, -1.9, 1.9, 2.7, 4, 6, 9] : Q.lvl >= 1 ? [-4.5, -2.4, 2.4, 4.5] : [];
+    const gl = [], trk = [], wet = [], hq = Q.lvl >= 1, sd0 = Q.lvl === 2 && !Q.mobile, wetRoad = currentEnv === 'rain' || cyb, SHD = { desert: '#a47a4c', snow: '#dfe9f4', rain: '#27333d' }[currentEnv] || '#3a3a44';
     for (let n = N - 1; n >= 0; n--) {
       const a = pr[n], b = pr[n + 1]; if (!a.vis) continue;
       const s = segments[a.idx % 600].color;
@@ -1701,7 +1737,14 @@
       const hsh = ((a.idx * 2654435761) >>> 0) % 97;
       if (!cyb) band(a, b, -1.36, 1.36, SHD);                                                                          // zepòl wout (gravye / nèj / labou)
       band(a, b, -1, 1, s.road);
-      if (hq) band(a, b, -1, 1, hsh % 4 === 0 ? 'rgba(255,255,255,.015)' : hsh % 4 === 1 ? 'rgba(0,0,0,.038)' : hsh % 4 === 2 ? 'rgba(255,255,255,.01)' : 'rgba(0,0,0,.025)');   // grenn asfalt
+      if (hq) {
+        const roadGrad = ctx.createLinearGradient(0, b.y, 0, a.y);
+        roadGrad.addColorStop(0, cyb ? 'rgba(5,8,18,.10)' : 'rgba(3,7,12,.20)');
+        roadGrad.addColorStop(0.48, 'rgba(255,255,255,.025)');
+        roadGrad.addColorStop(1, 'rgba(0,0,0,.13)');
+        band(a, b, -1, 1, roadGrad);
+        band(a, b, -1, 1, hsh % 4 === 0 ? 'rgba(255,255,255,.012)' : hsh % 4 === 1 ? 'rgba(0,0,0,.045)' : hsh % 4 === 2 ? 'rgba(255,255,255,.008)' : 'rgba(0,0,0,.028)');
+      }
       const rum = cyb ? s.rumble : (a.idx % 6 < 3 ? '#ececf1' : '#c3202c');                                           // kòdon wouj/blan sou wout nòmal
       band(a, b, -1.15, -1, rum); band(a, b, 1, 1.15, rum);
       if (hq && hsh < 4) { const u0 = -0.85 + (hsh % 4) * 0.4; band(a, b, u0, u0 + 0.28, 'rgba(0,0,0,.2)'); band(a, b, u0 + 0.02, u0 + 0.26, 'rgba(255,255,255,.03)'); }   // pyès asfalt
@@ -1722,6 +1765,27 @@
     const fc = hexA(e.sky[1]), fg = ctx.createLinearGradient(0, H / 2 - 6 * S, 0, H / 2 + H * 0.16);
     fg.addColorStop(0, fc(0.8)); fg.addColorStop(0.5, fc(0.28)); fg.addColorStop(1, fc(0));
     ctx.fillStyle = fg; ctx.fillRect(0, H / 2 - 6 * S, W, H * 0.16 + 6 * S);
+    // Finish pass: subtle cinematic contrast and speed cues, without comic-style neon overload.
+    ctx.save();
+    const vignette = ctx.createRadialGradient(W * 0.5, H * 0.48, Math.min(W, H) * 0.18, W * 0.5, H * 0.48, Math.max(W, H) * 0.76);
+    vignette.addColorStop(0, 'rgba(0,0,0,0)');
+    vignette.addColorStop(0.68, 'rgba(2,5,11,0.08)');
+    vignette.addColorStop(1, 'rgba(1,3,8,0.62)');
+    ctx.fillStyle = vignette; ctx.fillRect(0, 0, W, H);
+    if (gameState === 'PLAYING' && speed > 145 && Q.lvl > 0) {
+      const intensity = Math.min(0.16, (speed - 145) / 1100);
+      ctx.globalAlpha = intensity;
+      ctx.strokeStyle = '#c5e8f4'; ctx.lineWidth = Math.max(0.7, S * 0.75);
+      ctx.beginPath();
+      for (let i = 0; i < 16; i++) {
+        const side = i % 2 ? 1 : -1;
+        const yy = H * (0.42 + ((i * 37) % 53) / 100);
+        const xx = W * (side < 0 ? 0.02 : 0.98) + Math.sin(nowR * 0.001 + i * 2.1) * W * 0.018;
+        ctx.moveTo(xx, yy); ctx.lineTo(xx - side * (8 + speed * 0.035) * S, yy + (12 + speed * 0.08) * S);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
     const LAP = 600 * segLength, sp = [], at = oz => {
       const rel = (((oz - pz) % LAP) + LAP) % LAP; if (rel <= CD * 2 || rel > N * segLength) return null;
       const ez = pz + rel, n = Math.floor(ez / segLength) - base; if (n < 1 || n >= N) return null;
@@ -1801,6 +1865,15 @@
     ctx.save(); ctx.translate(px, py + ph); ctx.scale(cs, cs); ctx.translate(-px, -(py + ph)); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(px, py + ph / 2, pw * 0.62, ph * 0.14, 0, 0, TAU); ctx.fill();
     ctx.translate(px, py + ph / 2); ctx.rotate(lean * (mo ? 0.2 : 0.06)); ctx.translate(-px, -(py + ph / 2));
     vehicle(ctx, px, py, pw, ph, selectedType, vehicleColor, true); ctx.restore();
+    if (Q.lvl > 0) {
+      ctx.save();
+      const grade = ctx.createRadialGradient(W * 0.5, H * 0.48, Math.min(W, H) * 0.18, W * 0.5, H * 0.5, Math.max(W, H) * 0.76);
+      grade.addColorStop(0, 'rgba(2,5,12,0)');
+      grade.addColorStop(0.68, 'rgba(2,5,12,.08)');
+      grade.addColorStop(1, 'rgba(1,3,8,.42)');
+      ctx.fillStyle = grade; ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+    }
   };
 })();
 
