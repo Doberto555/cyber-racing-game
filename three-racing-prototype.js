@@ -69,25 +69,31 @@ for (let i = 0; i < segmentCount; i++) {
   segments.push({ slab, z });
 }
 
-// Low-poly neon skyline; fixed meshes avoid allocating objects in the render loop.
+// Recycled skyline groups create a sense of forward movement without per-frame allocations.
 const buildingMats = [mat('#151337'), mat('#101d35'), mat('#24132e')];
-for (let side of [-1, 1]) {
+const scenery = [];
+for (const side of [-1, 1]) {
   for (let i = 0; i < 42; i++) {
     const h = 3 + ((i * 17) % 13);
     const w = 2.2 + ((i * 7) % 4) * .35;
+    const group = new THREE.Group();
+    group.position.set(side * (10 + ((i * 13) % 15)), 0, -i * 8 - 4);
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, 2.4), buildingMats[i % buildingMats.length]);
-    mesh.position.set(side * (10 + ((i * 13) % 15)), h / 2 - .1, -i * 8 - 4);
-    scene.add(mesh);
+    mesh.position.set(0, h / 2 - .1, 0);
+    group.add(mesh);
     if (i % 3 === 0) {
       const strip = new THREE.Mesh(new THREE.BoxGeometry(.055, h * .68, .035), i % 2 ? cyanMat : pinkMat);
-      strip.position.set(mesh.position.x - side * w * .28, h * .48, mesh.position.z + 1.22);
-      scene.add(strip);
+      strip.position.set(-side * w * .28, h * .48, 1.22);
+      group.add(strip);
     }
+    scene.add(group);
+    scenery.push(group);
   }
 }
 
 function makeCar() {
   const car = new THREE.Group();
+  const wheels = [];
   const body = new THREE.Mesh(new THREE.BoxGeometry(1.65, .48, 3.2), mat('#d91568', { metalness: .72, roughness: .24 }));
   body.position.y = .72; car.add(body);
   const nose = new THREE.Mesh(new THREE.BoxGeometry(1.45, .22, .8), mat('#ff4b96', { metalness: .65 }));
@@ -99,7 +105,7 @@ function makeCar() {
   for (const x of [-.64, .64]) {
     for (const z of [-1.03, 1.05]) {
       const wheel = new THREE.Mesh(new THREE.CylinderGeometry(.34, .34, .2, 12), darkMat);
-      wheel.rotation.z = Math.PI / 2; wheel.position.set(x, .42, z); car.add(wheel);
+      wheel.rotation.z = Math.PI / 2; wheel.position.set(x, .42, z); car.add(wheel); wheels.push(wheel);
     }
     const lamp = new THREE.Mesh(new THREE.BoxGeometry(.34, .12, .045), whiteMat);
     lamp.position.set(x * .78, .72, -1.62); car.add(lamp);
@@ -108,6 +114,7 @@ function makeCar() {
   }
   const glow = new THREE.PointLight(0x00dfff, 3.2, 8);
   glow.position.set(0, .3, .2); car.add(glow);
+  car.userData.wheels = wheels;
   return car;
 }
 const car = makeCar();
@@ -135,7 +142,7 @@ function readBestDistance() {
 function saveBestDistance(value) {
   try { window.localStorage.setItem(BEST_DISTANCE_KEY, String(Math.floor(value))); } catch { /* Storage can be disabled; gameplay must continue. */ }
 }
-const state = { running: false, steer: 0, speed: 0, nitro: 100, distance: 0, bestDistance: readBestDistance(), gas: false, brake: false, nitroOn: false, crashCooldown: 0 };
+const state = { running: false, steer: 0, lateralVelocity: 0, speed: 0, nitro: 100, distance: 0, bestDistance: readBestDistance(), gas: false, brake: false, nitroOn: false, crashCooldown: 0 };
 bestDistanceEl.textContent = String(state.bestDistance);
 let impactTimer = null;
 function flashImpact() {
@@ -208,6 +215,7 @@ function pauseSafely() {
   state.brake = false;
   state.nitroOn = false;
   state.steer = 0;
+  state.lateralVelocity = 0;
   keys.clear();
   statusEl.textContent = 'PAUSED';
 }
@@ -235,6 +243,10 @@ renderer.setAnimationLoop(() => {
     const boost = state.nitroOn && state.gas && state.nitro > 0;
     const travel = (12 + state.speed * 48 + (boost ? 23 : 0)) * dt;
     state.distance += travel * 1.8;
+    for (const building of scenery) {
+      building.position.z += travel * .42;
+      if (building.position.z > 12) building.position.z -= 42 * 8;
+    }
     state.crashCooldown = Math.max(0, state.crashCooldown - dt);
     for (const seg of segments) {
       seg.slab.position.z += travel;
@@ -248,9 +260,21 @@ renderer.setAnimationLoop(() => {
         if (base) obj.position.z = base.slab.position.z;
       }
     });
-    car.position.x = clamp(car.position.x + state.steer * (4.2 + state.speed * 1.3) * dt, -4.25, 4.25);
-    car.rotation.z = THREE.MathUtils.damp(car.rotation.z, -state.steer * .12, 7, dt);
-    car.rotation.y = THREE.MathUtils.damp(car.rotation.y, -state.steer * .035, 5, dt);
+    // Smooth lateral acceleration gives steering a little weight instead of instant side-sliding.
+    const steeringTarget = state.steer * (2.2 + state.speed * 3.2);
+    state.lateralVelocity = THREE.MathUtils.damp(state.lateralVelocity, steeringTarget, state.steer === 0 ? 4.8 : 6.5, dt);
+    car.position.x = clamp(car.position.x + state.lateralVelocity * dt, -4.25, 4.25);
+    if (Math.abs(car.position.x) >= 4.24) state.lateralVelocity = 0;
+    // Bank and yaw follow actual lateral movement for more convincing turns.
+    const turnAmount = clamp(state.lateralVelocity / 6.5, -1, 1);
+    car.rotation.z = THREE.MathUtils.damp(car.rotation.z, -turnAmount * .18, 5.5, dt);
+    car.rotation.y = THREE.MathUtils.damp(car.rotation.y, -turnAmount * .07, 4.5, dt);
+    // The road edge is slower and less forgiving than the center lane.
+    if (Math.abs(car.position.x) > 3.55) {
+      state.speed = Math.min(state.speed, .38);
+    }
+    // Rotate the wheel meshes with forward travel to make motion feel less static.
+    for (const wheel of car.userData.wheels) wheel.rotation.x -= travel * .7;
     traffic.forEach((v, i) => {
       v.position.z += travel * (.65 + (i % 3) * .12);
       if (v.position.z > 9) {
