@@ -9,7 +9,7 @@
     <title>Cyber Run Pro — Retro 3D Racing</title>
     <style>
         * { box-sizing: border-box; user-select: none; touch-action: none; }
-        body, html { margin: 0; padding: 0; background: #05050f; color: #fff; font-family: monospace; width: 100%; height: 100%; overflow: hidden; display: flex; justify-content: center; align-items: center; }
+        body, html { margin: 0; padding: 0; background: #030711; color: #f4f7ff; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; width: 100%; height: 100%; overflow: hidden; display: flex; justify-content: center; align-items: center; }
         #game-container { position: relative; width: 100%; max-width: 480px; height: 100%; background: #0b0b1a; display: flex; flex-direction: column; }
         canvas { flex: 1; background: #070714; display: block; width: 100%; height: 100%; }
         .screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(5, 5, 15, 0.96); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 10; padding: 20px; text-align: center; }
@@ -205,6 +205,42 @@
             .mm-keys { display: none; }
         }
     </style>
+
+    <style id="premium-visual-pass">
+      :root { --neon:#70e7ff; --pink:#ff4d72; --gold:#e9c77b; }
+      body, html { background:#05080e; color:#edf3fb; }
+      body { background:radial-gradient(ellipse at 50% 0%,#101c2d 0%,#05080e 68%); }
+      #game-container { max-width:560px; border-color:rgba(150,190,220,.12); box-shadow:0 24px 90px rgba(0,0,0,.55); }
+      #game-container::before { opacity:.035; background:repeating-linear-gradient(0deg,transparent 0 5px,rgba(255,255,255,.04) 6px); }
+      .screen { background:linear-gradient(180deg,rgba(8,14,24,.94),rgba(4,7,13,.985)); backdrop-filter:blur(16px); }
+      h1 { letter-spacing:.075em; filter:drop-shadow(0 3px 16px rgba(112,231,255,.18)); }
+      .brand-kicker { color:#9aaec4; letter-spacing:.22em; }
+      .brand-subtitle { color:#aab8c9; letter-spacing:.12em; }
+      .menu-stats { gap:10px; }
+      .stat-card { border-color:rgba(160,190,220,.15); border-radius:10px; background:linear-gradient(145deg,rgba(23,34,49,.92),rgba(9,14,23,.94)); box-shadow:inset 0 1px rgba(255,255,255,.035); }
+      .stat-label { color:#9aa9bb; letter-spacing:.1em; }
+      .stat-value { color:#a6edff; }
+      .btn { background:linear-gradient(135deg,#b8f2ff,#5cb6d4); color:#06121a; border-radius:9px; box-shadow:0 5px 18px rgba(70,170,205,.13); letter-spacing:.025em; }
+      .btn-secondary { background:linear-gradient(135deg,#d96b85,#8e304c); color:#fff; box-shadow:0 5px 18px rgba(180,50,85,.12); }
+      .btn:hover { box-shadow:0 8px 22px rgba(70,170,205,.2); }
+      .vehicle-card { border-color:rgba(155,185,215,.17); background:linear-gradient(145deg,#172231,#0b111b); box-shadow:inset 0 1px rgba(255,255,255,.035); }
+      .vehicle-card.selected { border-color:#83e8ff; background:linear-gradient(145deg,rgba(77,175,205,.17),rgba(10,18,30,.98)); box-shadow:0 0 0 1px rgba(131,232,255,.08); }
+      .option-box { border-color:rgba(155,185,215,.15); border-radius:9px; background:rgba(16,24,36,.92); }
+      select, input[type=range] { border-color:rgba(131,205,230,.5); color:#b5edff; }
+      #hud .hud-item { border-color:rgba(160,200,225,.2); background:rgba(5,11,19,.82); backdrop-filter:blur(8px); }
+      /* Meni: bouton prensipal yo rete vivan (neon) pou yo pa sanble fanatik */
+      #menu-screen .mm-play { background:linear-gradient(135deg,#00f5ff,#0a84ff); color:#031018; box-shadow:0 0 26px rgba(0,245,255,.28); }
+      #menu-row .btn:not(.btn-secondary) { background:linear-gradient(135deg,#00f5ff,#0a84ff); color:#031018; }
+      #menu-row .btn-secondary { background:linear-gradient(135deg,#ff2d75,#b3124f); color:#fff; }
+      @media (max-width:600px) {
+        #game-container { max-width:none; border:0; }
+        .screen { padding-left:16px; padding-right:16px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { transition:none !important; animation:none !important; }
+      }
+    </style>
+
 </head>
 <body>
 

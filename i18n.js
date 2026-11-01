@@ -112,11 +112,11 @@
   }
   function init() {
     const st = document.createElement('style');
-    st.textContent = '#lang-btn{position:absolute;top:10px;right:10px;z-index:5;background:rgba(7,7,20,.8);color:#00f5ff;border:1px solid #00f5ff;border-radius:8px;padding:6px 10px;font:700 .8rem monospace;cursor:pointer}#lang-btn:active{background:rgba(0,245,255,.25)}';
+    st.textContent = '#lang-btn{position:absolute;top:10px;right:10px;z-index:5;background:rgba(7,7,20,.8);color:#00f5ff;border:1px solid #00f5ff;border-radius:8px;padding:6px 10px;font:700 .8rem monospace;cursor:pointer}#lang-btn.mm-chip{position:static;align-items:center;justify-content:center;min-width:52px;padding:5px 12px;font:700 .95rem monospace;color:var(--neon,#00f5ff);cursor:pointer}#lang-btn:active{background:rgba(0,245,255,.25)}';
     document.head.appendChild(st);
     collect(document.body); paint();
     const ms = document.getElementById('menu-screen');
-    if (ms) { const b = document.createElement('button'); b.id = 'lang-btn'; b.type = 'button'; b.setAttribute('aria-label', 'Lang'); b.textContent = CODE[lang]; b.onclick = () => set(LIST[(LIST.findIndex(x => x[0] === lang) + 1) % LIST.length][0]); ms.appendChild(b); }
+    if (ms) { const b = document.createElement('button'); b.id = 'lang-btn'; b.type = 'button'; b.setAttribute('aria-label', 'Lang'); b.textContent = CODE[lang]; b.onclick = () => set(LIST[(LIST.findIndex(x => x[0] === lang) + 1) % LIST.length][0]); const tp = ms.querySelector('.mm-top'); if (tp && tp.children.length > 1) { b.className = 'mm-chip'; tp.insertBefore(b, tp.lastElementChild); } else ms.appendChild(b); }
     if (!ls.get('cyber_lang')) pick();
   }
   window.T = T;
