@@ -142,7 +142,7 @@ function readBestDistance() {
 function saveBestDistance(value) {
   try { window.localStorage.setItem(BEST_DISTANCE_KEY, String(Math.floor(value))); } catch { /* Storage can be disabled; gameplay must continue. */ }
 }
-const state = { running: false, steer: 0, lateralVelocity: 0, speed: 0, nitro: 100, distance: 0, bestDistance: readBestDistance(), gas: false, brake: false, nitroOn: false, crashCooldown: 0 };
+const state = { running: false, steer: 0, lateralVelocity: 0, speed: 0, nitro: 100, distance: 0, bestDistance: readBestDistance(), gas: false, brake: false, nitroOn: false, drifting: false, crashCooldown: 0 };
 bestDistanceEl.textContent = String(state.bestDistance);
 let impactTimer = null;
 function flashImpact() {
@@ -169,18 +169,21 @@ bindHold('right', () => state.steer = 1, () => { if (!keys.has('ArrowRight') && 
 bindHold('gas', () => state.gas = true, () => state.gas = false);
 bindHold('brake', () => state.brake = true, () => state.brake = false);
 bindHold('nitro', () => state.nitroOn = true, () => state.nitroOn = false);
+bindHold('drift', () => state.drifting = true, () => state.drifting = false);
 
 window.addEventListener('keydown', e => {
   const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-  if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' ','w','a','s','d'].includes(key)) e.preventDefault();
+  if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' ','w','a','s','d','Shift'].includes(key)) e.preventDefault();
   keys.add(key);
   if (key === ' ' ) state.nitroOn = true;
+  if (key === 'Shift') state.drifting = true;
   syncKeys();
 });
 window.addEventListener('keyup', e => {
   const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   keys.delete(key);
   if (key === ' ') state.nitroOn = false;
+  if (key === 'Shift') state.drifting = false;
   syncKeys();
 });
 function syncKeys() {
@@ -214,6 +217,7 @@ function pauseSafely() {
   state.gas = false;
   state.brake = false;
   state.nitroOn = false;
+  state.drifting = false;
   state.steer = 0;
   state.lateralVelocity = 0;
   keys.clear();
@@ -261,14 +265,17 @@ renderer.setAnimationLoop(() => {
       }
     });
     // Smooth lateral acceleration gives steering a little weight instead of instant side-sliding.
-    const steeringTarget = state.steer * (2.2 + state.speed * 3.2);
-    state.lateralVelocity = THREE.MathUtils.damp(state.lateralVelocity, steeringTarget, state.steer === 0 ? 4.8 : 6.5, dt);
+    const steeringTarget = state.steer * (2.2 + state.speed * 3.2) * (state.drifting ? 1.28 : 1);
+    // Drift lowers rear grip: the car keeps some lateral momentum after the steering input.
+    const grip = state.drifting && Math.abs(state.steer) > .05 ? 2.35 : (state.steer === 0 ? 4.8 : 6.5);
+    state.lateralVelocity = THREE.MathUtils.damp(state.lateralVelocity, steeringTarget, grip, dt);
     car.position.x = clamp(car.position.x + state.lateralVelocity * dt, -4.25, 4.25);
     if (Math.abs(car.position.x) >= 4.24) state.lateralVelocity = 0;
     // Bank and yaw follow actual lateral movement for more convincing turns.
-    const turnAmount = clamp(state.lateralVelocity / 6.5, -1, 1);
-    car.rotation.z = THREE.MathUtils.damp(car.rotation.z, -turnAmount * .18, 5.5, dt);
-    car.rotation.y = THREE.MathUtils.damp(car.rotation.y, -turnAmount * .07, 4.5, dt);
+    const driftYaw = state.drifting ? state.steer * .38 : 0;
+    const turnAmount = clamp(state.lateralVelocity / 6.5 + driftYaw, -1, 1);
+    car.rotation.z = THREE.MathUtils.damp(car.rotation.z, -turnAmount * (state.drifting ? .25 : .18), 5.5, dt);
+    car.rotation.y = THREE.MathUtils.damp(car.rotation.y, -turnAmount * (state.drifting ? .14 : .07), 4.5, dt);
     // The road edge is slower and less forgiving than the center lane.
     if (Math.abs(car.position.x) > 3.55) {
       state.speed = Math.min(state.speed, .38);
@@ -297,6 +304,7 @@ renderer.setAnimationLoop(() => {
     camera.position.y = THREE.MathUtils.damp(camera.position.y, 5.1 + state.speed * .25, 2, dt);
     camera.lookAt(car.position.x * .24, .7, -7);
     if (boost) showToast('NITRO ACTIVE');
+    statusEl.textContent = state.drifting && Math.abs(state.steer) > .1 ? 'DRIFTING' : 'RACING';
     speedEl.textContent = String(Math.round(state.speed * 245)).padStart(3, '0');
     distanceEl.textContent = String(Math.floor(state.distance));
     if (state.distance > state.bestDistance) {
