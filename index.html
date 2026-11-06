@@ -368,6 +368,124 @@
       }
     </style>
 
+<style id="premium-mobile-menu-pass">
+
+    /* Premium mobile garage/menu pass — visual-only, preserves existing controls and handlers */
+    #menu-screen {
+      --panel: rgba(9, 17, 31, .88);
+      --line: rgba(130, 205, 235, .22);
+      --muted: #91a5bb;
+      background:
+        radial-gradient(ellipse at 50% 34%, rgba(0, 207, 235, .10), transparent 42%),
+        linear-gradient(180deg, rgba(6, 13, 25, .42), rgba(3, 7, 15, .96));
+      gap: clamp(5px, 1.1vh, 11px);
+      padding: max(12px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
+      scrollbar-width: thin;
+      scrollbar-color: rgba(112,231,255,.35) transparent;
+    }
+    #menu-screen .mm-top { align-items: stretch; gap: 9px; }
+    #menu-screen .mm-chip {
+      min-width: 0; flex: 1; padding: 8px 12px; border-radius: 13px;
+      border-color: var(--line); background: linear-gradient(145deg, rgba(18,31,49,.94), rgba(7,13,25,.92));
+      box-shadow: 0 8px 24px rgba(0,0,0,.22), inset 0 1px rgba(255,255,255,.055);
+      backdrop-filter: blur(12px);
+    }
+    #menu-screen #lang-btn.mm-chip { flex: 0 0 58px; min-width: 58px; }
+    #menu-screen .mm-chip-l { font-size: .58rem; color: var(--muted); }
+    #menu-screen .mm-chip b { font-size: clamp(1rem, 4.3vw, 1.2rem); }
+    #menu-screen .mm-logo { margin: 2px 0 0; }
+    #menu-screen .brand-kicker { font-size: .62rem; letter-spacing: .2em; color: #a9bdd0; }
+    #menu-screen .mm-title {
+      font-size: clamp(2.15rem, 11vw, 3.5rem); line-height: .94;
+      letter-spacing: .035em; filter: drop-shadow(0 0 18px rgba(0,220,255,.28));
+    }
+    #menu-screen .mm-title span {
+      background: linear-gradient(100deg, #7cecff 5%, #b8a8ff 48%, #ff7b9a 95%);
+      -webkit-background-clip: text; background-clip: text;
+    }
+    #menu-screen .brand-subtitle { margin-top: 7px; font-size: .68rem; letter-spacing: .19em; color: #b1c2d5; }
+    #menu-screen .mm-show { min-height: clamp(105px, 22vh, 205px); }
+    #menu-screen .mm-veh-info {
+      padding: 10px 13px; border-radius: 14px; border-color: var(--line);
+      background: linear-gradient(140deg, rgba(13,26,43,.94), rgba(7,12,25,.91));
+      box-shadow: 0 10px 26px rgba(0,0,0,.2), inset 0 1px rgba(255,255,255,.05);
+      backdrop-filter: blur(10px);
+    }
+    #menu-screen .mm-name { font-size: 1rem; letter-spacing: .12em; }
+    #menu-screen .mm-bl { color: #9bb0c7; font-size: .58rem; }
+    #menu-screen .mm-bar { height: 7px; background: rgba(130,155,190,.16); }
+    #menu-screen .mm-bar b { background: linear-gradient(90deg, #68eaff, #8d8cff 58%, #ff638e); }
+    #menu-screen .vehicle-select {
+      display: flex; flex-wrap: nowrap; justify-content: flex-start; gap: 9px;
+      width: 100%; max-width: 100%; margin: 1px 0 3px; padding: 3px 2px 9px;
+      overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory; scrollbar-width: thin;
+      scrollbar-color: rgba(112,231,255,.4) transparent;
+    }
+    #menu-screen .vehicle-card {
+      flex: 0 0 clamp(78px, 23vw, 100px); width: auto; max-width: none; min-width: 0;
+      min-height: 94px; padding: 12px 8px 10px; gap: 8px;
+      border: 1px solid rgba(150,185,215,.19); border-radius: 15px;
+      background: linear-gradient(155deg, rgba(24,37,57,.96), rgba(8,14,26,.98));
+      box-shadow: 0 8px 18px rgba(0,0,0,.22), inset 0 1px rgba(255,255,255,.055);
+      scroll-snap-align: start; justify-content: center;
+    }
+    #menu-screen .vehicle-card svg { width: 31px; height: 31px; filter: drop-shadow(0 0 7px currentColor); }
+    #menu-screen .vehicle-card h3 { font-size: .68rem !important; line-height: 1.16; letter-spacing: .015em; color: #e7f1fb; }
+    #menu-screen .vehicle-card.selected {
+      border: 1px solid #77eaff;
+      background: linear-gradient(155deg, rgba(39,111,139,.42), rgba(13,25,45,.98));
+      box-shadow: 0 0 0 1px rgba(119,234,255,.18), 0 0 22px rgba(70,220,255,.14), inset 0 0 18px rgba(70,220,255,.08);
+      transform: translateY(-2px);
+    }
+    #menu-screen #mode-slot .btn {
+      min-height: 43px; border-radius: 12px; border-color: rgba(112,231,255,.25);
+      background: rgba(12,24,40,.88); color: #b7edff; font-size: .73rem;
+    }
+    #menu-screen .mm-play {
+      min-height: 62px; border-radius: 15px; border: 1px solid rgba(180,250,255,.45);
+      background: linear-gradient(105deg, #79eaff 0%, #38b8f3 52%, #697cff 100%);
+      color: #041321; font-size: clamp(.9rem, 4vw, 1.08rem); font-weight: 950;
+      letter-spacing: .09em; box-shadow: 0 12px 30px rgba(40,175,235,.22), inset 0 1px rgba(255,255,255,.55);
+      animation: none;
+    }
+    #menu-screen .mm-play:hover { filter: brightness(1.08); box-shadow: 0 14px 34px rgba(40,175,235,.3); }
+    #menu-screen #menu-row { gap: 9px; }
+    #menu-screen #menu-row .btn {
+      min-height: 62px; border: 1px solid rgba(160,190,220,.18); border-radius: 13px;
+      background: linear-gradient(150deg, rgba(25,41,61,.96), rgba(9,16,29,.98));
+      color: #dcecff; font-size: .67rem; letter-spacing: .08em;
+      box-shadow: 0 8px 20px rgba(0,0,0,.2), inset 0 1px rgba(255,255,255,.05);
+    }
+    #menu-screen #menu-row .btn.btn-secondary {
+      background: linear-gradient(145deg, rgba(128,35,76,.96), rgba(49,17,39,.98));
+      border-color: rgba(255,100,150,.28); color: #ffe7ef;
+    }
+    #menu-screen #menu-row .btn svg { width: 20px; height: 20px; }
+    #menu-screen .mm-keys { font-size: .58rem; color: #8296ad; letter-spacing: .11em; }
+    @media (max-height: 760px) and (orientation: portrait) {
+      #menu-screen { gap: 5px; }
+      #menu-screen .mm-show { min-height: clamp(70px, 14vh, 120px); }
+      #menu-screen .mm-veh-info { padding: 7px 11px; }
+      #menu-screen .vehicle-card { min-height: 82px; }
+      #menu-screen .mm-play { min-height: 54px; }
+      #menu-screen #menu-row .btn { min-height: 54px; }
+    }
+    @media (max-height: 640px) and (orientation: portrait) {
+      #menu-screen .mm-veh-info { display: none; }
+      #menu-screen .mm-show { min-height: 65px; }
+      #menu-screen .mm-title { font-size: clamp(1.8rem, 9vw, 2.6rem); }
+      #menu-screen .brand-subtitle { display: none; }
+    }
+    @media (orientation: landscape) and (max-height: 520px) {
+      #menu-screen .vehicle-select { overflow-x: auto; }
+      #menu-screen .vehicle-card { flex-basis: 84px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #menu-screen *, #menu-screen *::before, #menu-screen *::after { animation: none !important; transition: none !important; }
+    }
+
+</style>
 </head>
 <body>
 
