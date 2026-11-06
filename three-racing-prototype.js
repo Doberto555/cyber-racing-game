@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { TRAFFIC_LANE_CENTERS, chooseTrafficLane, isTrafficLaneSafe, collisionSeverity } from './traffic-ai.js';
 
 const stage = document.querySelector('#stage');
 const speedEl = document.querySelector('#speed');
@@ -121,11 +122,36 @@ const car = makeCar();
 car.position.set(0, 0, 3);
 scene.add(car);
 
-// A small traffic set adds depth without an expensive physics dependency.
+// Traffic AI: three lanes, smooth lane changes, safe spacing and pooled vehicles.
 const traffic = [];
-for (let i = 0; i < 5; i++) {
-  const vehicle = new THREE.Mesh(new THREE.BoxGeometry(1.45, .8, 2.7), mat(i % 2 ? '#294e91' : '#a12255', { metalness: .5 }));
-  vehicle.position.set([-3.1, 3.1, -1.5, 1.5, 0][i], .48, -30 - i * 31);
+const trafficColors = ['#294e91', '#a12255', '#287b78', '#8051a8', '#9a6429', '#35618a'];
+function makeTrafficVehicle(index) {
+  const vehicle = new THREE.Group();
+  const paint = mat(trafficColors[index % trafficColors.length], { metalness: .58, roughness: .3 });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.48, .52, 2.85), paint);
+  body.position.y = .58;
+  vehicle.add(body);
+  const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.12, .48, 1.35), mat('#09172a', { metalness: .62, roughness: .18 }));
+  cabin.position.set(0, .98, .05);
+  vehicle.add(cabin);
+  for (const x of [-.48, .48]) {
+    const headlamp = new THREE.Mesh(new THREE.BoxGeometry(.25, .1, .045), whiteMat);
+    headlamp.position.set(x, .62, -1.44);
+    vehicle.add(headlamp);
+    const tailLamp = new THREE.Mesh(new THREE.BoxGeometry(.25, .12, .05), pinkMat);
+    tailLamp.position.set(x, .62, 1.44);
+    vehicle.add(tailLamp);
+  }
+  vehicle.userData.laneIndex = index % TRAFFIC_LANE_CENTERS.length;
+  vehicle.userData.targetLaneIndex = vehicle.userData.laneIndex;
+  vehicle.userData.cruiseSpeed = .24 + (index % 4) * .075;
+  vehicle.userData.laneChangeCooldown = 1.5 + index * .7;
+  vehicle.userData.changeSpeed = 1.15 + (index % 3) * .18;
+  return vehicle;
+}
+for (let i = 0; i < 6; i++) {
+  const vehicle = makeTrafficVehicle(i);
+  vehicle.position.set(TRAFFIC_LANE_CENTERS[vehicle.userData.laneIndex], 0, -34 - i * 28);
   scene.add(vehicle);
   traffic.push(vehicle);
 }
@@ -283,21 +309,66 @@ renderer.setAnimationLoop(() => {
     // Rotate the wheel meshes with forward travel to make motion feel less static.
     for (const wheel of car.userData.wheels) wheel.rotation.x -= travel * .7;
     traffic.forEach((v, i) => {
-      v.position.z += travel * (.65 + (i % 3) * .12);
-      if (v.position.z > 9) {
-        v.position.z = -120 - i * 19;
-        v.position.x = [-3.1, 3.1, -1.5, 1.5, 0][i];
+      const data = v.userData;
+      data.laneChangeCooldown -= dt;
+      if (data.laneChangeCooldown <= 0) {
+        const nextLane = chooseTrafficLane(v, traffic, Math.random, {
+          playerX: car.position.x,
+          playerZ: car.position.z,
+          minGap: 20,
+          playerClearance: 25
+        });
+        if (nextLane !== data.laneIndex) {
+          data.targetLaneIndex = nextLane;
+          data.laneChangeCooldown = 3.2 + Math.random() * 2.4;
+        } else {
+          data.laneChangeCooldown = 1.1 + Math.random() * 1.2;
+        }
       }
-      // Lightweight arcade collision: reset traffic and briefly reduce speed.
-      if (state.crashCooldown === 0 && Math.abs(v.position.z - car.position.z) < 2.15 &&
-          Math.abs(v.position.x - car.position.x) < 1.45) {
-        state.speed = Math.min(state.speed, .18);
-        state.distance = Math.max(0, state.distance - 25);
+
+      const targetX = TRAFFIC_LANE_CENTERS[data.targetLaneIndex];
+      v.position.x = THREE.MathUtils.damp(v.position.x, targetX, data.changeSpeed, dt);
+      if (Math.abs(v.position.x - targetX) < .08) data.laneIndex = data.targetLaneIndex;
+
+      const trafficPace = .62 + data.cruiseSpeed * .42;
+      v.position.z += travel * trafficPace;
+
+      if (v.position.z > 10) {
+        const availableLanes = TRAFFIC_LANE_CENTERS
+          .map((_, lane) => lane)
+          .filter(lane => isTrafficLaneSafe(v, lane, traffic, {
+            playerX: car.position.x,
+            playerZ: car.position.z,
+            minGap: 24,
+            playerClearance: 30
+          }));
+        const lane = availableLanes.length
+          ? availableLanes[Math.floor(Math.random() * availableLanes.length)]
+          : data.laneIndex;
+        data.laneIndex = lane;
+        data.targetLaneIndex = lane;
+        data.cruiseSpeed = .24 + Math.random() * .3;
+        data.laneChangeCooldown = 1.5 + Math.random() * 2;
+        v.position.x = TRAFFIC_LANE_CENTERS[lane];
+        v.position.z = -145 - i * 23;
+      }
+
+      // Collision response scales with closing speed and nudges the player away.
+      if (state.crashCooldown === 0 &&
+          Math.abs(v.position.z - car.position.z) < 2.65 &&
+          Math.abs(v.position.x - car.position.x) < 1.55) {
+        const severity = collisionSeverity(state.speed, data.cruiseSpeed * trafficPace);
+        state.speed = Math.max(.08, state.speed - (.12 + severity * .42));
+        state.distance = Math.max(0, state.distance - (8 + Math.round(severity * 22)));
+        state.lateralVelocity += car.position.x <= v.position.x ? -1.8 * severity : 1.8 * severity;
+        state.lateralVelocity = clamp(state.lateralVelocity, -7, 7);
         flashImpact();
-        state.crashCooldown = 1.2;
-        v.position.z = -100 - i * 17;
-        v.position.x = [-3.1, 3.1, -1.5, 1.5, 0][i];
-        showToast('COLLISION! SLOW DOWN');
+        state.crashCooldown = 1.05;
+        data.laneIndex = (data.laneIndex + 1) % TRAFFIC_LANE_CENTERS.length;
+        data.targetLaneIndex = data.laneIndex;
+        v.position.x = TRAFFIC_LANE_CENTERS[data.laneIndex];
+        v.position.z = -115 - i * 21;
+        showToast(severity > .65 ? 'HEAVY IMPACT!' : 'COLLISION! KEEP DISTANCE');
       }
     });
     camera.position.x = THREE.MathUtils.damp(camera.position.x, car.position.x * .38, 3, dt);
