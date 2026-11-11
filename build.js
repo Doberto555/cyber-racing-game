@@ -27,8 +27,15 @@ h = h.slice(0, j) + '<script>\n' + js + '\nCRLANG.init();\n<\/script>\n' + h.sli
 
 fs.mkdirSync(out, { recursive: true });
 fs.writeFileSync(path.join(out, 'index.html'), h);
-for (const f of ['sw.js', 'privacy.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'])
-  if (fs.existsSync(path.join(__dirname, f))) fs.copyFileSync(path.join(__dirname, f), path.join(out, f)); else console.warn('Avètisman: ' + f + ' pa jwenn');
+// Keep runtime dependencies and screenshots alongside the bundled game.
+const staticFiles = [
+  'sw.js', 'privacy.html', 'manifest.webmanifest',
+  'three-prototype.html', 'three-racing-prototype.js', 'traffic-ai.js',
+  ...fs.readdirSync(__dirname).filter(f => f.endsWith('.png'))
+];
+for (const f of staticFiles)
+  if (!fs.existsSync(path.join(__dirname, f))) throw new Error('Missing static asset: ' + f);
+  else fs.copyFileSync(path.join(__dirname, f), path.join(out, f));
 
 let bad = 0;
 h.split('\n').forEach((l, i) => {
