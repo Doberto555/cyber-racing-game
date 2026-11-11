@@ -22,6 +22,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Syntax-check Three.js lab
+        run: node --check three-racing-prototype.js
       - name: Run automated tests
         run: npm test
       - name: Build the browser game
