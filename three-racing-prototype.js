@@ -29,7 +29,46 @@ try {
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.1;
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+// Adapt rendering resolution to device capacity and observed frame rate.
+const touchGraphics = window.matchMedia?.('(pointer: coarse)').matches ?? false;
+const devicePixelRatio = Math.max(1, window.devicePixelRatio || 1);
+const maxRenderPixelRatio = Math.min(devicePixelRatio, touchGraphics ? 1.25 : 1.5);
+const minRenderPixelRatio = Math.min(maxRenderPixelRatio, touchGraphics ? 0.75 : 1);
+let renderPixelRatio = maxRenderPixelRatio;
+let previousFrameTime = null;
+let sampledFrameTime = 0;
+let sampledFrameCount = 0;
+let graphicsReady = true;
+renderer.setPixelRatio(renderPixelRatio);
+
+function adaptRenderResolution(now) {
+  if (!state.running || !graphicsReady || document.hidden) {
+    previousFrameTime = null;
+    sampledFrameTime = 0;
+    sampledFrameCount = 0;
+    return;
+  }
+  if (previousFrameTime === null) { previousFrameTime = now; return; }
+  const elapsed = now - previousFrameTime;
+  previousFrameTime = now;
+  // Ignore time spent in suspended background tabs or debugger pauses.
+  if (elapsed <= 0 || elapsed > 250) return;
+  sampledFrameTime += elapsed;
+  sampledFrameCount++;
+  if (sampledFrameTime < 4000) return;
+  const fps = sampledFrameCount * 1000 / sampledFrameTime;
+  sampledFrameTime = 0;
+  sampledFrameCount = 0;
+  const next = fps < 44
+    ? Math.max(minRenderPixelRatio, renderPixelRatio - 0.125)
+    : fps > 57
+      ? Math.min(maxRenderPixelRatio, renderPixelRatio + 0.0625)
+      : renderPixelRatio;
+  if (Math.abs(next - renderPixelRatio) > 0.001) {
+    renderPixelRatio = next;
+    renderer.setPixelRatio(renderPixelRatio);
+  }
+}
 stage.appendChild(renderer.domElement);
 
 scene.add(new THREE.HemisphereLight(0x9bbcff, 0x171020, 2.1));
@@ -166,10 +205,25 @@ function readBestDistance() {
   }
 }
 function saveBestDistance(value) {
-  try { window.localStorage.setItem(BEST_DISTANCE_KEY, String(Math.floor(value))); } catch { /* Storage can be disabled; gameplay must continue. */ }
+  try {
+    window.localStorage.setItem(BEST_DISTANCE_KEY, String(Math.floor(value)));
+    return true;
+  } catch {
+    // Some browsers disable storage; gameplay must still continue.
+    return false;
+  }
 }
 const state = { running: false, steer: 0, lateralVelocity: 0, speed: 0, nitro: 100, distance: 0, bestDistance: readBestDistance(), gas: false, brake: false, nitroOn: false, drifting: false, crashCooldown: 0 };
 bestDistanceEl.textContent = String(state.bestDistance);
+let lastSavedBestDistance = state.bestDistance;
+let saveElapsed = 0;
+function persistBestDistance() {
+  const best = Math.floor(state.bestDistance);
+  if (best > lastSavedBestDistance && saveBestDistance(best)) {
+    lastSavedBestDistance = best;
+  }
+}
+window.addEventListener('pagehide', persistBestDistance);
 let impactTimer = null;
 function flashImpact() {
   impactFlash.classList.add('active');
@@ -219,11 +273,15 @@ function syncKeys() {
   state.gas = keys.has('ArrowUp') || keys.has('w');
   state.brake = keys.has('ArrowDown') || keys.has('s');
 }
-document.getElementById('start').addEventListener('click', () => {
+const startButton = document.getElementById('start');
+startButton.addEventListener('click', () => {
+  if (!graphicsReady) return;
   state.running = true; intro.hidden = true; statusEl.textContent = 'RACING';
 });
 document.getElementById('pause').addEventListener('click', () => {
+  if (!graphicsReady) return;
   state.running = !state.running;
+  if (!state.running) persistBestDistance();
   statusEl.textContent = state.running ? 'RACING' : 'PAUSED';
   document.getElementById('pause').textContent = state.running ? 'PAZ' : 'REPRANN';
 });
@@ -248,10 +306,32 @@ function pauseSafely() {
   state.lateralVelocity = 0;
   keys.clear();
   statusEl.textContent = 'PAUSED';
+  persistBestDistance();
 }
 window.addEventListener('blur', pauseSafely);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) pauseSafely();
+});
+
+// Do not automatically resume the race after WebGL context restoration.
+renderer.domElement.addEventListener('webglcontextlost', event => {
+  event.preventDefault();
+  graphicsReady = false;
+  pauseSafely();
+  statusEl.textContent = 'GRAPHICS INTERRUPTED';
+  startButton.disabled = true;
+  intro.hidden = false;
+  intro.querySelector('h1').textContent = 'GRAFIK YO KANPE';
+  intro.querySelector('p').textContent = 'Navigatè a pèdi koneksyon grafik la. Jwèt la ap rete an poz jiskaske WebGL retabli.';
+});
+renderer.domElement.addEventListener('webglcontextrestored', () => {
+  graphicsReady = true;
+  renderer.setPixelRatio(renderPixelRatio);
+  resize();
+  startButton.disabled = false;
+  statusEl.textContent = 'READY TO RACE';
+  intro.querySelector('h1').textContent = '3D RACING LAB';
+  intro.querySelector('p').textContent = 'Grafik yo retabli. Peze KÒMANSE KOUS LA pou reprann.';
 });
 
 function resize() {
@@ -264,6 +344,7 @@ resize();
 
 const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
+  adaptRenderResolution(performance.now());
   const dt = Math.min(clock.getDelta(), .04);
   if (state.running) {
     const target = state.brake ? 0.08 : state.gas ? (state.nitroOn && state.nitro > 0 ? .98 : .68) : .32;
@@ -378,10 +459,16 @@ renderer.setAnimationLoop(() => {
     statusEl.textContent = state.drifting && Math.abs(state.steer) > .1 ? 'DRIFTING' : 'RACING';
     speedEl.textContent = String(Math.round(state.speed * 245)).padStart(3, '0');
     distanceEl.textContent = String(Math.floor(state.distance));
-    if (state.distance > state.bestDistance) {
-      state.bestDistance = Math.floor(state.distance);
+    const wholeDistance = Math.floor(state.distance);
+    if (wholeDistance > state.bestDistance) {
+      state.bestDistance = wholeDistance;
       bestDistanceEl.textContent = String(state.bestDistance);
-      saveBestDistance(state.bestDistance);
+    }
+    // Avoid synchronous storage writes on nearly every animation frame.
+    saveElapsed += dt;
+    if (saveElapsed >= 4) {
+      saveElapsed = 0;
+      persistBestDistance();
     }
     nitroValueEl.textContent = String(Math.round(state.nitro));
     nitroFillEl.style.width = state.nitro + '%';
