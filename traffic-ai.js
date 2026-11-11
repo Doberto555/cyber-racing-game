@@ -28,7 +28,7 @@ export function chooseTrafficLane(vehicle, traffic, random = Math.random, player
     other !== vehicle &&
     (other.userData.laneIndex === currentLane || other.userData.targetLaneIndex === currentLane) &&
     other.position.z > vehicle.position.z &&
-    vehicle.position.z - other.position.z < 26
+    other.position.z - vehicle.position.z < 26
   );
 
   if (!blockedAhead && random() >= 0.16) return currentLane;
