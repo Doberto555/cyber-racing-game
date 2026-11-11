@@ -34,6 +34,30 @@ test('changes lane when a slower vehicle blocks the current lane', () => {
   assert.equal(nextLane, 0);
 });
 
+test('ignores distant vehicles ahead in the same lane', () => {
+  const car = vehicle(1, -40);
+  const distantCar = vehicle(1, -10); // 30 units ahead: outside the 26-unit detection range.
+  assert.equal(chooseTrafficLane(car, [car, distantCar], () => 0.5), 1);
+});
+
+test('changes lane for a nearby vehicle ahead even without a random lane change', () => {
+  const car = vehicle(1, -40);
+  const blocker = vehicle(1, -15); // 25 units ahead: inside the detection range.
+  assert.equal(chooseTrafficLane(car, [car, blocker], () => 0.5), 2);
+});
+
+test('does not treat traffic behind the car as an obstacle ahead', () => {
+  const car = vehicle(1, -40);
+  const behind = vehicle(1, -45);
+  assert.equal(chooseTrafficLane(car, [car, behind], () => 0.5), 1);
+});
+
+test('does not react to a car exactly at the forward detection limit', () => {
+  const car = vehicle(1, -40);
+  const boundaryCar = vehicle(1, -14); // Exactly 26 units ahead, not within range.
+  assert.equal(chooseTrafficLane(car, [car, boundaryCar], () => 0.5), 1);
+});
+
 test('keeps lane when every alternative is unsafe', () => {
   const car = vehicle(1, -40);
   const left = vehicle(0, -40);
