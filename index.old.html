@@ -643,8 +643,9 @@
 
     function updateAudio(spd, nitroActive) {
         if (!audioCtx || !engineOsc) return;
-        let baseFreq = 45 + (spd * 0.7);
-        if (nitroActive) baseFreq += 50;
+        const ph = window.CRPHYS && CRPHYS.ready;      // son motè swiv tr/min reyèl la (chanjman vitès yo tande)
+        let baseFreq = ph ? (CRPHYS.ev ? 55 + CRPHYS.rpm * 0.045 : 26 + CRPHYS.rpm * 0.024) : 45 + (spd * 0.7);
+        if (nitroActive) baseFreq += ph ? 20 : 50;
         engineOsc.frequency.setTargetAtTime(baseFreq, audioCtx.currentTime, 0.1);
         engineGain.gain.setTargetAtTime(0.04 * masterVolume, audioCtx.currentTime, 0.1);
     }
@@ -920,9 +921,11 @@
             }
         } else if (nitro < 100) { nitro += 0.09; }
 
-        if (keys.gas) speed += acceleration * (0.62 + 0.38 * Math.min(1, speed / 220));
+        const phys = window.CRPHYS && CRPHYS.ready;   // fizik reyèl (physics.js): motè, gear, rezistans lè, fren ABS
+        if (phys) speed = CRPHYS.step1(speed, keys.gas, keys.brake, isNitroActive ? nitroMultiplier : 1, currentMax);
+        if (keys.gas && !(phys && keys.brake)) { if (!phys) speed += acceleration * (0.62 + 0.38 * Math.min(1, speed / 220)); }
         else if (keys.brake) {
-            speed -= braking;
+            if (!phys) speed -= braking;
             if (speed > 50) {
                 let px = canvas.width / 2;
                 let py = canvas.height - 60 * ((window.CRQ && CRQ.s) || 1);
@@ -932,9 +935,9 @@
                     size: Math.random() * 4 + 2, color: '#888888', life: 12
                 });
             }
-        } else speed -= 0.4;
+        } else if (!phys) speed -= 0.4;
 
-        if (speed > currentMax) speed = currentMax;
+        if (speed > currentMax && !phys) speed = currentMax;
         if (speed < 0) speed = 0;
 
         updateAudio(speed, isNitroActive);
@@ -1005,7 +1008,7 @@
         document.getElementById('hud-score').innerText = T('SKÒ: {n}m', { n: Math.floor(distance) });
         document.getElementById('hud-level').innerText = T('NIVO: {n}', { n: gameLevel });
         document.getElementById('hud-coins-val').innerText = sessionCoins;
-        document.getElementById('hud-speed').innerText = `${Math.floor(speed)} KM/H`;
+        document.getElementById('hud-speed').innerText = `${Math.floor(speed)} KM/H` + ((window.CRPHYS && CRPHYS.ready) ? (CRPHYS.ev ? ' · EV' : ' · G' + CRPHYS.gear) : '');
         const nitroPercent = Math.max(0, Math.min(100, nitro));
         document.getElementById('nitro-fill').style.width = nitroPercent + '%';
         document.getElementById('nitro-percent').innerText = Math.floor(nitroPercent) + '%';

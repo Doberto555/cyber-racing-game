@@ -5,7 +5,7 @@ const fs = require('fs'), path = require('path');
 const rd = f => fs.readFileSync(path.join(__dirname, f), 'utf8');
 const out = path.join(__dirname, 'dist');
 let h = rd('index.old.html');
-const js = (rd('gfx.js') + '\n' + rd('pro.js') + '\n' + rd('menu.js') + '\n' + rd('drive.js')).replace(/<\/script/gi, '<\\/script');
+const js = (rd('physics.js') + '\n' + rd('gfx.js') + '\n' + rd('pro.js') + '\n' + rd('menu.js') + '\n' + rd('drive.js')).replace(/<\/script/gi, '<\\/script');
 
 const fixes = [
   ["const ctx = canvas.getContext('2d');", "const ctx = canvas.getContext('2d', { alpha: false, desynchronized: true });"],
