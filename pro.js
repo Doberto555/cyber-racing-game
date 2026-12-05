@@ -62,6 +62,11 @@
       const a = (isNitroActive ? 3 : 0) + (speed / maxSpeed > 0.85 ? 1 : 0) + shakeAmt;
       if (a) { const k = a * (window.CRQ ? CRQ.s : 1); ctx.translate((Math.random() - 0.5) * k, (Math.random() - 0.5) * k); }
       shakeAmt = 0;
+      // Transfè pwa: kamera a bese lè w ap frene, li leve lè w ap akselere (sispansyon)
+      if (window.CRPHYS && CRPHYS.ready && CRPHYS.st) {
+        const S = window.CRQ ? CRQ.s : 1, W = canvas.width, H = canvas.height, pz = clamp(CRPHYS.st.accel * 0.45, -5, 5) * S;
+        ctx.translate(W / 2, H / 2); ctx.scale(1.015, 1.015); ctx.translate(-W / 2, -H / 2 + pz);
+      }
     }
     _render(); ctx.restore();
     const s = speed / maxSpeed;
@@ -117,6 +122,17 @@
       }
       wasHit = hit;
       if (keys.brake && speed > 150 && fr % 6 === 0) noise(0.1, 0.04);
+      if (window.CRPHYS && CRPHYS.ready) {
+        const P = CRPHYS.st;
+        // Kawoutchou yo glise lè w vire fò a gwo vitès: sa manje yon ti vitès (pa gen vire gratis)
+        speed = Math.max(0, speed - Math.abs(steerSm) * turnLoad * turnLoad * 0.22);
+        if (P.shiftEvent > 0) { noise(0.045, 0.05); tone(95, 0.06, 'sawtooth', 0.035, 60); }   // chanjman vitès: ti koupe motè
+        if (P.slip && fr % 2 === 0) {                                          // patinaj nan demaraj: lafimen kawoutchou
+          const S = window.CRQ ? CRQ.s : 1;
+          for (let i = 0; i < 2; i++) particles.push({ x: canvas.width / 2 + (i ? 1 : -1) * (26 + Math.random() * 12) * S, y: canvas.height - (60 + Math.random() * 14) * S, vx: (i ? 1 : -1) * Math.random() * 1.5, vy: 0.5 + Math.random() * 1.5, size: 4 + Math.random() * 6, color: 'rgba(210,210,220,0.55)', life: 22 });
+          if (fr % 8 === 0) noise(0.08, 0.035);
+        }
+      }
       if (Math.abs(lean) > 0.7 && speed / maxSpeed > 0.6 && fr % 9 === 0) noise(0.07, 0.03);
       if (Math.abs(playerX) > 1.05 && fr % 4 === 0) noise(0.08, 0.05);
       const dir = ana !== null ? ana : (r ? 1 : 0) - (l ? 1 : 0);
@@ -403,6 +419,7 @@
     sdir = 0;
     if (selectedType === 'phantom') maxSpeed = 330 + speedLevel * 20; else if (selectedType === 'bolt') maxSpeed = 360 + speedLevel * 20; else if (selectedType === 'buggy') maxSpeed = 315 + speedLevel * 20;
     maxSpeed = Math.round(maxSpeed * 0.74);                    // vitès maksimòm pi ba: machin nan rete kontwolab
+    if (window.CRPHYS) CRPHYS.reset(selectedType, maxSpeed);   // fizik reyèl: chak veyikil gen pwòp mas, pisans ak bwat vitès li
     showTutorial();
   };
   refreshCards();

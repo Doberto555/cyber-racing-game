@@ -90,12 +90,12 @@
     c.fillStyle = dg; c.beginPath(); c.moveTo(0, dashY + H * 0.015); c.quadraticCurveTo(W / 2, dashY - H * 0.045, W, dashY + H * 0.015); c.lineTo(W, H); c.lineTo(0, H); c.closePath(); c.fill();
     c.strokeStyle = neon; c.lineWidth = 2 * S; c.shadowColor = neon; c.shadowBlur = 9 * S;
     c.beginPath(); c.moveTo(0, dashY + H * 0.015); c.quadraticCurveTo(W / 2, dashY - H * 0.045, W, dashY + H * 0.015); c.stroke(); c.shadowBlur = 0;
-    const R = W * 0.2, wy = H - 62 * S, gy = wy - R * 0.2, gr = W * 0.083, gear = Math.floor(sp * 5), frac = sp * 5 - gear;
+    const R = W * 0.2, wy = H - 62 * S, gy = wy - R * 0.2, gr = W * 0.083, PH = window.CRPHYS && CRPHYS.ready, gear = PH ? CRPHYS.gear - 1 : Math.floor(sp * 5), frac = sp * 5 - gear, rpmF = PH ? CRPHYS.rpmFrac : clamp(0.3 + 0.55 * frac + (isNitroActive ? 0.12 : 0), 0, 1), gTxt = PH ? (CRPHYS.ev ? 'EV' : 'G' + CRPHYS.gear) : 'G' + Math.min(5, gear + 1);
     gauge(c, W / 2 - W * 0.33, gy, gr, S, sp, neon, 'KM/H');
-    gauge(c, W / 2 + W * 0.33, gy, gr, S, clamp(0.3 + 0.55 * frac + (isNitroActive ? 0.12 : 0), 0, 1), neon, 'RPM');
+    gauge(c, W / 2 + W * 0.33, gy, gr, S, rpmF, neon, 'RPM');
     c.fillStyle = '#d8ecff'; c.font = '900 ' + Math.round(W * 0.075) + 'px monospace'; c.textAlign = 'center'; c.textBaseline = 'middle';
     c.shadowColor = neon; c.shadowBlur = 8 * S; c.fillText(String(Math.round(speed)), W / 2, wy - R - W * 0.045); c.shadowBlur = 0;
-    c.fillStyle = 'rgba(160,190,230,.8)'; c.font = '800 ' + Math.round(W * 0.03) + 'px monospace'; c.textAlign = 'left'; c.fillText('G' + Math.min(5, gear + 1), W / 2 + W * 0.095, wy - R - W * 0.045); c.textAlign = 'center';
+    c.fillStyle = 'rgba(160,190,230,.8)'; c.font = '800 ' + Math.round(W * 0.03) + 'px monospace'; c.textAlign = 'left'; c.fillText(gTxt, W / 2 + W * 0.095, wy - R - W * 0.045); c.textAlign = 'center';
     const rot = clamp(lean, -1, 1) * 1.05;                                                   // volan
     c.save(); c.translate(W / 2, wy); c.rotate(rot);
     c.lineWidth = R * 0.2; c.strokeStyle = '#080b14'; c.beginPath(); c.arc(0, 0, R, 0, TAU); c.stroke();
@@ -249,13 +249,13 @@
     c.beginPath(); c.moveTo(0, wt + H * 0.012); c.quadraticCurveTo(W / 2, wt - H * 0.04, W, wt + H * 0.012); c.lineTo(W, wb + H * 0.012); c.quadraticCurveTo(W / 2, wb - H * 0.04, 0, wb + H * 0.012); c.closePath(); c.fill();
     c.strokeStyle = 'rgba(25,12,4,.35)'; c.lineWidth = 1 * S; for (let i = 0; i < 18; i++) { const x = W * (i + 0.5) / 18; c.beginPath(); c.moveTo(x, wt - H * 0.03 * Math.sin(Math.PI * x / W) + H * 0.012); c.lineTo(x + W * 0.02, wb - H * 0.03 * Math.sin(Math.PI * x / W) + H * 0.012); c.stroke(); }
     c.strokeStyle = '#c9cfdb'; c.lineWidth = 1.6 * S; c.beginPath(); c.moveTo(0, wt + H * 0.012); c.quadraticCurveTo(W / 2, wt - H * 0.04, W, wt + H * 0.012); c.stroke();
-    const R = W * 0.2, wy = H - 62 * S, gy = wy - R * 0.2, gr = W * 0.098, gear = Math.floor(sp * 5), frac = sp * 5 - gear;
+    const R = W * 0.2, wy = H - 62 * S, gy = wy - R * 0.2, gr = W * 0.098, PH = window.CRPHYS && CRPHYS.ready, gear = PH ? CRPHYS.gear - 1 : Math.floor(sp * 5), frac = sp * 5 - gear, rpmF = PH ? CRPHYS.rpmFrac : clamp(0.3 + 0.55 * frac + (isNitroActive ? 0.12 : 0), 0, 1), gTxt = PH ? (CRPHYS.ev ? 'EV' : 'G' + CRPHYS.gear) : 'G' + Math.min(5, gear + 1);
     dial(c, W / 2 - W * 0.31, gy, gr, S, sp, ['0', '60', '120', '180', '240', '300'], 'KM/H', acc);
-    dial(c, W / 2 + W * 0.31, gy, gr, S, clamp(0.3 + 0.55 * frac + (isNitroActive ? 0.12 : 0), 0, 1), ['0', '1', '2', '3', '4', '5', '6', '7', '8'], 'x1000', acc);
+    dial(c, W / 2 + W * 0.31, gy, gr, S, rpmF, ['0', '1', '2', '3', '4', '5', '6', '7', '8'], 'x1000', acc);
     const cr = W * 0.042, cy = dashY + H * 0.02, d = new Date(), hh = ((d.getHours() % 12) + d.getMinutes() / 60) / 12 * TAU, mm = d.getMinutes() / 60 * TAU;   // revèy analojik
     c.fillStyle = lin(c, 0, cy - cr, 0, cy + cr, [[0, '#f4f6fa'], [1, '#6e7689']]); c.beginPath(); c.arc(W / 2, cy, cr, 0, TAU); c.fill(); c.fillStyle = '#efe5cf'; c.beginPath(); c.arc(W / 2, cy, cr * 0.84, 0, TAU); c.fill();
     c.strokeStyle = '#2a1c13'; c.lineCap = 'round'; c.lineWidth = 2 * S; c.beginPath(); c.moveTo(W / 2, cy); c.lineTo(W / 2 + Math.sin(hh) * cr * 0.45, cy - Math.cos(hh) * cr * 0.45); c.stroke(); c.lineWidth = 1.4 * S; c.beginPath(); c.moveTo(W / 2, cy); c.lineTo(W / 2 + Math.sin(mm) * cr * 0.68, cy - Math.cos(mm) * cr * 0.68); c.stroke();
-    txt(c, 'G' + Math.min(5, gear + 1), W / 2, wy - R - W * 0.04, W * 0.03, 'rgba(255,230,190,.8)');
+    txt(c, gTxt, W / 2, wy - R - W * 0.04, W * 0.03, 'rgba(255,230,190,.8)');
     c.save(); c.translate(W / 2, wy); c.rotate(clamp(lean, -1, 1) * 1.05);                                // vòlan 3 bra, rebò an bwa
     c.lineWidth = R * 0.17; c.strokeStyle = lin(c, -R, -R, R, R, [[0, '#8a5a32'], [0.5, '#3a2214'], [1, '#8a5a32']]); c.beginPath(); c.arc(0, 0, R, 0, TAU); c.stroke();
     c.lineWidth = R * 0.03; c.strokeStyle = '#d9dde6'; c.beginPath(); c.arc(0, 0, R * 0.91, 0, TAU); c.stroke();
